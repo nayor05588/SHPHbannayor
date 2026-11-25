@@ -195,6 +195,13 @@ main:has(#tab-admin:not(.hidden)){background:linear-gradient(180deg,#e0f2fe 0,#f
 .ev-body p i{margin-right:.4rem;color:var(--ec)}
 .ev-img{margin-top:.6rem;width:100%;height:6.5rem;object-fit:cover;border-radius:.75rem;border:1px solid var(--sea-line)}
 .ev-chip{display:inline-block;margin-top:.6rem;padding:.12rem .6rem;border-radius:999px;font-size:.75rem;font-weight:500;color:color-mix(in srgb,var(--ec) 80%,#000);background:color-mix(in srgb,var(--ec) 12%,#fff)}
+.ev-rank{display:inline-flex;align-items:center;gap:.35rem;margin-bottom:.25rem;font-size:.75rem;font-weight:600;color:var(--sea-muted)}
+.ev-rank b{display:inline-grid;place-items:center;min-width:1.4rem;height:1.4rem;padding:0 .35rem;border-radius:999px;color:#fff;background:var(--ec);font-size:.75rem}
+.ev-rel{padding:.05rem .5rem;border-radius:999px;background:#eef6fb;color:var(--sea-ink);font-weight:600}
+.ev-rel.now{background:#fdecef;color:var(--sea-coral)}
+.ev-rel.soon{background:#fff4dd;color:#9a5b00}
+.ev-card.past{opacity:.6}
+.cal-sep{grid-column:1/-1;margin-top:.4rem;font-size:.8125rem;font-weight:600;color:var(--sea-muted)}
 .ev-del{flex:none;width:2rem;height:2rem;border-radius:.6rem;display:grid;place-items:center;color:#7b93a4;transition:background .15s,color .15s;cursor:pointer}
 .ev-del:hover{color:var(--sea-coral);background:#fdecef}
 .adm-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:.6rem;padding:2.5rem 1rem;text-align:center;color:var(--sea-muted);background:rgba(255,255,255,.7);border:1.5px dashed #b2d3e4;border-radius:1.25rem}
@@ -1166,7 +1173,7 @@ button[onclick="toggleAIChat()"].w-14::before{content:"";position:absolute;inset
                 <div class="adm-sec-head">
                     <div>
                         <h3><span class="hi"><i class="fa-solid fa-calendar-days"></i></span>ปฏิทินปฏิบัติงานองค์กร</h3>
-                        <p>กิจกรรมและนัดหมายของเจ้าหน้าที่ เรียงตามวันที่</p>
+                        <p>กิจกรรมและนัดหมายของเจ้าหน้าที่ เรียงจากวันนี้ (อันดับ 1) ไปหาวันที่ไกลออกไป · แจ้งเตือนกลุ่มไลน์ รพ.สต.บ้านนายอ ก่อนวันงาน 1 วัน</p>
                     </div>
                     <button type="button" onclick="openEvForm()" class="btn-ocean"><i class="fa-solid fa-plus"></i>เพิ่มกิจกรรม</button>
                 </div>
@@ -2879,20 +2886,40 @@ function hashPw(user,pw){
     const EV_CATS=[['งานทันตกรรม','#0ea5e9'],['งานแพทย์แผนไทย','#16a34a'],['งานNCD','#dc2626'],['งานสุขภาพภาคประชาชน','#f59e0b'],['งานผู้สูงอายุ/ผู้มีภาวะพึ่งพิง','#8b5cf6'],['งานผู้พิการ/พระสงฆ์','#db2777'],['งานอุบัติเหตุ','#ea580c'],['งานคุ้มครองผู้บริโภค','#0d9488'],['งานส่งเสริมสุขภาพ','#65a30d'],['งานป้องกันควบคุมโรค','#0284c7'],['งานบริหารทั่วไป','#06b6d4'],['คลินิกผู้สูงอายุ','#38bdf8'],['ยุทธศาสตร์ AI','#3b82f6'],['อื่นๆ','#5b7a8c']];
     const TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
     document.getElementById('ev-cat').innerHTML=EV_CATS.map(c=>'<option>'+c[0]+'</option>').join('');
+    // เรียงตามวันที่: วันนี้=อันดับ 1, ใกล้วันนี้ที่สุดมาก่อน, กิจกรรมที่ผ่านไปแล้วอยู่ท้ายสุด (ใหม่สุดก่อน)
+    let CAL_DATA={}, CAL_DAY='';
+    const calTodayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+    const calDiff=iso=>{const p=(iso||'').split('-');if(p.length<3)return null;const a=new Date(+p[0],+p[1]-1,+p[2]),n=new Date();return Math.round((a-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/86400000);};
     function renderCal(data){
-        const list=Object.entries(data).map(([id,v])=>Object.assign({id},v)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-        const sc=document.getElementById('stat-cal'); if(sc) sc.textContent=list.length;
-        document.getElementById('cal-list').innerHTML=list.length?list.map(v=>{
-            const col=(EV_CATS.find(c=>c[0]===v.cat)||EV_CATS[EV_CATS.length-1])[1], d=(v.date||'').split('-');
-            return '<article class="ev-card" style="--ec:'+col+'">'
+        CAL_DATA=data||{}; CAL_DAY=calTodayISO(); data=CAL_DATA;
+        const all=Object.entries(data).map(([id,v])=>Object.assign({id},v));
+        const sc=document.getElementById('stat-cal'); if(sc) sc.textContent=all.length;
+        const up=all.filter(v=>(v.date||'')>=CAL_DAY).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||String(a.title||'').localeCompare(String(b.title||''),'th'));
+        const past=all.filter(v=>(v.date||'')<CAL_DAY).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+        const list=up.concat(past);
+        let rank=0;
+        const card=v=>{
+            rank++;
+            const col=(EV_CATS.find(c=>c[0]===v.cat)||EV_CATS[EV_CATS.length-1])[1], d=(v.date||'').split('-'), df=calDiff(v.date), isPast=df!==null&&df<0;
+            let rel='';
+            if(df===0) rel='<span class="ev-rel now">วันนี้</span>';
+            else if(df===1) rel='<span class="ev-rel soon">พรุ่งนี้</span>';
+            else if(df>1) rel='<span class="ev-rel">อีก '+df+' วัน</span>';
+            else if(df<0) rel='<span class="ev-rel">ผ่านมา '+(-df)+' วัน</span>';
+            return '<article class="ev-card'+(isPast?' past':'')+'" style="--ec:'+col+'">'
               +'<div class="ev-date"><b>'+(+d[2]||'-')+'</b><span>'+(TH_M[(+d[1]||1)-1])+' '+String((+d[0]||0)+543).slice(-2)+'</span></div>'
-              +'<div class="ev-body"><h4>'+escapeHTML(v.title||'')+'</h4>'
+              +'<div class="ev-body"><div class="ev-rank"><b>'+rank+'</b>'+rel+'</div><h4>'+escapeHTML(v.title||'')+'</h4>'
               +'<p><i class="fa-solid fa-location-dot"></i>'+escapeHTML(v.place||'-')+'</p>'
               +(/^https:\/\//.test(v.img||'')?'<a href="'+escapeHTML(v.img)+'" target="_blank" rel="noopener noreferrer"><img src="'+escapeHTML(v.img)+'" loading="lazy" class="ev-img" alt=""></a>':'')
               +'<span class="ev-chip">'+escapeHTML(v.cat||'อื่นๆ')+'</span></div>'
               +'<button type="button" onclick="delEv(\''+v.id+'\')" title="ลบกิจกรรม" aria-label="ลบกิจกรรม" class="ev-del"><i class="fa-solid fa-trash-can"></i></button></article>';
-        }).join(''):'<div class="adm-empty"><i class="fa-regular fa-calendar-plus"></i><p>ยังไม่มีกิจกรรม กด “เพิ่มกิจกรรม” เพื่อเริ่มต้น</p></div>';
+        };
+        document.getElementById('cal-list').innerHTML=list.length
+          ? up.map(card).join('')+(past.length?'<div class="cal-sep">กิจกรรมที่ผ่านไปแล้ว</div>'+past.map(card).join(''):'')
+          : '<div class="adm-empty"><i class="fa-regular fa-calendar-plus"></i><p>ยังไม่มีกิจกรรม กด “เพิ่มกิจกรรม” เพื่อเริ่มต้น</p></div>';
     }
+    // ข้ามวัน (เที่ยงคืน) ให้จัดอันดับใหม่อัตโนมัติ
+    setInterval(()=>{ if(CAL_DAY && CAL_DAY!==calTodayISO()) renderCal(CAL_DATA); },60000);
     if(rtdb) DB.listen('calendar',renderCal,e=>{ setDbStatus(false,'สิทธิ์ถูกปฏิเสธ (ตรวจ Rules)'); document.getElementById('cal-list').innerHTML='<p class="text-sm text-rose-600">อ่านข้อมูลไม่ได้: '+escapeHTML(e.message)+'</p>'; });
     function openEvForm(){document.getElementById('ev-modal').classList.remove('hidden');}
     function closeEvForm(){document.getElementById('ev-modal').classList.add('hidden');}
