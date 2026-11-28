@@ -1615,9 +1615,8 @@ button[onclick="toggleAIChat()"].w-14::before{content:"";position:absolute;inset
           ['งานการลา',['เขียนใบลากิจ','เขียนใบลาพักผ่อน','ทะเบียนคุมการลา','สรุปการลา']]]},
         {n:'2.2',t:'การขออนุญาตใช้รถยนต์ราชการ',d:'ขออนุญาตใช้รถ (พิมพ์แบบ 3) และรายงานการขออนุญาตใช้รถรายครั้ง',i:'fa-car',c:'emerald',g:[
           ['งานขอใช้รถยนต์ราชการ',['ขออนุญาตใช้รถ','รายงานการขออนุญาตใช้รถ']]]},
-        {n:'2.3',t:'ผลงานตามตัวชี้วัด ปีงบ 2570',d:'บันทึกผลงาน 3 กลุ่ม พร้อมแดชบอร์ดผู้บริหาร',i:'fa-chart-line',c:'violet',g:[
-          ['ผลงานตามตัวชี้วัด',['1. ผลงานตามตัวชี้วัด (ดึงข้อมูลไม่ได้)','2. ผลงานตามตัวชี้วัด (ดึงข้อมูลได้)','3. ผลงานตามตัวชี้วัด แพทย์แผนไทย']],
-          ['แดชบอร์ดผู้บริหาร',['แดชบอร์ดผู้บริหาร ผลงานตามตัวชี้วัด ปีงบ 2570']]]},
+        {n:'2.3',t:'ผลงานตามตัวชี้วัด ปีงบ 2570',d:'ตารางจัดเก็บรายได้ สปสช และรายได้อื่นที่กรอกผลงานเอง',i:'fa-chart-line',c:'violet',g:[
+          ['ผลงานตามตัวชี้วัด',['1. ตารางจัดเก็บรายได้ สปสช ปี 2570','2. ตารางจัดเก็บรายได้ อื่นที่ดึงข้อมูลไม่ได้ (กรอกผลงานเอง)']]]},
         {n:'2.4',t:'งานแผนและยุทธศาสตร์',i:'fa-bullseye',c:'amber',g:[
           ['วิเคราะห์',['ปัญหาสุขภาพชุมชน (จากข้อ 2.2–2.3)']],
           ['แผนปฏิบัติการประจำปี',['ยุทธศาสตร์','แผนการดำเนินงานประจำปี งบประมาณ 2570  รพ.สต.บ้านนายอ','โครงการกองทุนหลักประกันสุขภาพตำบล ปีงบประมาณ 2570','โครงการ LTC ปีงบประมาณ 2570','โครงการแก้ปัญหาในพื้นที่ ปีงบประมาณ 2570','ตัวชี้วัด ปีงบประมาณ 2570']],
@@ -1699,7 +1698,7 @@ button[onclick="toggleAIChat()"].w-14::before{content:"";position:absolute;inset
                 +'</ul></section>').join('')+'</div>';
             if(m.n==='2.1') box.querySelectorAll('li').forEach((li,i)=>{li.style.cursor='pointer';li.title='คลิกเพื่อเปิด';li.onclick=()=>openLeave(['form','vacation','register','summary'][i]);});
             if(m.n==='2.2') box.querySelectorAll('li').forEach((li,i)=>{li.style.cursor='pointer';li.title='คลิกเพื่อเปิด';li.onclick=()=>openCar(['form','report'][i]);});
-            if(m.n==='2.3'){box.querySelectorAll('li').forEach((li,i)=>{li.style.cursor='pointer';li.title='คลิกเพื่อเปิด';li.onclick=()=>{if(i<3)kpOpen(i+1);else{const e=document.getElementById('kpi-exec');if(e)e.scrollIntoView({behavior:'smooth'});}};});box.insertAdjacentHTML('beforeend','<div id="kpi-exec"></div>');if(window.kpRenderExec)kpRenderExec();}
+            if(m.n==='2.3') box.querySelectorAll('li').forEach((li,i)=>{li.style.cursor='pointer';li.title='คลิกเพื่อเปิด';li.onclick=()=>kpOpen([2,1][i]);});
             if(m.n==='2.4'){const gs=box.querySelectorAll('.mod-group');if(gs[1]){const ics=['fa-chess','fa-calendar-check','fa-hand-holding-heart','fa-person-cane','fa-house-medical','fa-chart-pie'];gs[1].querySelectorAll('li').forEach((li,i)=>{li.style.cursor='pointer';li.title='คลิกเพื่อเปิด';const ic=li.querySelector('.li-ic i');if(ic)ic.className='fa-solid '+ics[i];li.onclick=()=>openAP(i);});}}
             if(m.n==='2.7') box.querySelectorAll('li').forEach((li,i)=>{li.style.cursor='pointer';li.title='คลิกเพื่อเปิด';li.onclick=()=>openFN(i);});
             if(m.n==='2.6') box.querySelectorAll('li').forEach((li,i)=>{li.style.cursor='pointer';li.title='คลิกเพื่อเปิด';li.onclick=()=>openHR(i);});
@@ -3174,11 +3173,12 @@ function hashPw(user,pw){
     document.addEventListener('keydown',e=>{ if(e.key==='Escape')closeClean(); });
 
     // ===== ผลงานตามตัวชี้วัด ปีงบ 2570 (ฟอร์มตามไฟล์ Excel "ตัวชี้วัดตามผลงาน ปี 70" ซีต 1-3; เก็บที่ /kpiRes คีย์ p_<รหัสแถว>_<เดือน>) =====
-    const KP_FY=2570, KP_GROUPS={1:'ผลงานตามตัวชี้วัด (ดึงข้อมูลไม่ได้)',2:'ผลงานตามตัวชี้วัด (ดึงข้อมูลได้)',3:'ผลงานตามตัวชี้วัด แพทย์แผนไทย'};
+    const KP_FY=2570, KP_GROUPS={1:'ตารางจัดเก็บรายได้ อื่นที่ดึงข้อมูลไม่ได้ (กรอกผลงานเอง)',2:'ตารางจัดเก็บรายได้ สปสช ปี 2570'}, KP_NO={2:1,1:2};
+    const KP_STAFF=['พรรณกาญจน์','สุปรียา','ศิริมุกดา','ธันยชนก','ชไมพร','จินตหรา','ตะวัน'];
     const KP_M=['ต.ค.','พ.ย.','ธ.ค.','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.'];
     const kpLbl=i=>KP_M[i-1]+' '+((i<=3?KP_FY-1:KP_FY)%100);
-    const KP_FORMS={"1":{"head":"ตัวชี้วัด (ดึงข้อมูลไม่ได้)","rows":[{"id":"2","n":1,"name":"Home word","rate":"ตามเกณฑ์(70/30)","who":"พรรณกาญจน์"},{"id":"3","n":2,"name":"Palliative care","rate":"ตามเกณฑ์(50/50)","who":"พรรณกาญจน์"},{"id":"4","n":3,"name":"แจ้งตาย Case Palliative care","rate":500,"who":"พรรณกาญจน์"},{"id":"5","n":4,"name":"คัดกรองมะเร็งปากมดลูกด้วยวิธี HPV DNA Test (ค่าบริการเก็บตัวอย่าง)","rate":50,"who":"ศิริมุกดา"},{"id":"8","n":5,"name":"ทันตกรรม สิทธิประกันสังคม","rate":"ตามเกณฑ์","who":"ธันยชนก"}],"rateHead":"อัตราจ่าย/ผลงาน (บาท)","moneyHead":"เงินที่ได้ (บาท)","unit":"บาท"},"2":{"head":"ตัวชี้วัด (ดึงข้อมูลได้)","rows":[{"id":"1","n":6,"name":"ค่าบริการดูแลการฝากครรภ์ 1-8 ครั้ง (รวมยาเสริมธาตุเหล็ก กรดโฟลิก ไอโอดีน)","rate":360,"who":"พรรณกาญจน์"},{"id":"2","n":7,"name":"ค่าบริการตรวจหลังคลอด ครั้งที่ 1 - 2 - 3","rate":150,"who":"พรรณกาญจน์"},{"id":"3","n":8,"name":"ค่ายาเสริม ธาตุเหล็ก กรดโฟลิก ไอโอดีน เคสหลังคลอด ครั้งละ 3 เดือน (90เม็ด) ไม่เกิน 2 ครั้ง","rate":135,"who":"พรรณกาญจน์"},{"id":"L1","n":9,"name":"ค่าบริการคัดกรองระดับไขมันในเลือด โดยเจาะเลือดจากหลอดเลือดดำและตรวจวัด Total Cholesterol และ HDL ภายหลังอดอาหาร 8 ชั่วโมง","rate":160,"who":"พรรณกาญจน์"},{"id":"4","n":10,"name":"ค่าบริการคัดกรองเบาหวาน โดยเจาะเลือดจากหลอดเลือดดำภายหลังอดอาหาร 8 ชั่วโมง ส่งตรวจวัด FPG เฉพาะกลุ่มเสี่ยง (Fasting Plasma Glucose : FPG)","rate":40,"who":"พรรณกาญจน์"},{"id":"5","n":11,"name":"ประชากร 35 ปีขึ้นไปได้รับการคัดกรอง และเสี่ยงต่อโรคความดันโลหิตสูง จังหวัดสกลนคร อำเภอภูพาน ปีงบประมาณ 2570","rate":"คน","who":"พรรณกาญจน์"},{"id":"6","n":12,"name":"ประชากร 35 ปีขึ้นไปได้รับการคัดกรอง และเสี่ยงต่อโรคเบาหวาน จังหวัดสกลนคร อำเภอภูพาน ปีงบประมาณ 2570","rate":"คน","who":"พรรณกาญจน์"},{"id":"7","n":13,"name":"ค่าบริการยาเม็ดคุมกำเนิดชนิดฮอร์โมนรวม 40 บาท/แผง","rate":40,"who":"สุปรียา"},{"id":"8","n":14,"name":"ค่าบริการยาฉีดคุมกำเนิด","rate":60,"who":"สุปรียา"},{"id":"9","n":15,"name":"ค่าตรวจปัสสาวะทดสอบการตั้งครรภ์ (ไม่เกิน 4 ครั้งต่อคนต่อปี)","rate":70,"who":"สุปรียา"},{"id":"10","n":16,"name":"ค่าบริการยาเม็ดเสริมธาตุเหล็กและกรดโฟลิคและการให้คำแนะนำ หญิงไทย อายุ 13–45ปี (ยกเว้นหญิงตั้งครรภ์ และหลังคลอด) (1 ครั้งต่อปี )","rate":80,"who":"ศิริมุกดา"},{"id":"11","n":17,"name":"ค่าตรวจคัดกรองไวรัสตับอักเสบ บี ประชากรไทยทุกสิทธิ์ที่เกิดก่อนปี 2536","rate":50,"who":"ศิริมุกดา"},{"id":"12","n":18,"name":"ค่าตรวจคัดกรองไวรัสตับอักเสบ ซี ประชากรไทยทุกสิทธิ์ที่เกิดก่อนปี 2536","rate":50,"who":"ศิริมุกดา"},{"id":"13","n":19,"name":"บริการฉีดวัคซีนพื้นฐาน (EPI) 0-14 ปี","rate":20,"who":"ศิริมุกดา"},{"id":"14","n":20,"name":"บริการฉีดวัคซีนป้องกันโรคไข้หวัดใหญ่ ตามฤดูกาล","rate":20,"who":"ศิริมุกดา"},{"id":"15","n":21,"name":"บริการฉีดวัคซีน dT ในผู้ใหญ่ อายุ 25 ปี ขึ้นไป","rate":20,"who":"ศิริมุกดา"},{"id":"16","n":22,"name":"วัคซีน dT ในหญิงตั้งครรภ์","rate":20,"who":"ศิริมุกดา"},{"id":"17","n":23,"name":"บริการคัดกรองภาวะโลหิตจางจากการขาดธาตุเหล็ก ตรวจความเข้มข้นของเม็ดเลือด Hb/Hct อายุ 6 เดือนถึง 12 เดือน และกลุ่ม อายุ 3 ปี ถึง 6 ปี","rate":30,"who":"ศิริมุกดา"},{"id":"18","n":24,"name":"บริการยาเสริมธาตุเหล็กเพื่อป้องกันโลหิตจางจาการขาดธาตุเหล็ก อายุ 6 เดือนถึง 5 ปี อายุ 6 ถึง 12 ปี","rate":50,"who":"ศิริมุกดา"},{"id":"19","n":25,"name":"บริการนอกเขตในกรณีมีเหตุผลสมควร OP Anywhere (เฉพาะสิทธิ UC เท่านั้น )","rate":70,"who":"ศิริมุกดา"},{"id":"20","n":26,"name":"ค่าบริการตรวจสุขภาพช่องปากและบริการ ขัดทำความสะอาดฟัน","rate":500,"who":"ธันยชนก"},{"id":"21","n":27,"name":"ค่าบริการบริการเคลือบฟลูออไรด์ชนิดเข้มข้นสูงเฉพาะที่ (ไม่เกิน 2 ครั้งต่อปี ) กลุ่มเสี่ยง 25-59 ปี","rate":100,"who":"ธันยชนก"},{"id":"22","n":28,"name":"คัดกรองมะเร็งลำไส้ใหญ่และลำไส้ตรง FIT TEST อายุ 50-70ปี (ทุก 2 ปี)","rate":60,"who":"ชไมพร"},{"id":"O0","n":29,"name":"บริการผู้ป่วยสิทธิ ข้าราชการส่วนท้องถิ่น (อปท.)","rate":"ตามจริง","who":"จินตหรา"},{"id":"O1","n":30,"name":"บริการผู้ป่วยสิทธิ ข้าราชการส่วนท้องถิ่น (อปท.) น.ส.พรรณกาญจน์ ไวแสน","rate":"ตามจริง","who":"พรรณกาญจน์"},{"id":"O2","n":31,"name":"บริการผู้ป่วยสิทธิ ข้าราชการส่วนท้องถิ่น (อปท.) น.ส.ศิริมุกดา โพธิสิม","rate":"ตามจริง","who":"ศิริมุกดา"},{"id":"O3","n":32,"name":"บริการผู้ป่วยสิทธิ ข้าราชการส่วนท้องถิ่น (อปท.) นางธันยชนก วรรณหนองคู","rate":"ตามจริง","who":"ธันยชนก"},{"id":"O4","n":33,"name":"บริการผู้ป่วยสิทธิ ข้าราชการส่วนท้องถิ่น (อปท.) น.ส.ชไมพร มุงคุณ","rate":"ตามจริง","who":"ชไมพร"},{"id":"O5","n":34,"name":"บริการผู้ป่วยสิทธิ ข้าราชการส่วนท้องถิ่น (อปท.) นางจินตหรา ภูสำรอง","rate":"ตามจริง","who":"จินตหรา"},{"id":"O6","n":35,"name":"บริการผู้ป่วยสิทธิ ข้าราชการส่วนท้องถิ่น (อปท.) นายตะวัน กุดวงค์แก้ว","rate":"ตามจริง","who":"ตะวัน"}],"rateHead":"อัตราจ่าย/ผลงาน (บาท)","moneyHead":"เงินที่ได้ (บาท)","unit":"บาท"},"3":{"head":"ตัวชี้วัด แพทย์แผนไทย","rows":[{"sec":"สิทธิ UC"},{"id":"U1","n":1,"name":"บริการนวด 200 Point/ครั้ง * สิทธิ์ UC","rate":200,"who":"ชไมพร"},{"id":"U2","n":2,"name":"บริการประคบ 150 Point/ครั้ง * สิทธิ์ UC","rate":150,"who":"ชไมพร"},{"id":"U3","n":3,"name":"บริการนวดและประคบ 250 Point /ครั้ง * สิทธิ์ UC","rate":250,"who":"ชไมพร"},{"id":"U4","n":4,"name":"บริการอบสมุนไพร 120 Point/ครั้ง * สิทธิ์ UC","rate":120,"who":"ชไมพร"},{"id":"U5","n":5,"name":"บริการพอกเข่า 100 Point/ครั้ง * สิทธิ์ UC","rate":100,"who":"ชไมพร"},{"id":"U6","n":6,"name":"การฟื้นฟูสมรรถภาพมารดาหลังคลอด 500 point/ครั้ง * สิทธิ์ UC","rate":500,"who":"ชไมพร"},{"id":"U7","n":7,"name":"ยาสมุนไพร 32 รายการ 25 Point /รายการยา * สิทธิ์ UC","rate":25,"who":"ชไมพร"},{"sec":"สิทธิ อปท."},{"id":"O1","n":1,"name":"บริการนวด 200 Point/ครั้ง * สิทธิ์ อปท","rate":"ตามจริง","who":"ชไมพร"},{"id":"O2","n":2,"name":"บริการประคบ 150 Point/ครั้ง * สิทธิ์ อปท","rate":"ตามจริง","who":"ชไมพร"},{"id":"O3","n":3,"name":"บริการนวดและประคบ 250 Point /ครั้ง * สิทธิ์ อปท","rate":"ตามจริง","who":"ชไมพร"},{"id":"O4","n":4,"name":"บริการอบสมุนไพร 120 Point/ครั้ง * สิทธิ์ อปท","rate":"ตามจริง","who":"ชไมพร"},{"id":"O5","n":5,"name":"บริการพอกเข่า 100 Point/ครั้ง * สิทธิ์ อปท","rate":"ตามจริง","who":"ชไมพร"},{"id":"O6","n":6,"name":"การฟื้นฟูสมรรถภาพมารดาหลังคลอด 500 point/ครั้ง * สิทธิ์ อปท","rate":"ตามจริง","who":"ชไมพร"},{"id":"O7","n":7,"name":"ยาสมุนไพร 32 รายการ 25 Point /รายการยา * สิทธิ์ อปท","rate":"ตามจริง","who":"ชไมพร"}],"rateHead":"อัตราจ่าย/ผลงาน (Point)","moneyHead":"ผลงาน x point (Point)","unit":"Point"}};
-    let kpRes=[], kpBy={}, kpUp=null, kpG=1, kpM=1, kpWho='', kpDirty=false;
+    const KP_FORMS={"1":{"head":"รายการจัดเก็บรายได้ อื่นที่ดึงข้อมูลไม่ได้ (กรอกผลงานเอง)","rows":[{"id":"2","n":1,"name":"Home word","rate":"ตามเกณฑ์(70/30)","who":"พรรณกาญจน์"},{"id":"3","n":2,"name":"Palliative care","rate":"ตามเกณฑ์(50/50)","who":"พรรณกาญจน์"},{"id":"4","n":3,"name":"แจ้งตาย Case Palliative care","rate":500,"who":"พรรณกาญจน์"},{"id":"5","n":4,"name":"คัดกรองมะเร็งปากมดลูกด้วยวิธี HPV DNA Test (ค่าบริการเก็บตัวอย่าง)","rate":50,"who":"ศิริมุกดา"},{"id":"8","n":5,"name":"ทันตกรรม สิทธิประกันสังคม","rate":"ตามเกณฑ์","who":"ธันยชนก"}],"rateHead":"อัตราจ่าย/ผลงาน (บาท)","moneyHead":"เงินที่ได้ (บาท)","unit":"บาท"},"2":{"head":"กิจกรรม","rateHead":"อัตราจ่าย/ครั้ง","moneyHead":"คิดเป็นเงิน","unit":"บาท","ext":1,"rows":[{"sec":"New E-Claim"},{"id":"1","n":1,"name":"บริการฝากครรภ์ ANC 1-8 ครั้ง","rate":360,"who":"พรรณกาญจน์","right":"คนไทย ทุกสิทธิ์","code":"จ่ายยาบำรุงครรภ์","icd":"Z340 หรือ Z348 หรือ Z349 ....","lim":"8"},{"id":"S2","n":2,"name":"บริการการขัดฟันทำความสะอาด ANC","rate":500,"who":"","right":"คนไทย ทุกสิทธิ์","code":"2330011 +2277320","icd":"Z34.0 - Z35.9 (เลือกมา 1 รหัส)","lim":"1"},{"id":"9","n":3,"name":"การทดสอบการตั้งครรภ์ (PRT)","rate":75,"who":"สุปรียา","right":"คนไทย ทุกสิทธิ์","code":"30014 หรือ 31101","icd":"Z32.0 ไม่ตั้งครรภ์ Z32.1 ตั้งครรภ์","lim":"4"},{"id":"2","n":4,"name":"การตรวจหลังคลอด (PNC) ครั้งที่ 1 - 3","rate":150,"who":"พรรณกาญจน์","right":"คนไทย ทุกสิทธิ์","code":"30015","icd":"Z390 หรือ Z391 หรือ Z392","lim":"3"},{"id":"3","n":5,"name":"จ่ายTriferdine(หลังคลอด) ครั้งละ 3 เดือน (90เม็ด) ไม่เกิน 2 ครั้ง","rate":135,"who":"พรรณกาญจน์","right":"คนไทย ทุกสิทธิ์","code":"30016 + Triferdine","icd":"Z39.2","lim":"2"},{"id":"22","n":6,"name":"คัดกรองมะเร็งลำไส้ใหญ่และลำไส้ตรง FIT TEST อายุ 50-70ปี (ทุก 2 ปี)","rate":60,"who":"ชไมพร","right":"คนไทย ทุกสิทธิ์","code":"31209 หรือ 300222","icd":"Z12.1","lim":"1"},{"id":"10","n":7,"name":"บริการยาเม็ดเสริมธาตุเหล็ก Ferrofolic (หญิงไทยอายุ 13-45 ปี)","rate":80,"who":"ศิริมุกดา","right":"คนไทย ทุกสิทธิ์","code":"TMT Ferrofolic","icd":"Z13.0","lim":"1"},{"id":"17","n":8,"name":"คัดกรองโลหิตจางจากการขาดธาตุเหล็ก (Hematocrit หรือ Hct)สำหรับเด็ก","rate":30,"who":"ศิริมุกดา","right":"6 -12 เดือน","code":"30104 หรือ 300011","icd":"Z13.0","lim":"1"},{"id":"18","n":9,"name":"ค่าบริการยาเม็ดเสริมธาตุเหล็ก (Ferrofolic) เด็ก","rate":50,"who":"ศิริมุกดา","right":"6 -12 เดือน","code":"TMT Folickid","icd":"Z13.0","lim":"1"},{"id":"21","n":10,"name":"ค่าบริการบริการเคลือบฟลูออไรด์ชนิดเข้มข้นสูงเฉพาะที่ในกลุ่มเสี่ยง (25-59 ปี)","rate":100,"who":"ธันยชนก","right":"คนไทย ทุกสิทธิ์","code":"61101 หรือ 2387020 หรือ 2387021","icd":"K06.0","lim":"2"},{"id":"S11","n":11,"name":"ยาคุมให้นมบุตร ( หญิงให้นมบุตรถึง 1 ปี 6 เดือน ) (ครั้งละ 3 แผง)","rate":240,"who":"","right":"คนไทย ทุกสิทธิ์","rt":"80 บาท/แผง × 3 แผง","code":"TMT ฮอร์โมนเดี่ยว","icd":"G43.1 + Z30.4 + Z30.0","lim":"5"},{"id":"7","n":12,"name":"ยาเม็ดคุมกำเนิด (ครั้งละ 3 แผง)","rate":120,"who":"สุปรียา","right":"คนไทย ทุกสิทธิ์","rt":"40 บาท/แผง × 3 แผง","code":"TMT ฮอร์โมนรวม","icd":"Z30.4 + Z30.0","lim":"5"},{"id":"8","n":13,"name":"ยาฉีดคุมกำเนิด","rate":60,"who":"สุปรียา","right":"คนไทย ทุกสิทธิ์","code":"TMT ยาฉีดคุมกำเนิด","icd":"Z30.4 + Z30.0","lim":"5"},{"id":"14","n":14,"name":"ฉีดวัคซีนไข้หวัดใหญ่ตามฤดูกาล 7 กลุ่มเสี่ยง","rate":20,"who":"ศิริมุกดา","right":"คนไทย ทุกสิทธิ์","code":"TMT Flu","icd":"Z25.1","lim":"1"},{"id":"S15","n":15,"name":"มะเร็งปากมดลูก HPV รพ.สต.เก็บส่งตรวจ (อายุ 30-59 ปี) ทุกๆ 5 ปี","rate":50,"who":"ศิริมุกดา","right":"คนไทย ทุกสิทธิ์","code":"C30","icd":"Z11.5","lim":"1"},{"id":"11","n":16,"name":"ตรวจคัดกรองไวรัสตับอักเสบบี (HBsAg)","rate":50,"who":"ศิริมุกดา","right":"คนไทย ทุกสิทธิ์","code":"36318","icd":"Z11.5","lim":"1"},{"id":"12","n":17,"name":"ตรวจคัดกรองไวรัสตับอักเสบซี (HCV-Ab)","rate":50,"who":"ศิริมุกดา","right":"คนไทย ทุกสิทธิ์","code":"351425","icd":"Z11.5","lim":"1"},{"id":"13","n":18,"name":"บริการวัคซีน EPI ตามแผนอายุ 0-14 ปี","rate":20,"who":"ศิริมุกดา","right":"คนไทย ทุกสิทธิ์","code":"TMT ตามชนิดวัคซีน","icd":"ICD-10 ตามชนิดวัคซีน","lim":"ตามอายุ"},{"id":"15","n":19,"name":"บริการวัคซีน dT (บาดทะยัก+คอตีบ) อายุ 25 ปีขึ้นไป","rate":20,"who":"ศิริมุกดา","right":"คนไทย ทุกสิทธิ์","code":"TMT dT","icd":"Z23.5, Z23.6","lim":"1"},{"id":"S20","n":20,"name":"ผู้ป่วยเบาหวานชนิดที่ 2 บริการตรวจ HbA1c","rate":150,"who":"","right":"ผู้ป่วย DM สิทธิ UC","icd":"E-.","lim":"2"},{"id":"S21","n":21,"name":"ผู้ป่วยความดันโลหิตสูงรายใหม่ ตรวจ Serum creatinine และ Serum potassium","rate":40,"who":"","right":"ผู้ป่วย HT รายใหม่ ทุกสิทธิ","icd":"I10","lim":"1"},{"id":"S22","n":22,"name":"จ่ายยาสมุนไพร 32 รายการ *เฉพาะสิทธิ UC (HERB_FS)","rate":"เหมาจ่ายต่อคอร์ส","who":"","right":"UC","icd":"ICD-10 ตามโรคที่ป่วย","lim":"ไม่จำกัด"},{"id":"19","n":23,"name":"บริการนอกเขตในกรณีมีเหตุผลสมควร OP Anywhere (เฉพาะสิทธิ UC เท่านั้น)","rate":70,"who":"ศิริมุกดา","right":"UC","rt":"ไม่เกิน 70","icd":"ICD-10 ตามโรคที่ป่วย","lim":"ไม่จำกัด"},{"id":"O0","n":24,"name":"บริการผู้ป่วยสิทธิ ข้าราชการส่วนท้องถิ่น (อปท.)","rate":"ตามจริง","who":"จินตหรา","right":"LGO","icd":"ICD-10 ตามโรคที่ป่วย","lim":"ไม่จำกัด"},{"id":"S25","n":25,"name":"บริการนวดแผนไทย (แบบราชสำนักเท่านั้น)","rate":200,"who":"ชไมพร","right":"UC","unit":"Point","icd":"M79.1_ - M79.3_ หรือ U...","lim":"ไม่จำกัด"},{"id":"S26","n":26,"name":"บริการนวด (แบบราชสำนักเท่านั้น) และประคบสมุนไพร (ต้องเป็นที่เดียวกัน)","rate":250,"who":"ชไมพร","right":"UC","unit":"Point","icd":"M79.1_ - M79.3_ หรือ U...","lim":"ไม่จำกัด"},{"id":"S27","n":27,"name":"บริการประคบสมุนไพร","rate":150,"who":"ชไมพร","right":"UC","unit":"Point","icd":"M79.1_ - M79.3_ หรือ U...","lim":"ไม่จำกัด"},{"id":"S28","n":28,"name":"บริการฟื้นฟูสมรรถภาพมารดาหลังคลอด (แพทย์แผนไทยเท่านั้น)","rate":500,"who":"ชไมพร","right":"UC","unit":"Point","icd":"M79.1_ - M79.3_ หรือ U...","lim":"ไม่จำกัด"},{"id":"S29","n":29,"name":"บริการอบสมุนไพร","rate":120,"who":"ชไมพร","right":"UC","unit":"Point","icd":"M79.1_ - M79.3_ หรือ U...","lim":"ไม่จำกัด"},{"id":"S30","n":30,"name":"บริการพอกเข่า","rate":300,"who":"ชไมพร","right":"UC","unit":"Point","icd":"M17_ หรือ U57.53","lim":"5 ครั้ง/2 w"},{"id":"S31","n":31,"name":"ยาสมุนไพร HERB_GB","rate":"Point","who":"ชไมพร","right":"UC","unit":"Point","icd":"ICD-10 ตามโรคที่ป่วย","lim":"ไม่จำกัด"},{"sec":"PPB เหมาจ่ายตาม Workload"},{"id":"S32","n":32,"name":"จำนวนเด็ก 0-5 ปี ที่ได้รับการตรวจพัฒนาการทั้งหมด (คน)","rate":"เหมาจ่ายตาม Workload (PPB)","who":"","right":"ตัดตามไตรมาส สปสช.","icd":"Z00.1","lim":"ตามอายุ"},{"id":"S33","n":33,"name":"จำนวนเด็ก 6-12 ปี ที่ได้รับบริการชั่งน้ำหนักและวัดส่วนสูงทั้งหมด (คน)","rate":"เหมาจ่ายตาม Workload (PPB)","who":"","right":"ตัดตามไตรมาส สปสช.","icd":"Z00.1","lim":"ตามไตรมาส"},{"id":"S34","n":34,"name":"จำนวนทันตกรรมป้องกันในเด็กวัยเรียน (อายุ 4-12 ปี) ได้รับการเคลือบฟลูออไรด์","rate":"เหมาจ่ายตาม Workload (PPB)","who":"","right":"ตัดตามไตรมาส สปสช.","icd":"Z01.2","lim":"1"},{"id":"S35","n":35,"name":"จำนวนทันตกรรมป้องกันในเด็กวัยเรียน (อายุ 6-12 ปี) ได้รับการเคลือบหลุมร่องฟัน","rate":"เหมาจ่ายตาม Workload (PPB)","who":"","right":"ตัดตามไตรมาส สปสช.","icd":"Z01.2","lim":"1"},{"id":"S36","n":36,"name":"จำนวนผู้สูงอายุตั้งแต่ 60 ปีขึ้นไปที่ได้รับการตรวจคัดกรองโรคซึมเศร้า (คน)","rate":"เหมาจ่ายตาม Workload (PPB)","who":"","right":"ตัดตามไตรมาส สปสช.","icd":"Z13.3","lim":"1"}]}};
+    let kpRes=[], kpBy={}, kpG=1, kpM=1, kpWho='', kpDirty=false;
     const kpFid=(g,id)=>'g'+g+'-'+id;
     const kpIsNum=r=>typeof r.rate==='number';
     const kpFmt=v=>(Math.round((+v||0)*100)/100).toLocaleString('th-TH',{maximumFractionDigits:2});
@@ -3186,15 +3186,24 @@ function hashPw(user,pw){
     const kpNow=()=>{const m=new Date().getMonth();return m>=9?m-8:m+4;};
     const kpRecs=(g,row)=>kpBy[kpFid(g,row.id)]||{};
     function kpSum(g,row,upTo){let v=0,a=0;const o=kpRecs(g,row);for(let i=1;i<=upTo;i++){const r=o[i];if(r){v+=+r.v||0;a+=+r.amt||0;}}return {v:v,a:a,money:kpIsNum(row)?row.rate*v:a};}
-    const kpWhoList=g=>[...new Set(KP_FORMS[g].rows.filter(r=>!r.sec).map(r=>r.who))];
+    const kpWhoList=g=>[...new Set(KP_FORMS[g].rows.filter(r=>!r.sec&&r.who).map(r=>r.who))];
     const kpQ=(id,f)=>document.querySelector('[data-id="'+id+'"][data-f="'+f+'"]');
+    function kpStaff(){return KP_STAFF.concat([1,2].reduce((a,x)=>a.concat(kpWhoList(x)),[])).filter((v,i,a)=>v&&a.indexOf(v)===i);}
+    function kpWhoSel(g,r,stf){const o=stf.slice();if(r.who&&!o.includes(r.who))o.push(r.who);
+        return '<select class="kp-in" style="min-width:8rem" onchange="kpSetRowWho('+g+',\''+r.id+'\',this.value)" aria-label="ผู้รับผิดชอบ '+escapeHTML(r.name)+'">'+(r.who?'':'<option value="">— เลือก —</option>')+o.map(w=>'<option'+(w===r.who?' selected':'')+'>'+escapeHTML(w)+'</option>').join('')+'</select>';}
+    async function kpSetRowWho(g,id,v){
+        const r=kpRow(g,id); if(!r||!v)return; let by='-';try{by=getSession().user.name}catch(e){}
+        const o=KP_ORIG[g].rows.find(z=>String(z.id)===String(id))||r, fid=kpFid(g,id), d=kpDef[fid]||{};
+        try{await rtdb.ref('kpiRes/d_'+fid).set({d:1,rid:fid,g:g,name:d.name||o.name,rate:(d.rate!=null&&d.rate!=='')?d.rate:o.rate,who:v,by:by,t:Date.now()});showToast('กำหนดผู้รับผิดชอบแล้ว');}
+        catch(e){showToast('ไม่สำเร็จ: '+e.message);}
+    }
 
     // ---- แก้ไขตัวชี้วัดรายข้อ (ชื่อ/อัตรา/ผู้รับผิดชอบ + ผลงานรายเดือนทั้งปี) เก็บที่ /kpiRes คีย์ d_<รหัสแถว> และ p_<รหัสแถว>_<เดือน> ----
     const KP_ORIG=JSON.parse(JSON.stringify(KP_FORMS)); let kpDef={}, kpEd=null;
-    function kpApplyDefs(){[1,2,3].forEach(g=>KP_FORMS[g].rows.forEach((r,i)=>{if(r.sec)return;
+    function kpApplyDefs(){[1,2].forEach(g=>KP_FORMS[g].rows.forEach((r,i)=>{if(r.sec)return;
         const o=KP_ORIG[g].rows[i], d=kpDef[kpFid(g,r.id)];
-        r.name=o.name; r.rate=o.rate; r.who=o.who;
-        if(d){if(d.name)r.name=d.name; if(d.rate!=null&&d.rate!=='')r.rate=d.rate; if(d.who)r.who=d.who;}}));}
+        r.name=o.name; r.rate=o.rate; r.who=o.who; r.rt=o.rt;
+        if(d){if(d.name)r.name=d.name; if(d.rate!=null&&d.rate!==''){r.rate=d.rate;if(d.rate!==o.rate)delete r.rt;} if(d.who)r.who=d.who;}}));}
     const kpRow=(g,id)=>KP_FORMS[g].rows.find(r=>!r.sec&&String(r.id)===String(id));
     function kpEdEnsure(){
         if(document.getElementById('kp-em'))return;
@@ -3214,7 +3223,7 @@ function hashPw(user,pw){
         document.getElementById('kpe-title').textContent='แก้ไขตัวชี้วัด ข้อ '+r.n+' · '+KP_GROUPS[g];
         let h='<div class="kp-row"><div style="flex:1 1 100%"><label for="kpe-name">ชื่อตัวชี้วัด</label><textarea id="kpe-name" rows="3">'+escapeHTML(r.name)+'</textarea></div></div>'
           +'<div class="kp-row"><div><label for="kpe-rate">'+escapeHTML(F.rateHead)+'</label><input type="text" id="kpe-rate" value="'+escapeHTML(String(r.rate))+'" oninput="kpEdRate()"></div>'
-          +'<div><label for="kpe-who">ผู้รับผิดชอบตัวชี้วัด</label><input type="text" id="kpe-who" list="kpe-wl" value="'+escapeHTML(String(r.who||''))+'"><datalist id="kpe-wl">'+[1,2,3].reduce((a,x)=>a.concat(kpWhoList(x)),[]).filter((v,i,a)=>a.indexOf(v)===i).map(w=>'<option value="'+escapeHTML(w)+'">').join('')+'</datalist></div></div>'
+          +'<div><label for="kpe-who">ผู้รับผิดชอบตัวชี้วัด</label><input type="text" id="kpe-who" list="kpe-wl" value="'+escapeHTML(String(r.who||''))+'"><datalist id="kpe-wl">'+[1,2].reduce((a,x)=>a.concat(kpWhoList(x)),[]).filter((v,i,a)=>a.indexOf(v)===i).map(w=>'<option value="'+escapeHTML(w)+'">').join('')+'</datalist></div></div>'
           +'<p class="kp-note" id="kpe-ratenote" style="margin:-.3rem 0 .9rem"></p>'
           +'<h5 class="kp-sh" style="margin:.2rem 0 .5rem">ผลงานรายเดือน ปีงบ '+KP_FY+' <span class="kp-note" style="font-weight:400">(แก้ไขหรือเคลียร์ช่องเพื่อลบข้อมูลเดือนนั้น)</span></h5>'
           +'<div class="kp-tbw"><table class="kp-tb kp-em-tb"><tr><th>เดือน</th><th class="num">ผลงาน (จำนวน)</th><th class="num">'+(pt?'แต้ม':'เงิน (บาท)')+' <small>(กรณีอัตราเป็นข้อความ)</small></th></tr>'
@@ -3255,77 +3264,6 @@ function hashPw(user,pw){
         try{await rtdb.ref('kpiRes/d_'+fid).remove();kpEdClose();showToast('คืนค่าเดิมแล้ว');}catch(e){showToast('ไม่สำเร็จ: '+e.message);}
     }
 
-    // ---- แดชบอร์ดผู้บริหาร ----
-    let kpPerson='', kpPersons=[];
-    const KP_PC=['#0284c7','#7c3aed','#0891b2','#db2777','#059669','#d97706','#4f46e5','#0d9488','#e11d48','#65a30d'];
-    function kpPick(i){kpPerson=i<0?'':(kpPersons[i]||'');kpRenderExec();}
-    function kpBars(arr,color,label){
-        const mx=Math.max.apply(null,arr.concat([1])), sh=v=>v>=1000?(Math.round(v/100)/10)+'k':Math.round(v);
-        return '<svg viewBox="0 0 480 150" style="width:100%;max-height:210px" role="img" aria-label="'+label+'">'
-          +arr.map((v,i)=>{const x=10+i*39,hh=v/mx*90;return '<rect x="'+x+'" y="'+(110-hh)+'" width="28" height="'+hh+'" rx="5" fill="'+(v?color:'#E3EEFF')+'"/><text x="'+(x+14)+'" y="'+(104-hh)+'" font-size="9" text-anchor="middle" fill="#0A2540">'+(v?sh(v):'')+'</text><text x="'+(x+14)+'" y="128" font-size="10" text-anchor="middle" fill="#4B6283">'+KP_M[i]+'</text>'}).join('')+'</svg>';
-    }
-    function kpAvatar(w){const c=Array.from(String(w)).filter(ch=>!/[เแโใไ]/.test(ch))[0]||'?';return c;}
-    function kpRenderExec(){
-        const el=document.getElementById('kpi-exec'); if(!el)return;
-        const up=kpUp||kpLatest(); let totals={1:0,2:0,3:0}, withData=0, all=0, items=[];
-        const P={}, order=[];
-        [1,2,3].forEach(g=>KP_FORMS[g].rows.forEach(r=>{if(r.sec)return;all++;
-            const s=kpSum(g,r,up), recs=kpRecs(g,r), has=Object.keys(recs).some(i=>+i<=up);
-            if(has)withData++; totals[g]+=s.money;
-            const w=r.who||'(ไม่ระบุ)'; if(!P[w]){P[w]={rows:[],1:0,2:0,3:0,wd:0,all:0,mon:Array(12).fill(0),pt:Array(12).fill(0)};order.push(w);}
-            const p=P[w]; p.all++; if(has)p.wd++; p[g]+=s.money;
-            p.rows.push({g:g,id:r.id,n:r.n,name:r.name,rate:r.rate,v:s.v,money:s.money,has:has});
-            for(let i=1;i<=12;i++){const x=recs[i];if(x){const m=kpIsNum(r)?r.rate*(+x.v||0):(+x.amt||0);if(g<3)p.mon[i-1]+=m;else p.pt[i-1]+=m;}}
-            if(g<3)items.push({g:g,name:r.name,who:w,v:s.v,money:s.money});}));
-        kpPersons=order; if(kpPerson&&!P[kpPerson])kpPerson='';
-        const mon=Array(12).fill(0); order.forEach(w=>P[w].mon.forEach((v,i)=>mon[i]+=v));
-        const hasAny=withData>0;
-        let h='<section class="kp-exec"><div class="kp-head"><h4><i class="fa-solid fa-gauge-high" style="color:#1F6FEB;margin-right:.5rem"></i>แดชบอร์ดผู้บริหาร ผลงานตามตัวชี้วัด ปีงบ 2570</h4>'
-          +'<label class="kp-note">ข้อมูลสะสมถึงเดือน <select onchange="kpSetUp(this.value)">'+KP_M.map((n,i)=>'<option value="'+(i+1)+'"'+(up===i+1?' selected':'')+'>'+kpLbl(i+1)+'</option>').join('')+'</select></label></div>';
-        const tiles=[['เงินที่ได้ ดึงข้อมูลไม่ได้ (บาท)',kpFmt(totals[1])],['เงินที่ได้ ดึงข้อมูลได้ (บาท)',kpFmt(totals[2])],['รวมสองกลุ่ม (บาท)',kpFmt(totals[1]+totals[2])],['แพทย์แผนไทย (Point)',kpFmt(totals[3])],['ตัวชี้วัดที่มีผลงาน',withData+' / '+all]];
-        h+='<div class="kp-tiles">'+tiles.map(t=>'<div class="kp-tile"><b style="font-size:1.35rem">'+t[1]+'</b><span>'+t[0]+'</span></div>').join('')+'</div>';
-        if(!hasAny)return el.innerHTML=h+'<p class="kp-note">ยังไม่มีการบันทึกผลงาน กดเมนู 1–3 ด้านบนเพื่อบันทึกผลงานรายเดือน แดชบอร์ดจะคำนวณให้อัตโนมัติ</p></section>';
-
-        // ตัวเลือกผู้รับผิดชอบ (ไอคอนอวาตาร์)
-        h+='<h5 class="kp-sh">ผลงานรายบุคคล ผู้รับผิดชอบ <span class="kp-note" style="font-weight:400">(เลือกชื่อเพื่อดูรายละเอียด)</span></h5><div class="kp-ppl" role="tablist">'
-          +'<button type="button" role="tab" aria-selected="'+(!kpPerson)+'" class="kp-pp'+(!kpPerson?' on':'')+'" style="--pc:#1F6FEB" onclick="kpPick(-1)"><span class="kp-av"><i class="fa-solid fa-users"></i></span><span><span class="kp-pn">ทุกคน</span><span class="kp-ps">'+order.length+' คน</span></span></button>'
-          +order.map((w,i)=>{const p=P[w],on=kpPerson===w;
-              return '<button type="button" role="tab" aria-selected="'+on+'" class="kp-pp'+(on?' on':'')+'" style="--pc:'+KP_PC[i%KP_PC.length]+'" onclick="kpPick('+i+')"><span class="kp-av">'+escapeHTML(kpAvatar(w))+'</span><span><span class="kp-pn">'+escapeHTML(w)+'</span><span class="kp-ps">'+kpFmt(p[1]+p[2])+' บาท'+(p[3]?' · '+kpFmt(p[3])+' Pt':'')+'</span></span></button>';}).join('')+'</div>';
-
-        if(kpPerson){
-            const w=kpPerson,p=P[w],i0=order.indexOf(w),pc=KP_PC[i0%KP_PC.length],pct=p.all?Math.round(p.wd/p.all*100):0;
-            const hasG=g=>p.rows.some(r=>r.g===g);
-            h+='<div class="kp-pd" style="--pc:'+pc+'"><div class="kp-pdh"><span class="kp-av kp-av-lg">'+escapeHTML(kpAvatar(w))+'</span><div style="flex:1;min-width:12rem"><div class="kp-pdn">'+escapeHTML(w)+'</div>'
-              +'<div class="kp-note">รับผิดชอบ '+p.all+' ตัวชี้วัด · มีผลงานแล้ว '+p.wd+' ตัว ('+pct+'%) · สะสมถึง '+kpLbl(up)+'</div><div class="kp-bar"><i style="width:'+pct+'%"></i></div></div></div>';
-            const pt=[];
-            if(hasG(1))pt.push(['ดึงข้อมูลไม่ได้ (บาท)',kpFmt(p[1])]);
-            if(hasG(2))pt.push(['ดึงข้อมูลได้ (บาท)',kpFmt(p[2])]);
-            if(hasG(1)||hasG(2))pt.push(['รวม (บาท)',kpFmt(p[1]+p[2])]);
-            if(hasG(3))pt.push(['แพทย์แผนไทย (Point)',kpFmt(p[3])]);
-            h+='<div class="kp-tiles">'+pt.map(t=>'<div class="kp-tile"><b style="font-size:1.35rem;color:'+pc+'">'+t[1]+'</b><span>'+t[0]+'</span></div>').join('')+'</div>';
-            if(hasG(1)||hasG(2))h+='<h5 class="kp-sh">เงินที่ได้รายเดือน (บาท)</h5>'+kpBars(p.mon,pc,'กราฟเงินที่ได้รายเดือนของ '+w);
-            if(hasG(3))h+='<h5 class="kp-sh">แต้มรายเดือน แพทย์แผนไทย (Point)</h5>'+kpBars(p.pt,pc,'กราฟแต้มรายเดือนของ '+w);
-            [1,2,3].forEach(g=>{const rs=p.rows.filter(r=>r.g===g); if(!rs.length)return;
-                const unit=g===3?'Point':'บาท';
-                h+='<div class="kp-gh"><h5 class="kp-sh" style="margin:0">'+escapeHTML(KP_GROUPS[g])+'</h5><button type="button" class="kp-lnk" onclick="kpOpen('+g+')"><i class="fa-solid fa-pen-to-square"></i> บันทึกผลงานกลุ่มนี้</button></div>'
-                  +'<div class="kp-tbw"><table class="kp-tb"><tr><th>ข้อ</th><th>ตัวชี้วัด</th><th style="text-align:right">อัตรา</th><th style="text-align:right">ผลงานสะสม</th><th style="text-align:right">'+(g===3?'แต้ม':'เงินที่ได้ (บาท)')+'</th><th></th></tr>'
-                  +rs.map(r=>'<tr'+(r.has?'':' class="kp-none"')+'><td>'+r.n+'</td><td>'+escapeHTML(r.name)+'</td><td class="num">'+(kpIsNum(r)?kpFmt(r.rate):escapeHTML(String(r.rate)))+'</td><td class="num">'+(r.has?kpFmt(r.v):'–')+'</td><td class="num">'+(r.has?'<b>'+kpFmt(r.money)+'</b>':'–')+'</td><td><button type="button" class="kp-lnk kp-eb" onclick="kpEdit('+r.g+',\''+r.id+'\')" aria-label="แก้ไขตัวชี้วัด '+escapeHTML(r.name)+'"><i class="fa-solid fa-pen-to-square"></i> แก้ไข</button></td></tr>').join('')+'</table></div>';});
-            h+='<p class="kp-note">แถวสีจางคือยังไม่มีการบันทึกผลงานถึงเดือนที่เลือก</p></div></section>';
-            return el.innerHTML=h;
-        }
-
-        // มุมมองทุกคน: เปรียบเทียบรายบุคคล
-        const mxm=Math.max.apply(null,order.map(w=>P[w][1]+P[w][2]).concat([1]));
-        h+='<div class="kp-tbw"><table class="kp-tb"><tr><th>ผู้รับผิดชอบ</th><th style="text-align:right">มีผลงาน</th><th style="text-align:right">ดึงข้อมูลไม่ได้ (บาท)</th><th style="text-align:right">ดึงข้อมูลได้ (บาท)</th><th style="text-align:right">รวม (บาท)</th><th style="min-width:7rem"></th><th style="text-align:right">แพทย์แผนไทย (Point)</th></tr>'
-          +order.map((w,i)=>{const p=P[w],tt=p[1]+p[2];return '<tr style="cursor:pointer" onclick="kpPick('+i+')"><td><span class="kp-dot" style="background:'+KP_PC[i%KP_PC.length]+'"></span>'+escapeHTML(w)+'</td><td class="num">'+p.wd+' / '+p.all+'</td><td class="num">'+kpFmt(p[1])+'</td><td class="num">'+kpFmt(p[2])+'</td><td class="num"><b>'+kpFmt(tt)+'</b></td><td><div class="kp-bar" style="--pc:'+KP_PC[i%KP_PC.length]+'"><i style="width:'+Math.round(tt/mxm*100)+'%"></i></div></td><td class="num">'+kpFmt(p[3])+'</td></tr>';}).join('')+'</table></div>';
-        const top=items.filter(x=>x.money>0).sort((a,b)=>b.money-a.money).slice(0,10);
-        h+='<h5 class="kp-sh">ตัวชี้วัดที่ได้เงินสูงสุด 10 อันดับ (บาท)</h5>'+(top.length?'<div class="kp-tbw"><table class="kp-tb"><tr><th>กลุ่ม</th><th>ตัวชี้วัด</th><th>ผู้รับผิดชอบ</th><th style="text-align:right">ผลงานสะสม</th><th style="text-align:right">เงินที่ได้</th></tr>'
-          +top.map(r=>'<tr><td>'+r.g+'</td><td>'+escapeHTML(r.name)+'</td><td>'+escapeHTML(r.who)+'</td><td class="num">'+kpFmt(r.v)+'</td><td class="num"><b>'+kpFmt(r.money)+'</b></td></tr>').join('')+'</table></div>':'<p class="kp-note">ยังไม่มีรายการที่คำนวณเป็นเงินได้</p>');
-        h+='<h5 class="kp-sh">เงินที่ได้รายเดือน กลุ่ม 1+2 (บาท)</h5>'+kpBars(mon,'#1F6FEB','กราฟเงินที่ได้รายเดือน')
-          +'<p class="kp-note">เงินที่ได้ = อัตราจ่าย × ผลงานสะสม ตามไฟล์ Excel ส่วนรายการ "ตามเกณฑ์/ตามจริง" ใช้จำนวนเงินที่กรอกเอง</p></section>';
-        el.innerHTML=h;
-    }
-    function kpSetUp(v){kpUp=+v;kpRenderExec();}
 
     // ---- ฟอร์มบันทึกผลงาน ----
     function kpEnsure(){
@@ -3341,29 +3279,35 @@ function hashPw(user,pw){
     function kpShow(){
         const m=document.getElementById('kp-modal'); if(!m||!m.classList.contains('on'))return;
         const g=kpG, F=KP_FORMS[g], pt=g===3;
-        document.getElementById('kp-title').textContent=g+'. '+KP_GROUPS[g]+' ปีงบ '+KP_FY;
+        document.getElementById('kp-title').textContent=KP_NO[g]+'. '+KP_GROUPS[g];
         let h='<div class="kp-row"><div><label for="kp-rm">บันทึกผลงานเดือน</label><select id="kp-rm" onchange="kpSetM(this.value)">'+KP_M.map((n,i)=>'<option value="'+(i+1)+'"'+(kpM===i+1?' selected':'')+'>'+kpLbl(i+1)+'</option>').join('')+'</select></div>'
           +'<div><label for="kp-rw">ผู้รับผิดชอบตัวชี้วัด</label><select id="kp-rw" onchange="kpSetWho(this.value)"><option value="">ทั้งหมด</option>'+kpWhoList(g).map(w=>'<option'+(kpWho===w?' selected':'')+'>'+escapeHTML(w)+'</option>').join('')+'</select></div>'
           +'<div style="flex:0 0 auto;display:flex;gap:.5rem"><button type="button" class="kp-btn" onclick="kpSave()"><i class="fa-solid fa-floppy-disk"></i> บันทึก</button><button type="button" class="kp-btn ln" onclick="kpExport()"><i class="fa-solid fa-file-csv"></i> ส่งออก Excel (CSV)</button></div></div>';
         h+='<p class="kp-note" style="margin-bottom:.6rem">กรอก "ผลงาน (เดือนนี้)" ระบบคำนวณ ผลงานสะสม (ต.ค.–'+KP_M[kpM-1]+') และ'+(pt?'ผลงาน x point':'เงินที่ได้')+' ให้อัตโนมัติ'+(g===2?'':'')+' | รายการอัตรา "ตามเกณฑ์ / ตามจริง" ให้กรอก'+(pt?'แต้ม':'จำนวนเงิน')+'ของเดือนนี้เอง</p>';
         if(g===1)h+='<div class="kp-banner"><i class="fa-solid fa-circle-info"></i> ตัวชี้วัดกลุ่มนี้ดึงข้อมูลจากระบบไม่ได้ ให้นับและกรอกผลงานด้วยตนเองทุกเดือน</div>';
         if(g===2)h+='<div class="kp-banner"><i class="fa-solid fa-circle-info"></i> ตัวชี้วัดกลุ่มนี้ดึงข้อมูลได้จาก 43 แฟ้ม กด "นำเข้า 43 แฟ้ม" เลือกไฟล์ (.csv/.txt เช่น ANC, POSTNATAL, FP) ระบบนับผลงานของเดือนที่เลือกให้ ตรวจแล้วกดบันทึก ข้อที่ไม่มีกฎนับให้กรอกเอง <input type="file" id="kp-imp" accept=".csv,.txt,.dat" multiple hidden onchange="kpImport(this)"> <button type="button" class="kp-btn ln" onclick="document.getElementById(\'kp-imp\').click()"><i class="fa-solid fa-file-import"></i> นำเข้า 43 แฟ้ม</button> <input type="file" id="kp-cd-in" accept=".csv,.txt,.dat" hidden onchange="kpCodes(this)"> <button type="button" class="kp-btn ln" onclick="document.getElementById(\'kp-cd-in\').click()"><i class="fa-solid fa-magnifying-glass"></i> ดูรหัสในแฟ้ม</button></div>';
-        if(g===3)h+='<div class="kp-banner"><i class="fa-solid fa-circle-info"></i> กลุ่มนี้นับจาก 43 แฟ้มได้ กด "นำเข้า 43 แฟ้ม" เลือกไฟล์ service, procedure_opd, drug_opd พร้อมกัน ระบบนับเดือนที่เลือก แยกสิทธิ UC (0100) กับ อปท. (4200) ให้ แล้วตรวจก่อนกดบันทึก <input type="file" id="kp-imp3" accept=".csv,.txt,.dat" multiple hidden onchange="kpImportTM(this)"> <button type="button" class="kp-btn ln" onclick="document.getElementById(\'kp-imp3\').click()"><i class="fa-solid fa-file-import"></i> นำเข้า 43 แฟ้ม</button> <input type="file" id="kp-cd-in" accept=".csv,.txt,.dat" hidden onchange="kpCodes(this)"> <button type="button" class="kp-btn ln" onclick="document.getElementById(\'kp-cd-in\').click()"><i class="fa-solid fa-magnifying-glass"></i> ดูรหัสในแฟ้ม</button></div>';
-        let body='', pend='';
+        if(g===2)h+='<p class="kp-note" style="margin-bottom:.6rem">รายการที่อัตราเป็นข้อความ (เหมาจ่าย / ตามจริง / PPB) ให้กรอกจำนวนเงินของเดือนนี้เอง · รายการที่เป็น Point คำนวณเป็นแต้ม แยกยอดรวมจากเงินบาท · เลือกผู้รับผิดชอบได้ที่คอลัมน์ท้ายตาราง</p>';
+        if(g===2)h+='<div class="kp-banner"><i class="fa-solid fa-database"></i> ดึงผลงานเดือนนี้จาก JHCIS ในเครื่องแอดมิน (ต้องเปิดโปรแกรมตัวกลาง jhcis_bridge.py ค้างไว้) <select id="kp-tl" aria-label="TypeArea"><option value="1,3">TypeArea 1,3 (ในเขต)</option><option value="1,2,3">TypeArea 1,2,3</option><option value="0,1,2,3,4">ทั้งหมด</option></select> <button type="button" class="kp-btn ln" onclick="kpJhcis()"><i class="fa-solid fa-plug"></i> ดึงจาก JHCIS</button> <button type="button" class="kp-lnk" onclick="kpJhcisUrl()" title="ตั้งค่าที่อยู่โปรแกรมตัวกลาง" aria-label="ตั้งค่าที่อยู่โปรแกรมตัวกลาง"><i class="fa-solid fa-gear"></i></button></div>';
+
+        let body='', pend=''; const ext=!!F.ext, cs=ext?9:8, stf=ext?kpStaff():[];
         F.rows.forEach(r=>{
-            if(r.sec){pend='<tr class="kp-sec"><td colspan="8">'+escapeHTML(r.sec)+'</td></tr>';return;}
+            if(r.sec){pend='<tr class="kp-sec"><td colspan="'+cs+'">'+escapeHTML(r.sec)+'</td></tr>';return;}
             if(kpWho&&r.who!==kpWho)return;
             body+=pend;pend='';
-            const id=kpFid(g,r.id), cur=kpRecs(g,r)[kpM]||{}, num=kpIsNum(r);
-            body+='<tr><td class="num">'+r.n+'</td><td style="min-width:16rem">'+escapeHTML(r.name)+'</td><td class="num">'+(num?kpFmt(r.rate):escapeHTML(r.rate))+'</td>'
+            const id=kpFid(g,r.id), cur=kpRecs(g,r)[kpM]||{}, num=kpIsNum(r), pu=r.unit==='Point';
+            const meta=ext?[r.code?'CODE: '+r.code:'',r.icd?'ICD-10: '+r.icd:'',r.lim?'จำนวนครั้ง: '+r.lim:''].filter(Boolean).join(' · '):'';
+            body+='<tr><td class="num">'+r.n+'</td><td style="min-width:16rem">'+escapeHTML(r.name)+(meta?'<small class="kp-note" style="display:block">'+escapeHTML(meta)+'</small>':'')+'</td><td class="num">'+(r.rt?escapeHTML(r.rt):(num?kpFmt(r.rate):escapeHTML(r.rate)))+(pu?' <small>Point</small>':'')+'</td>'
+              +(ext?'<td>'+escapeHTML(r.right||'')+'</td>':'')
               +'<td><input class="kp-in" type="number" min="0" step="any" data-id="'+id+'" data-f="v" value="'+(cur.v!=null?cur.v:'')+'" oninput="kpIn()" aria-label="ผลงานเดือนนี้ '+escapeHTML(r.name)+'"></td>'
               +'<td class="num" id="kc-'+id+'">0</td>'
-              +(num?'<td class="num"><b id="km-'+id+'">0</b></td>':'<td class="num"><input class="kp-in" type="number" min="0" step="any" data-id="'+id+'" data-f="amt" value="'+(cur.amt!=null?cur.amt:'')+'" oninput="kpIn()" placeholder="'+(pt?'แต้มเดือนนี้':'เงินเดือนนี้')+'" aria-label="'+(pt?'แต้ม':'เงิน')+'เดือนนี้ '+escapeHTML(r.name)+'"><small class="kp-note" style="display:block">สะสม <span id="km-'+id+'">0</span></small></td>')
-              +'<td>'+escapeHTML(r.who)+'</td><td><button type="button" class="kp-lnk kp-eb" onclick="kpEdit('+g+',\''+r.id+'\')" aria-label="แก้ไขตัวชี้วัด '+escapeHTML(r.name)+'"><i class="fa-solid fa-pen-to-square"></i> แก้ไข</button></td></tr>';
+              +(num?'<td class="num"><b id="km-'+id+'">0</b>'+(pu?' <small>Point</small>':'')+'</td>':'<td class="num"><input class="kp-in" type="number" min="0" step="any" data-id="'+id+'" data-f="amt" value="'+(cur.amt!=null?cur.amt:'')+'" oninput="kpIn()" placeholder="'+(pt||pu?'แต้มเดือนนี้':'เงินเดือนนี้')+'" aria-label="'+(pt||pu?'แต้ม':'เงิน')+'เดือนนี้ '+escapeHTML(r.name)+'"><small class="kp-note" style="display:block">สะสม <span id="km-'+id+'">0</span>'+(pu?' Point':'')+'</small></td>')
+              +'<td>'+(ext?kpWhoSel(g,r,stf):escapeHTML(r.who))+'</td><td><button type="button" class="kp-lnk kp-eb" onclick="kpEdit('+g+',\''+r.id+'\')" aria-label="แก้ไขรายการ '+escapeHTML(r.name)+'"><i class="fa-solid fa-pen-to-square"></i> แก้ไข</button></td></tr>';
         });
-        h+='<div class="kp-tbw"><table class="kp-tb kp-form"><tr><th class="num">ลำดับ</th><th>'+escapeHTML(F.head)+'</th><th class="num">'+F.rateHead+'<br><small>'+(pt?'(Point)':'(บาท)')+'</small></th><th class="num">ผลงาน<br><small>(เดือนนี้)</small></th><th class="num">ผลงาน<br><small>(สะสม)</small></th><th class="num">'+F.moneyHead+'</th><th>ผู้รับผิดชอบ<br><small>ตัวชี้วัด</small></th><th>แก้ไข</th></tr>'
-          +(body||'<tr><td colspan="8" class="kp-note">ไม่พบรายการ</td></tr>')
-          +'<tr class="kp-tot"><td></td><td>รวม'+(kpWho?' (ทุกรายการในกลุ่มนี้)':'')+'</td><td></td><td></td><td></td><td class="num" id="kp-tot">0</td><td></td><td></td></tr></table></div>'
+        const hasPt=F.rows.some(r=>r.unit==='Point'), pad=ext?'<td></td><td></td><td></td><td></td>':'<td></td><td></td><td></td>';
+        h+='<div class="kp-tbw"><table class="kp-tb kp-form"><tr><th class="num">ที่</th><th>'+escapeHTML(F.head)+'</th><th class="num">'+F.rateHead+(ext?'':'<br><small>'+(pt?'(Point)':'(บาท)')+'</small>')+'</th>'+(ext?'<th>สิทธิ์การรักษา</th>':'')+'<th class="num">ผลงาน<br><small>(เดือนนี้)</small></th><th class="num">ผลงาน<br><small>(สะสม)</small></th><th class="num">'+F.moneyHead+(ext?'<br><small>(บาท / Point)</small>':'')+'</th><th>ผู้รับผิดชอบ<br><small>(เจ้าหน้าที่ รพ.สต.)</small></th><th>แก้ไข</th></tr>'
+          +(body||'<tr><td colspan="'+cs+'" class="kp-note">ไม่พบรายการ</td></tr>')
+          +'<tr class="kp-tot"><td></td><td>รวมเงิน (บาท)'+(kpWho?' (ทุกรายการในกลุ่มนี้)':'')+'</td>'+pad+'<td class="num" id="kp-tot">0</td><td></td><td></td></tr>'
+          +(hasPt?'<tr class="kp-tot"><td></td><td>รวมแต้ม (Point)</td>'+pad+'<td class="num" id="kp-totp">0</td><td></td><td></td></tr>':'')+'</table></div>'
           +'<div style="text-align:right"><button type="button" class="kp-btn" onclick="kpSave()"><i class="fa-solid fa-floppy-disk"></i> บันทึกผลงานเดือน '+kpLbl(kpM)+'</button></div>';
         document.getElementById('kp-body').innerHTML=h;
         kpCalc();
@@ -3440,79 +3384,7 @@ function hashPw(user,pw){
       {id:'8',file:'FP',date:'DATE_SERV',uniq:['PID','SEQ'],ok:r=>r.FPTYPE==='2'},
       {id:'19',file:'VISIT',date:'VISITDATE',uniq:['PID','VISITDATE'],cols:['PID','RIGHTCODE','HOSMAIN'],ok:r=>KP_OPANY_RIGHT.has(r.RIGHTCODE)&&r.HOSMAIN!==KP_HOSMAIN,note:'ข้อ 25 OP Anywhere: จากตาราง visit ของ JHCIS (ไฟล์ชื่อ VISIT.csv) นับ 1 รายต่อคนต่อวัน เมื่อ rightcode เป็นสิทธิ UC ตามรายการ และ hosmain ไม่ใช่หน่วยบริการนี้ ไม่ได้ตรวจ claimcode_nhso'}
     ];
-    // ===== นำเข้า 43 แฟ้ม (กลุ่ม 3 แพทย์แผนไทย) : แถว UC ได้จำนวนครั้ง, แถว อปท. ได้จำนวนครั้งและแต้ม (ครั้ง x แต้มต่อครั้ง) =====
-    // นับ 1 ครั้ง = 1 การมารับบริการ (PID+SEQ) ไม่ว่าจะทำกี่ตำแหน่ง
-    // INSTYPE ในแฟ้ม SERVICE: 0100 = UC, 4200 = ข้าราชการ/พนักงานส่วนท้องถิ่น (อปท.)
-    const KP_TM_UC=['0100'], KP_TM_LGO=['4200'];
-    // รหัสหัตถการ (PROCEDCODE ในแฟ้ม PROCEDURE_OPD) จากตารางรหัสของหน่วย
-    const KP_TM_PROC={
-      N:['1007811','1547811','8717811','9007811','7267811','7227811','7247811','8767811','8727811','8747811'],   // นวด
-      P:['1547820','1007820','8717820','5907820','9007820','7267820','7227820','7247820','8767820','8727820','8747820'], // ประคบ
-      S:['9007800'],                                                          // อบสมุนไพร
-      K:['8737835'],                                                          // พอกเข่า (พอกยาสมุนไพรหัวเข่า)
-      M:['9007712','9007713','9007714','9007716','9007730']                    // ฟื้นฟูมารดาหลังคลอด
-    };
-    // นวดและประคบ (ข้อ 3) = ครั้งที่มีทั้งรหัสนวดและรหัสประคบ ในการมารับบริการเดียวกัน (ไม่นับซ้ำในข้อ 1 และ 2)
-    // รหัสยาสมุนไพร (DIDSTD ในแฟ้ม DRUG_OPD) ** ให้เภสัช/ชไมพรตรวจรายการให้ตรงบัญชียาสมุนไพร 32 รายการ **
-    const KP_TM_HERB=new Set(['410000000109125020182896','420000011029502494782755','420000005349120020382755','420000002939598094724976','410000000479125020182896','410000000499145020182737','420000001949301540624976']);
-    const KP_TM_PT={1:200,2:150,3:250,4:120,5:100,6:500,7:25};
-    async function kpImportTM(inp){
-      const files=[...inp.files]; inp.value=''; if(!files.length||kpG!==3)return;
-      const cm=((kpM+8)%12)+1, cy=(kpM<=3?KP_FY-1:KP_FY)-543, need={};
-      files.forEach(f=>{const nm='_'+f.name.toUpperCase().replace(/\.[^.]+$/,'').replace(/[^A-Z]+/g,'_')+'_',has=k=>nm.includes('_'+k+'_');
-        ['SERVICE','PROCEDURE_OPD','DRUG_OPD'].forEach(k=>{if(has(k)&&!need[k])need[k]=f;});});
-      if(!need.SERVICE){alert('ไม่พบไฟล์ service ในที่เลือก (ชื่อไฟล์ต้องมีคำว่า service) ไฟล์ที่เลือก: '+files.map(f=>f.name).join(', '));return;}
-      if(!need.PROCEDURE_OPD&&!need.DRUG_OPD){alert('ไม่พบแฟ้ม procedure_opd หรือ drug_opd');return;}
-      const tbl={};
-      try{for(const k in need)tbl[k]=kpParse(await need[k].text());}catch(e){alert('อ่านไฟล์ไม่สำเร็จ: '+e.message);return;}
-      const cols=k=>tbl[k]&&tbl[k].length?Object.keys(tbl[k][0]).join(','):'(อ่านไม่ได้สักแถว)';
-      const chk=(k,list)=>{if(!tbl[k])return null;if(!tbl[k].length)return 'แฟ้ม '+k.toLowerCase()+' อ่านไม่ได้สักแถว';
-        const miss=list.filter(c=>!(c in tbl[k][0]));return miss.length?'แฟ้ม '+k.toLowerCase()+' ไม่มีคอลัมน์ '+miss.join(', ')+' (พบคอลัมน์: '+cols(k)+')':null;};
-      const bad=[chk('SERVICE',['SEQ','INSTYPE']),chk('PROCEDURE_OPD',['PID','SEQ','DATE_SERV','PROCEDCODE']),chk('DRUG_OPD',['PID','SEQ','DATE_SERV','DIDSTD'])].filter(Boolean);
-      if(bad.length){alert(bad.join(' / '));return;}
-      // เชื่อมสิทธิจาก SERVICE: ใช้ PID+SEQ ก่อน ถ้าไม่เจอใช้ SEQ อย่างเดียว
-      const insP={}, insS={}; tbl.SERVICE.forEach(x=>{const t=(x.INSTYPE||'').trim();if(x.SEQ){insS[x.SEQ]=t;if(x.PID)insP[x.PID+'|'+x.SEQ]=t;}});
-      const miss=[], C={U:{},O:{}}, other={}, skip=[], st={svc:tbl.SERVICE.length,pm:0,pmh:0,dm:0,dmh:0}; let noSvc=0;
-      for(let k=1;k<=7;k++){C.U[k]=new Set();C.O[k]=new Set();}
-      const put=(k,key,pid,seq)=>{let t=insP[pid+'|'+seq];if(t==null)t=insS[seq];if(t==null||t===''){noSvc++;if(miss.length<3&&!miss.includes(seq))miss.push(seq);return;}
-        if(KP_TM_UC.includes(t))C.U[k].add(key);else if(KP_TM_LGO.includes(t))C.O[k].add(key);else other[t]=(other[t]||0)+1;};
-      const inMonth=x=>{const ym=kpYM(x.DATE_SERV);return ym&&ym[0]===cy&&ym[1]===cm;};
-      if(tbl.PROCEDURE_OPD){
-        const vis={};
-        tbl.PROCEDURE_OPD.forEach(x=>{if(!inMonth(x))return;st.pm++;const c=(x.PROCEDCODE||'').trim(),vk=x.PID+'|'+x.SEQ;
-          for(const g in KP_TM_PROC){if(KP_TM_PROC[g].includes(c)){(vis[vk]=vis[vk]||{pid:x.PID,seq:x.SEQ})[g]=1;}}});
-        for(const vk in vis){const v=vis[vk];st.pmh++;
-          if(v.N&&v.P)put(3,vk,v.pid,v.seq); else if(v.N)put(1,vk,v.pid,v.seq); else if(v.P)put(2,vk,v.pid,v.seq);
-          if(v.S)put(4,vk,v.pid,v.seq); if(v.K)put(5,vk,v.pid,v.seq); if(v.M)put(6,vk,v.pid,v.seq);}
-      }else skip.push('ไม่ได้เลือกแฟ้ม procedure_opd (ข้อ 1-6)');
-      if(tbl.DRUG_OPD){
-        tbl.DRUG_OPD.forEach(x=>{if(!inMonth(x))return;st.dm++;const d=(x.DIDSTD||'').trim();if(!KP_TM_HERB.has(d))return;st.dmh++;put(7,x.PID+'|'+x.SEQ+'|'+d,x.PID,x.SEQ);});
-      }else skip.push('ไม่ได้เลือกแฟ้ม drug_opd (ข้อ 7)');
-      const nm={};KP_FORMS[3].rows.forEach(r=>{if(r.id)nm[r.id]=r.n+'. '+r.name.replace(/\s*\*.*$/,'');});
-      const act=k=>k===7?!!tbl.DRUG_OPD:!!tbl.PROCEDURE_OPD;
-      let msg='นับผลงานเดือน '+kpLbl(kpM)+' จากไฟล์ที่เลือก\n\nสิทธิ UC (ครั้ง)\n';
-      for(let k=1;k<=7;k++){if(act(k))msg+='  '+nm['U'+k]+': '+C.U[k].size+'\n';}
-      msg+='\nสิทธิ อปท. (ครั้ง / แต้ม)\n';
-      for(let k=1;k<=7;k++){if(act(k))msg+='  '+nm['O'+k]+': '+C.O[k].size+' ครั้ง / '+(C.O[k].size*KP_TM_PT[k])+' แต้ม\n';}
-      const ot=Object.keys(other).map(t=>t+' x'+other[t]).join(', ');
-      if(ot)msg+='\nไม่นับ (สิทธิอื่น): '+ot;
-      if(noSvc)msg+='\nไม่พบการมารับบริการนี้ในแฟ้ม service: '+noSvc+' ครั้ง (ไม่นับ)';
-      if(noSvc)msg+='\nตัวอย่าง SEQ ที่หาไม่เจอ: '+miss.join(', ')+' | ตัวอย่าง SEQ ใน service: '+tbl.SERVICE.slice(0,3).map(x=>x.SEQ).join(', ');
-      msg+='\n\nไฟล์ที่ใช้: '+Object.keys(need).map(k=>k.toLowerCase()+' = '+need[k].name).join(', ');
-      msg+='\nตรวจสอบการอ่านไฟล์: service '+st.svc+' แถว';
-      if(tbl.PROCEDURE_OPD)msg+=' | procedure_opd เดือนนี้ '+st.pm+' แถว (ตรงรหัสแพทย์แผนไทย '+st.pmh+' ครั้ง)';
-      if(tbl.DRUG_OPD)msg+=' | drug_opd เดือนนี้ '+st.dm+' แถว (ยาสมุนไพร '+st.dmh+' แถว)';
-      if(skip.length)msg+='\n\nข้าม: '+skip.join(', ');
-      msg+='\n\nค่าที่กรอกไว้ในข้อเหล่านี้จะถูกแทนที่ (ยังไม่บันทึกจนกว่าจะกดบันทึก) ต้องการดำเนินการหรือไม่?';
-      if(!confirm(msg))return;
-      let hid=0;
-      for(let k=1;k<=7;k++){if(!act(k))continue;
-        const ev=kpQ(kpFid(3,'U'+k),'v'); if(ev)ev.value=C.U[k].size;else hid++;
-        const ov=kpQ(kpFid(3,'O'+k),'v'), oa=kpQ(kpFid(3,'O'+k),'amt');
-        if(ov)ov.value=C.O[k].size; if(oa)oa.value=C.O[k].size*KP_TM_PT[k];}
-      kpIn();
-      showToast('นำเข้าแล้ว ตรวจสอบตัวเลขแล้วกดบันทึก'+(hid?' (มีข้อที่ถูกซ่อนจากตัวกรอง เลือก "ทั้งหมด" แล้วนำเข้าใหม่)':''));
-    }
+    KP_IMP_RULES.splice(0,KP_IMP_RULES.length,...KP_IMP_RULES.filter(r=>KP_FORMS[2].rows.some(z=>z.id===r.id))); // ใช้เฉพาะกฎที่มีแถวในตารางปัจจุบัน
     function kpParse(txt){
       txt=txt.replace(/^\uFEFF/,'');
       const first=txt.split(/\r?\n/,1)[0], d=[',','|','\t',';'].reduce((a,c)=>first.split(c).length>first.split(a).length?c:a,',');
@@ -3585,12 +3457,33 @@ function hashPw(user,pw){
       showToast('นำเข้าแล้ว ตรวจสอบตัวเลขแล้วกดบันทึก'+(hid?' (มี '+hid+' ข้อที่ถูกซ่อนจากตัวกรอง เลือก "ทั้งหมด" แล้วนำเข้าใหม่)':''));
     }
 
+    // ===== ดึงจำนวนครั้งจาก JHCIS ผ่านโปรแกรมตัวกลาง jhcis_bridge.py (รันในเครื่องแอดมิน ส่งกลับเฉพาะจำนวนสรุป) =====
+    const KP_BRIDGE='http://127.0.0.1:8765';
+    function kpBridgeUrl(){try{return (localStorage.getItem('jhcisBridge')||KP_BRIDGE).replace(/\/$/,'')}catch(e){return KP_BRIDGE}}
+    function kpJhcisUrl(){const v=prompt('ที่อยู่โปรแกรมตัวกลาง JHCIS',kpBridgeUrl());if(v===null)return;try{localStorage.setItem('jhcisBridge',v.trim()||KP_BRIDGE);showToast('บันทึกที่อยู่แล้ว')}catch(e){showToast('บันทึกไม่ได้')}}
+    async function kpJhcis(){
+        if(kpG!==2)return;
+        const cm=((kpM+8)%12)+1, cy=(kpM<=3?KP_FY-1:KP_FY)-543, p2=n=>String(n).padStart(2,'0'), last=new Date(cy,cm,0).getDate();
+        const start=cy+'-'+p2(cm)+'-01', end=cy+'-'+p2(cm)+'-'+p2(last), tlEl=document.getElementById('kp-tl'), tl=(tlEl&&tlEl.value)?tlEl.value:'1,3';
+        showToast('กำลังดึงข้อมูลจาก JHCIS ใช้เวลาสักครู่...');
+        let j;
+        try{const r=await fetch(kpBridgeUrl()+'/counts?start='+start+'&end='+end+'&typelive='+encodeURIComponent(tl),{cache:'no-store'});j=await r.json();if(!r.ok)throw new Error(j.error||('HTTP '+r.status));}
+        catch(e){showToast('เชื่อมต่อโปรแกรมตัวกลาง JHCIS ไม่ได้: '+e.message+' (ตรวจว่าเปิด jhcis_bridge.py อยู่ และใช้เครื่องเดียวกับ JHCIS)');return;}
+        const rows=KP_FORMS[2].rows.filter(r=>!r.sec), ok=[], err=[];
+        (j.results||[]).forEach(x=>{const row=rows.find(r=>r.n===x.n);if(!row)return;if(x.error)err.push('ข้อ '+x.n+': '+x.error);else ok.push({row:row,n:x.count});});
+        if(!ok.length){showToast('ไม่ได้ข้อมูล: '+(err[0]||'ไม่พบรายการ'));return;}
+        const msg='จำนวนครั้งเดือน '+kpLbl(kpM)+' จาก JHCIS ('+start+' ถึง '+end+')\n\n'+ok.map(x=>'ข้อ '+x.row.n+': '+x.n).join('\n')+(err.length?'\n\nผิดพลาด '+err.length+' รายการ:\n'+err.join('\n'):'')+'\n\nค่าที่กรอกไว้ในข้อเหล่านี้จะถูกแทนที่ (ยังไม่บันทึกจนกว่าจะกดบันทึก) ต้องการดำเนินการหรือไม่?';
+        if(!confirm(msg))return;
+        let hid=0; ok.forEach(x=>{const el=kpQ(kpFid(2,x.row.id),'v');if(el)el.value=x.n;else hid++;});
+        kpIn(); showToast('ดึงข้อมูลแล้ว ตรวจสอบตัวเลขแล้วกดบันทึก'+(hid?' (มี '+hid+' ข้อที่ถูกซ่อนจากตัวกรอง เลือก "ทั้งหมด" แล้วดึงใหม่)':''));
+    }
     function kpCalc(){
-        const g=kpG, F=KP_FORMS[g]; let tot=0;
+        const g=kpG, F=KP_FORMS[g]; let tot=0,totp=0;
         F.rows.forEach(r=>{if(r.sec)return;const id=kpFid(g,r.id),p=kpSum(g,r,kpM-1),iv=kpQ(id,'v'),ia=kpQ(id,'amt'),sv=kpRecs(g,r)[kpM]||{};
             const cv=iv?(+iv.value||0):(+sv.v||0), ca=ia?(+ia.value||0):(+sv.amt||0), cum=p.v+cv, money=kpIsNum(r)?r.rate*cum:p.a+ca;
-            tot+=money;const c=document.getElementById('kc-'+id);if(c)c.textContent=kpFmt(cum);const mm=document.getElementById('km-'+id);if(mm)mm.textContent=kpFmt(money);});
+            if(r.unit==='Point')totp+=money;else tot+=money;const c=document.getElementById('kc-'+id);if(c)c.textContent=kpFmt(cum);const mm=document.getElementById('km-'+id);if(mm)mm.textContent=kpFmt(money);});
         const t=document.getElementById('kp-tot'); if(t)t.textContent=kpFmt(tot);
+        const tp=document.getElementById('kp-totp'); if(tp)tp.textContent=kpFmt(totp);
     }
     async function kpSave(){
         const g=kpG, F=KP_FORMS[g], up={}; let by='-',bad=false;try{by=getSession().user.name}catch(e){}
@@ -3601,16 +3494,18 @@ function hashPw(user,pw){
         try{await rtdb.ref('kpiRes').update(up);kpDirty=false;showToast('บันทึกผลงานเดือน '+kpLbl(kpM)+' แล้ว');}catch(e){showToast('บันทึกไม่สำเร็จ: '+e.message);}
     }
     function kpExport(){
-        const g=kpG,F=KP_FORMS[g],pt=g===3,q=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"';
-        const L=[[q('ลำดับ'),q(F.head),q(F.rateHead),q('ผลงาน (เดือนนี้) '+kpLbl(kpM)),q('ผลงาน (สะสม)'),q(F.moneyHead),q('ผู้รับผิดชอบ')].join(',')];let tot=0;
-        F.rows.forEach(r=>{if(r.sec){L.push(q(r.sec));return;}const s=kpSum(g,r,kpM),c=kpRecs(g,r)[kpM]||{};tot+=s.money;
-            L.push([r.n,q(r.name),kpIsNum(r)?r.rate:q(r.rate),c.v!=null?c.v:'',s.v||'',s.money||'',q(r.who)].join(','));});
-        L.push(['','รวม','','','',tot,''].join(','));
+        const g=kpG,F=KP_FORMS[g],ext=!!F.ext,q=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"';
+        const hd=[q('ที่'),q(F.head),q(F.rateHead)].concat(ext?[q('สิทธิ์การรักษา')]:[]).concat([q('ผลงาน (เดือนนี้) '+kpLbl(kpM)),q('ผลงาน (สะสม)'),q(F.moneyHead)]).concat(ext?[q('หน่วย')]:[]).concat([q('ผู้รับผิดชอบ')]);
+        const L=[hd.join(',')];let tot=0,totp=0;
+        F.rows.forEach(r=>{if(r.sec){L.push(q(r.sec));return;}const s=kpSum(g,r,kpM),c=kpRecs(g,r)[kpM]||{},pu=r.unit==='Point';if(pu)totp+=s.money;else tot+=s.money;
+            L.push([r.n,q(r.name),r.rt?q(r.rt):(kpIsNum(r)?r.rate:q(r.rate))].concat(ext?[q(r.right||'')]:[]).concat([c.v!=null?c.v:'',s.v||'',s.money||'']).concat(ext?[q(pu?'Point':'บาท')]:[]).concat([q(r.who)]).join(','));});
+        L.push(['','รวมเงิน (บาท)'].concat(ext?['','','','']:['','','']).concat([tot,'']).concat(ext?['']:[]).join(','));
+        if(ext)L.push(['','รวมแต้ม (Point)','','','','','',totp,'Point',''].join(','));
         const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}));
-        a.download='ผลงานตามตัวชี้วัด_กลุ่ม'+g+'_ปี'+KP_FY+'_ถึง'+KP_M[kpM-1]+'.csv';document.body.appendChild(a);a.click();a.remove();
+        a.download='ผลงานตามตัวชี้วัด_'+(g===2?'รายได้สปสช':'รายได้อื่น')+'_ปี'+KP_FY+'_ถึง'+KP_M[kpM-1]+'.csv';document.body.appendChild(a);a.click();a.remove();
     }
     if(rtdb){
-        DB.listen('kpiRes',d=>{d=d||{};kpDef={};Object.values(d).forEach(v=>{if(v&&v.d&&v.rid)kpDef[v.rid]=v;});kpApplyDefs();kpRes=Object.entries(d||{}).filter(([id,v])=>v&&v.p).map(([id,v])=>Object.assign({id},v));kpBy={};kpRes.forEach(r=>{(kpBy[r.rid]=kpBy[r.rid]||{})[r.m]=r;});kpRenderExec();if(!kpDirty)kpShow();},()=>{});
+        DB.listen('kpiRes',d=>{d=d||{};kpDef={};Object.values(d).forEach(v=>{if(v&&v.d&&v.rid)kpDef[v.rid]=v;});kpApplyDefs();kpRes=Object.entries(d||{}).filter(([id,v])=>v&&v.p).map(([id,v])=>Object.assign({id},v));kpBy={};kpRes.forEach(r=>{(kpBy[r.rid]=kpBy[r.rid]||{})[r.m]=r;});if(!kpDirty)kpShow();},()=>{});
     }
     document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(kpEd)kpEdClose();else kpClose();}});
     // ===== จัดการคิวงานส่วนรวม (/commonEvents, /commonTeams) ต้นแบบจากไฟล์ Excel "คิวงานส่วนรวม" =====
