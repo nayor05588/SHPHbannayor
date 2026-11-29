@@ -502,6 +502,37 @@ button[onclick="toggleAIChat()"].w-14::before{content:"";position:absolute;inset
 .kpd-hm td.nm{text-align:left;background:transparent;cursor:pointer;font-weight:600;color:#0A2540;white-space:nowrap;padding-left:.3rem}.kpd-hm tr.on td.nm{color:#1457D6}.kpd-hm td.tt{background:#E3EEFF;color:#0A2540}.kpd-hm tr.ft td{background:#0A2A6B;color:#fff}
 .kpd-empty{display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:2rem 1rem;color:#4B6283;text-align:center}.kpd-empty i{font-size:2.2rem;color:#9DBBEA}
 @media(max-width:560px){.kpd{padding:.8rem}.kpd-pr{grid-template-columns:1.7rem 1fr auto}.kpd-pr .kpd-tr{grid-column:1/-1;order:5}}
+
+/* ===== AI theme สำหรับ Dashboard ===== */
+.kpd{position:relative;overflow:hidden;color:#EAF2FF;background:radial-gradient(900px 420px at 8% -10%,rgba(124,92,252,.38),transparent 60%),radial-gradient(800px 420px at 100% 0%,rgba(34,199,240,.28),transparent 60%),linear-gradient(160deg,#060B22,#0B1544 55%,#0A1030);border:1px solid rgba(139,164,255,.25);box-shadow:0 30px 70px -30px rgba(31,60,200,.65),inset 0 1px 0 rgba(255,255,255,.08)}
+.kpd::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(180deg,#000,transparent 70%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);pointer-events:none}
+.kpd>*{position:relative}
+.kpd-ic{background:linear-gradient(135deg,#7C5CFC,#22C7F0);box-shadow:0 0 28px rgba(124,92,252,.7)}
+.kpd-eb{color:#7FE3FF;letter-spacing:.08em}.kpd-tt h4{color:#fff;background:linear-gradient(90deg,#fff,#A9C4FF);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}.kpd-tt p{color:#9FB3D9}.kpd-tt p b{color:#fff}
+.kpd-filters{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.kpd-filters label{color:#9FB3D9}.kpd-filters select{background:rgba(8,14,46,.85);border-color:rgba(139,164,255,.35);color:#fff}
+.kpd .kp-btn.ln{background:rgba(255,255,255,.08);color:#EAF2FF;border-color:rgba(255,255,255,.2)}
+.kpd .kpw-tile{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);box-shadow:0 0 0 1px rgba(255,255,255,.02) inset}
+.kpd .kpw-tile small{color:#9FB3D9}.kpd .kpw-tile b{color:#fff}.kpd .kpw-tile em{color:#8FA4CE}
+.kpd-card{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.13);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 20px 40px -28px rgba(0,0,0,.8)}
+.kpd-ch b{color:#fff}.kpd-ch b i{color:#7FE3FF}.kpd-ch small{color:#8FA4CE}
+.kpd-ax{fill:#9FB3D9}.kpd-ax2{fill:#FBBF24}.kpd-ax.kpd-on{fill:#7FE3FF}.kpd-vl{fill:#fff}.kpd-svg line{stroke:rgba(255,255,255,.09)}
+.kpd-svg rect[fill^="url"]{filter:drop-shadow(0 0 8px rgba(34,199,240,.45))}
+.kpd-lg{color:#9FB3D9}
+.kpd-pr:hover{background:rgba(255,255,255,.07)}.kpd-pr.on{background:rgba(124,92,252,.22);border-color:rgba(167,139,250,.6)}
+.kpd-nm{color:#fff}.kpd-nm small{color:#8FA4CE}.kpd-tr{background:rgba(255,255,255,.09)}.kpd-tr i{box-shadow:0 0 14px currentColor}.kpd-vv{color:#fff}.kpd-vv small{color:#8FA4CE}
+.kpd-dn circle:first-child{stroke:rgba(255,255,255,.09)}.kpd-dc1{fill:#fff}.kpd-dc2{fill:#9FB3D9}.kpd-dl span{color:#EAF2FF}.kpd-dl b{color:#7FE3FF}
+.kpd-hm th,.kpd-hm td{border:0}.kpd-hm th{background:transparent;color:#9FB3D9}.kpd-hm th.on{color:#7FE3FF}.kpd-hm td{background:rgba(255,255,255,.045);color:#EAF2FF}
+.kpd-hm td.nm{background:transparent;color:#fff}.kpd-hm tr.on td.nm{color:#7FE3FF}.kpd-hm td.tt{background:rgba(124,92,252,.35);color:#fff}.kpd-hm tr.ft td{background:linear-gradient(90deg,#4B3FD6,#1F6FEB);color:#fff}
+.kpd .kp-note{color:#8FA4CE}.kpd-empty{color:#9FB3D9}.kpd-empty i{color:#5F7DD0}
+.kpd-ai-box{margin-bottom:1rem;padding:1rem 1.1rem;border-radius:1.3rem;background:linear-gradient(135deg,rgba(124,92,252,.22),rgba(34,199,240,.12));border:1px solid rgba(167,139,250,.45);box-shadow:0 0 40px -12px rgba(124,92,252,.6)}
+.kpd-ai-h{display:flex;align-items:center;gap:.6rem;margin-bottom:.7rem}.kpd-ai-h b{font-family:'Anuphan',sans-serif;font-size:1.05rem;color:#fff}.kpd-ai-h small{color:#9FB3D9;font-size:.75rem;margin-left:auto}
+.kpd-spark{width:2rem;height:2rem;border-radius:.7rem;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#7C5CFC,#22C7F0);animation:kpdPulse 2.4s ease-in-out infinite}
+@keyframes kpdPulse{0%,100%{box-shadow:0 0 0 0 rgba(124,92,252,.6)}50%{box-shadow:0 0 0 9px rgba(124,92,252,0)}}
+.kpd-ai-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.6rem}
+.kpd-ai-i{display:flex;gap:.65rem;align-items:flex-start;padding:.65rem .8rem;border-radius:1rem;background:rgba(6,11,34,.55);border:1px solid rgba(255,255,255,.1);font-size:.86rem;line-height:1.45;color:#D6E4FF}
+.kpd-ai-i>i{color:#7FE3FF;margin-top:.2rem}.kpd-ai-i b{color:#fff}.kpd-ai-i b.up{color:#34D399}.kpd-ai-i b.dn{color:#FB7185}.kpd-ai-i em{color:#8FA4CE;font-style:normal;font-size:.76rem}
+@media (prefers-reduced-motion:reduce){.kpd-spark{animation:none}}
 @media (prefers-reduced-motion:reduce){#kp-modal .kp-box.kpw,#kp-flash .kpf-c{animation:none!important;transform:none}}
 .kp-box{background:#fff;border-radius:1.5rem;width:100%;max-width:980px;border:1px solid #D6E4F7;box-shadow:0 40px 80px -30px rgba(10,42,107,.55)}
 .kp-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:.6rem;padding:.9rem 1.1rem;background:#fff;border-bottom:1px solid #D6E4F7;border-radius:1.5rem 1.5rem 0 0}
@@ -3396,11 +3427,13 @@ function hashPw(user,pw){
     function kpSetWho(v){if(kpDirty&&!confirm('มีข้อมูลที่ยังไม่บันทึก ต้องการเปลี่ยนตัวกรองหรือไม่?')){kpShow();return;}kpWho=v;kpDirty=false;kpPend={};kpShow();}
     function kpShow(){
         const m=document.getElementById('kp-modal'); if(!m||!m.classList.contains('on'))return;
+        document.getElementById('kp-tabs').innerHTML=[0,2,1].map(x=>'<button type="button" role="tab" aria-selected="'+(x===kpG)+'" class="kpw-tab'+(x===kpG?' on':'')+'" onclick="kpTab('+x+')"><i class="fa-solid '+(x===0?'fa-chart-column':x===2?'fa-hand-holding-medical':'fa-pen-ruler')+'"></i>'+(x===0?'Dashboard สรุปผลงาน':KP_NO[x]+'. '+(x===2?'รายได้ สปสช':'รายได้อื่น (กรอกเอง)'))+'</button>').join('');
+        if(kpG===0){document.getElementById('kp-title').textContent='ผลงานตามตัวชี้วัด ปีงบ '+KP_FY;document.getElementById('kp-sub').textContent='Dashboard สรุปผลงาน ภาพรวม · รายเดือน · รายบุคคล';
+            const bd0=document.getElementById('kp-body');bd0.innerHTML='<section id="kp-dash-w" class="kpd"></section>';kpdRender();return;}
         const g=kpG, F=KP_FORMS[g], pt=g===3, ext=!!F.ext; let adm=false;try{adm=cwAdmin();}catch(e){}
         document.getElementById('kp-title').textContent='ผลงานตามตัวชี้วัด ปีงบ '+KP_FY;
         document.getElementById('kp-sub').textContent=KP_NO[g]+'. '+KP_GROUPS[g];
-        document.getElementById('kp-tabs').innerHTML=[2,1].map(x=>'<button type="button" role="tab" aria-selected="'+(x===g)+'" class="kpw-tab'+(x===g?' on':'')+'" onclick="kpTab('+x+')"><i class="fa-solid '+(x===2?'fa-hand-holding-medical':'fa-pen-ruler')+'"></i>'+KP_NO[x]+'. '+(x===2?'รายได้ สปสช':'รายได้อื่น (กรอกเอง)')+'</button>').join('');
-        const rowsAll=F.rows.filter(r=>!r.sec), lockedN=rowsAll.filter(r=>kpImpOf(g,r)).length, hasPt=F.rows.some(r=>r.unit==='Point');
+                const rowsAll=F.rows.filter(r=>!r.sec), lockedN=rowsAll.filter(r=>kpImpOf(g,r)).length, hasPt=F.rows.some(r=>r.unit==='Point');
         const tile=(ic,cl,lab,val,id,sub)=>'<div class="kpw-tile '+cl+'"><span class="kpw-ti"><i class="fa-solid '+ic+'"></i></span><div><small>'+lab+'</small><b id="'+id+'">'+val+'</b>'+(sub?'<em>'+sub+'</em>':'')+'</div></div>';
         let h='<section class="kpw-tiles" aria-label="สรุปผลงาน">'
           +tile('fa-sack-dollar','t-blue','รวมเงิน สะสมถึง '+KP_M[kpM-1],'0','kp-tot','บาท')
@@ -3684,7 +3717,7 @@ function hashPw(user,pw){
     function kpdSet(k,v){kpD[k]=(k==='g'||k==='m')?+v:v;if(k==='g')kpD.who='';kpdRender();}
     function kpdPick(k,v){kpD[k]=(kpD[k]===v)?(k==='m'?0:''):v;kpdRender();}
     function kpdRender(){
-      const el=document.getElementById('kp-dash'); if(!el)return;
+      const els=['kp-dash','kp-dash-w'].map(i=>document.getElementById(i)).filter(Boolean); if(!els.length)return; const kpdOut=t=>els.forEach(e=>{e.innerHTML=t;});
       const E=escapeHTML, gs=kpD.g?[kpD.g]:[1,2];
       const base=kpdAll().filter(x=>!kpD.g||x.g===kpD.g);
       let whos=[...new Set(gs.reduce((a,g)=>a.concat(kpWhoList(g)),[]).concat(base.map(x=>x.who)))].filter(Boolean);
@@ -3710,20 +3743,29 @@ function hashPw(user,pw){
       const dn=kpD.g||kpD.who?[]:[2,1].map(g=>({k:KP_NO[g]+'. '+(g===2?'รายได้ สปสช':'รายได้อื่น (กรอกเอง)'),val:money(fi.filter(x=>x.g===g))}));
       const dsrc=dn.length?dn:pl.filter(o=>o.val>0).slice(0,6).map(o=>({k:o.w,val:o.val})), dsum=dsrc.reduce((t,o)=>t+o.val,0);
       const hasAny=base.length>0;
+
+      // ---- AI Insight (สรุปอัตโนมัติจากข้อมูลจริง ด้วยกฎทางสถิติ) ----
+      const ai=[], act=mon.filter(o=>o.t>0), lastA=act.length?act[act.length-1]:null, prevA=act.length>1?act[act.length-2]:null;
+      if(lastA){let t='เดือนล่าสุดที่มีข้อมูลคือ <b>'+kpLbl(lastA.m)+'</b> ได้ <b>'+kpFmt(lastA.t)+'</b> บาท';if(prevA&&prevA.t>0){const c=(lastA.t-prevA.t)*100/prevA.t;t+=c>=0?' เพิ่มขึ้น <b class="up">'+c.toFixed(1)+'%</b> จาก'+kpLbl(prevA.m):' ลดลง <b class="dn">'+Math.abs(c).toFixed(1)+'%</b> จาก'+kpLbl(prevA.m);}ai.push(['fa-arrow-trend-up',t]);}
+      if(topP&&ptot>0)ai.push(['fa-user-astronaut','<b>'+E(topP.w)+'</b> เป็นผู้ทำผลงานสูงสุด สัดส่วน <b>'+Math.round(topP.val*100/ptot)+'%</b> ของรายได้ในช่วงที่เลือก']);
+      if(il[0])ai.push(['fa-bolt','ตัวชี้วัดที่ทำเงินสูงสุดคือ <b>ข้อ '+il[0].row.n+'</b> '+E(il[0].row.name.length>46?il[0].row.name.slice(0,46)+'…':il[0].row.name)+' ('+kpFmt(il[0].val)+' บาท)']);
+      if(act.length){const av=mon.reduce((t,o)=>t+o.t,0)/act.length;ai.push(['fa-wand-magic-sparkles','คาดการณ์สิ้นปีงบ ≈ <b>'+kpFmt(av*12)+'</b> บาท <em>(ประมาณการแบบง่าย: ค่าเฉลี่ย '+act.length+' เดือนที่มีข้อมูล × 12)</em>']);}
+      if(totalRows>doneKeys.size)ai.push(['fa-circle-exclamation','ยังไม่มีผลงาน <b>'+(totalRows-doneKeys.size)+'</b> จาก '+totalRows+' รายการ ในช่วงที่เลือก ควรติดตามผู้รับผิดชอบ']);
+      const aiH=ai.length?'<section class="kpd-ai-box"><div class="kpd-ai-h"><span class="kpd-spark"><i class="fa-solid fa-sparkles"></i></span><b>AI Insight</b><small>สรุปอัตโนมัติจากข้อมูลผลงานจริง</small></div><div class="kpd-ai-g">'+ai.map(a=>'<div class="kpd-ai-i"><i class="fa-solid '+a[0]+'"></i><span>'+a[1]+'</span></div>').join('')+'</div></section>':'';
       const tile=(ic,cl,lab,val,sub)=>'<div class="kpw-tile '+cl+'"><span class="kpw-ti"><i class="fa-solid '+ic+'"></i></span><div><small>'+lab+'</small><b>'+val+'</b>'+(sub?'<em>'+sub+'</em>':'')+'</div></div>';
       const scope=(kpD.m?'เดือน '+kpLbl(kpD.m):'ทั้งปีงบ '+KP_FY)+(kpD.who?' · '+kpD.who:'')+(kpD.g?' · '+KP_GROUPS[kpD.g]:'');
-      let h='<div class="kpd-head"><div class="kpd-ic"><i class="fa-solid fa-chart-column"></i></div><div class="kpd-tt"><span class="kpd-eb">Dashboard · สรุปผลงานภาพรวม</span><h4>ภาพรวมผลงานตามตัวชี้วัด ปีงบ '+KP_FY+'</h4><p>แสดงข้อมูล: <b>'+E(scope)+'</b></p></div></div>'
+      let h='<div class="kpd-head"><div class="kpd-ic"><i class="fa-solid fa-chart-column"></i></div><div class="kpd-tt"><span class="kpd-eb"><i class="fa-solid fa-sparkles"></i> AI DASHBOARD · สรุปผลงานภาพรวม</span><h4>ภาพรวมผลงานตามตัวชี้วัด ปีงบ '+KP_FY+'</h4><p>แสดงข้อมูล: <b>'+E(scope)+'</b></p></div></div>'
         +'<div class="kpd-filters"><label><span>กลุ่มตัวชี้วัด</span><select onchange="kpdSet(\'g\',this.value)"><option value="0"'+(kpD.g===0?' selected':'')+'>ทั้งหมด</option><option value="2"'+(kpD.g===2?' selected':'')+'>1. รายได้ สปสช</option><option value="1"'+(kpD.g===1?' selected':'')+'>2. รายได้อื่น (กรอกเอง)</option></select></label>'
         +'<label><span>ช่วงเวลา</span><select onchange="kpdSet(\'m\',this.value)"><option value="0"'+(kpD.m===0?' selected':'')+'>ทั้งปีงบ (สะสม)</option>'+KP_M.map((n,i)=>'<option value="'+(i+1)+'"'+(kpD.m===i+1?' selected':'')+'>รายเดือน · '+kpLbl(i+1)+'</option>').join('')+'</select></label>'
         +'<label><span>รายบุคคล (ผู้รับผิดชอบ)</span><select onchange="kpdSet(\'who\',this.value)"><option value="">ทั้งหมด</option>'+whos.map(w=>'<option'+(kpD.who===w?' selected':'')+'>'+E(w)+'</option>').join('')+'</select></label>'
-        +'<button type="button" class="kp-btn ln kpd-reset" onclick="kpD.g=0;kpD.m=0;kpD.who=\'\';kpdRender()"><i class="fa-solid fa-rotate-left"></i> ล้างตัวกรอง</button></div>';
-      h+='<div class="kpw-tiles">'
+        +'<button type="button" class="kp-btn ln kpd-reset" id="kpd-rs" onclick="kpD.g=0;kpD.m=0;kpD.who=\'\';kpdRender()"><i class="fa-solid fa-rotate-left"></i> ล้างตัวกรอง</button></div>';
+      h+=aiH+'<div class="kpw-tiles">'
         +tile('fa-sack-dollar','t-blue','รวมเงิน ('+(kpD.m?'เดือนนี้':'สะสมทั้งปี')+')',kpFmt(money(fi)),'บาท')
         +tile('fa-list-check','t-teal','ตัวชี้วัดที่มีผลงาน',doneKeys.size+' / '+totalRows,totalRows?Math.round(doneKeys.size*100/totalRows)+'% ของรายการ':'')
         +tile('fa-trophy','t-violet','เดือนที่ทำได้สูงสุด',peak.t>0?kpLbl(peak.m):'-',peak.t>0?kpFmt(peak.t)+' บาท':'ยังไม่มีข้อมูล')
         +tile('fa-user-check','t-green','ผู้รับผิดชอบอันดับ 1',topP?E(topP.w):'-',topP?kpFmt(topP.val)+' บาท':'ยังไม่มีข้อมูล')
         +(pts(fi)>0?tile('fa-star','t-violet','รวมแต้ม (Point)',kpFmt(pts(fi)),'Point'):'')+'</div>';
-      if(!hasAny){h+='<div class="kpd-empty"><i class="fa-regular fa-chart-bar"></i><b>ยังไม่มีข้อมูลผลงาน</b><span>เมื่อบันทึกหรือดึงข้อมูลผลงานรายเดือน แผนภูมิจะแสดงที่นี่อัตโนมัติ</span></div>';el.innerHTML=h;return;}
+      if(!hasAny){h+='<div class="kpd-empty"><i class="fa-regular fa-chart-bar"></i><b>ยังไม่มีข้อมูลผลงาน</b><span>เมื่อบันทึกหรือดึงข้อมูลผลงานรายเดือน แผนภูมิจะแสดงที่นี่อัตโนมัติ</span></div>';kpdOut(h);return;}
       // กราฟรายเดือน
       const W=760,H=300,pl_=54,pr=54,pt_=26,pb=44,iw=W-pl_-pr,ih=H-pt_-pb,bw=iw/12;
       const mx=Math.max(1,...mon.map(o=>o.t)), nice=v=>{const p=Math.pow(10,Math.floor(Math.log10(v))),f=v/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p;}, ym=nice(mx), cmx=Math.max(1,mon[11].cum), cm=nice(cmx);
@@ -3762,10 +3804,10 @@ function hashPw(user,pw){
       Object.values(hm).forEach(a=>{for(let m=1;m<=12;m++)hmax=Math.max(hmax,a[m]);});
       const hw=whos.slice().sort((a,b)=>((hm[b]||[0])[0])-((hm[a]||[0])[0]));
       h+='<section class="kpd-card kpd-full"><div class="kpd-ch"><b><i class="fa-solid fa-table-cells"></i> ตารางความร้อน: ผลงานรายบุคคล × รายเดือน (บาท)</b><small>สีเข้ม = ผลงานสูง · คลิกชื่อหรือหัวเดือนเพื่อกรอง</small></div><div class="kpd-scroll"><table class="kpd-hm"><tr><th>ผู้รับผิดชอบ</th>'+KP_M.map((n,i)=>'<th class="'+(kpD.m===i+1?'on':'')+'" onclick="kpdPick(\'m\','+(i+1)+')">'+kpLbl(i+1)+'</th>').join('')+'<th>รวม</th></tr>'
-        +hw.map(w=>{const a=hm[w]||Array(13).fill(0);return '<tr class="'+(kpD.who===w?'on':'')+'"><td class="nm" onclick="kpdPick(\'who\',\''+E(w).replace(/'/g,'&#39;')+'\')">'+E(w)+'</td>'+a.slice(1).map((v,i)=>'<td style="background:rgba(31,111,235,'+(v>0?(.08+.72*v/hmax).toFixed(2):0)+');color:'+(v/hmax>.55?'#fff':'#0A2540')+'">'+(v>0?kpdC(v):'')+'</td>').join('')+'<td class="tt">'+kpFmt(a[0])+'</td></tr>';}).join('')
+        +hw.map(w=>{const a=hm[w]||Array(13).fill(0);return '<tr class="'+(kpD.who===w?'on':'')+'"><td class="nm" onclick="kpdPick(\'who\',\''+E(w).replace(/'/g,'&#39;')+'\')">'+E(w)+'</td>'+a.slice(1).map((v,i)=>'<td style="background:rgba(31,111,235,'+(v>0?(.08+.72*v/hmax).toFixed(2):0)+');color:#EAF2FF'+'">'+(v>0?kpdC(v):'')+'</td>').join('')+'<td class="tt">'+kpFmt(a[0])+'</td></tr>';}).join('')
         +'<tr class="ft"><td>รวมทุกคน</td>'+mon.map(o=>'<td>'+(o.t>0?kpdC(o.t):'')+'</td>').join('')+'<td class="tt">'+kpFmt(mon.reduce((t,o)=>t+o.t,0))+'</td></tr></table></div></section></div>';
       h+='<p class="kp-note" style="margin:.6rem .2rem 0">เงินคำนวณจาก อัตรา × ผลงาน (อัตราตัวเลข) หรือจำนวนเงินที่กรอกเอง (อัตราเป็นข้อความ) · รายการ Point แยกแสดงเป็นแต้ม ไม่รวมในยอดเงิน · ข้อมูลอัปเดตอัตโนมัติเมื่อบันทึกหรือดึงข้อมูลใหม่</p>';
-      el.innerHTML=h;
+      kpdOut(h);
     }
     if(rtdb){
         DB.listen('kpiRes',d=>{d=d||{};kpDef={};Object.values(d).forEach(v=>{if(v&&v.d&&v.rid)kpDef[v.rid]=v;});kpApplyDefs();kpRes=Object.entries(d||{}).filter(([id,v])=>v&&v.p).map(([id,v])=>Object.assign({id},v));kpBy={};kpRes.forEach(r=>{(kpBy[r.rid]=kpBy[r.rid]||{})[r.m]=r;});if(!kpDirty)kpShow();kpdRender();},()=>{});
