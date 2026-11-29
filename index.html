@@ -3469,10 +3469,10 @@ function hashPw(user,pw){
         let j;
         try{const r=await fetch(kpBridgeUrl()+'/counts?start='+start+'&end='+end+'&typelive='+encodeURIComponent(tl),{cache:'no-store'});j=await r.json();if(!r.ok)throw new Error(j.error||('HTTP '+r.status));}
         catch(e){showToast('เชื่อมต่อโปรแกรมตัวกลาง JHCIS ไม่ได้: '+e.message+' (ตรวจว่าเปิด jhcis_bridge.py อยู่ และใช้เครื่องเดียวกับ JHCIS)');return;}
-        const rows=KP_FORMS[2].rows.filter(r=>!r.sec), ok=[], err=[];
-        (j.results||[]).forEach(x=>{const row=rows.find(r=>r.n===x.n);if(!row)return;if(x.error)err.push('ข้อ '+x.n+': '+x.error);else ok.push({row:row,n:x.count});});
+        const rows=KP_FORMS[2].rows.filter(r=>!r.sec), ok=[], err=[]; const lab={drugname:'นับจากชื่อยา',diag:'ไม่พบรหัสบริการ ใช้ ICD-10 สำรอง ควรตรวจซ้ำ',legacy:'สูตรเดิม'};
+        (j.results||[]).forEach(x=>{const row=rows.find(r=>r.n===x.n);if(!row)return;if(x.error)err.push('ข้อ '+x.n+': '+x.error);else ok.push({row:row,n:x.count,basis:x.basis});});
         if(!ok.length){showToast('ไม่ได้ข้อมูล: '+(err[0]||'ไม่พบรายการ'));return;}
-        const msg='จำนวนครั้งเดือน '+kpLbl(kpM)+' จาก JHCIS ('+start+' ถึง '+end+')\n\n'+ok.map(x=>'ข้อ '+x.row.n+': '+x.n).join('\n')+(err.length?'\n\nผิดพลาด '+err.length+' รายการ:\n'+err.join('\n'):'')+'\n\nค่าที่กรอกไว้ในข้อเหล่านี้จะถูกแทนที่ (ยังไม่บันทึกจนกว่าจะกดบันทึก) ต้องการดำเนินการหรือไม่?';
+        const msg='จำนวนครั้งเดือน '+kpLbl(kpM)+' จาก JHCIS ('+start+' ถึง '+end+')\n\n'+ok.map(x=>'ข้อ '+x.row.n+': '+x.n+(lab[x.basis]?'  ['+lab[x.basis]+']':'')).join('\n')+(err.length?'\n\nผิดพลาด '+err.length+' รายการ:\n'+err.join('\n'):'')+'\n\nค่าที่กรอกไว้ในข้อเหล่านี้จะถูกแทนที่ (ยังไม่บันทึกจนกว่าจะกดบันทึก) ต้องการดำเนินการหรือไม่?';
         if(!confirm(msg))return;
         let hid=0; ok.forEach(x=>{const el=kpQ(kpFid(2,x.row.id),'v');if(el)el.value=x.n;else hid++;});
         kpIn(); showToast('ดึงข้อมูลแล้ว ตรวจสอบตัวเลขแล้วกดบันทึก'+(hid?' (มี '+hid+' ข้อที่ถูกซ่อนจากตัวกรอง เลือก "ทั้งหมด" แล้วดึงใหม่)':''));
