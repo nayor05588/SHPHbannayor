@@ -1828,7 +1828,7 @@ button[onclick="toggleAIChat()"].w-14::before{content:"";position:absolute;inset
             if(m.n==='2.1') box.querySelectorAll('li').forEach((li,i)=>{li.style.cursor='pointer';li.title='คลิกเพื่อเปิด';li.onclick=()=>openLeave(['form','vacation','register','summary'][i]);});
             if(m.n==='2.2') box.querySelectorAll('li').forEach((li,i)=>{li.style.cursor='pointer';li.title='คลิกเพื่อเปิด';li.onclick=()=>openCar(['form','report'][i]);});
             if(m.n==='2.3') box.querySelectorAll('li').forEach((li,i)=>{li.style.cursor='pointer';li.title='คลิกเพื่อเปิด';li.onclick=()=>kpOpen([2,1][i]);});
-            if(m.n==='2.3'){box.insertAdjacentHTML('beforeend','<section id="kp-dash" class="kpd" aria-label="Dashboard สรุปผลงานตามตัวชี้วัด"></section>');if(window.kpdRender)kpdRender();}
+            if(m.n==='2.3'){box.insertAdjacentHTML('beforeend','<section id="kp-dash" class="kpd" aria-label="Dashboard สรุปผลงานตามตัวชี้วัด"></section>');if(typeof kpdRender==='function')kpdRender();}
             if(m.n==='2.3'){const h5=box.querySelector('.mod-group h5');if(h5){h5.style.cursor='pointer';h5.title='คลิกเพื่อเปิดหน้าต่างผลงานตามตัวชี้วัด';h5.setAttribute('role','button');h5.tabIndex=0;h5.insertAdjacentHTML('beforeend','<span class="kpw-open"><i class="fa-solid fa-up-right-from-square"></i> เปิดหน้าต่างใหม่</span>');h5.onclick=()=>kpOpen(2);h5.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();kpOpen(2);}};}}
             if(m.n==='2.4'){const gs=box.querySelectorAll('.mod-group');if(gs[1]){const ics=['fa-chess','fa-calendar-check','fa-hand-holding-heart','fa-person-cane','fa-house-medical','fa-chart-pie'];gs[1].querySelectorAll('li').forEach((li,i)=>{li.style.cursor='pointer';li.title='คลิกเพื่อเปิด';const ic=li.querySelector('.li-ic i');if(ic)ic.className='fa-solid '+ics[i];li.onclick=()=>openAP(i);});}}
             if(m.n==='2.7') box.querySelectorAll('li').forEach((li,i)=>{li.style.cursor='pointer';li.title='คลิกเพื่อเปิด';li.onclick=()=>openFN(i);});
@@ -3710,13 +3710,16 @@ function hashPw(user,pw){
     const kpdC=v=>{v=+v||0;const a=Math.abs(v);return a>=1e6?(v/1e6).toFixed(2).replace(/\.?0+$/,'')+'M':a>=1e4?(v/1e3).toFixed(0)+'k':a>=1e3?(v/1e3).toFixed(1).replace(/\.0$/,'')+'k':String(Math.round(v));};
     function kpdAll(){
       const out=[];
-      kpRes.forEach(r=>{const g=r.g,id=String(r.rid).slice(('g'+g+'-').length),row=kpRow(g,id);if(!row)return;
+      kpRes.forEach(r=>{const g=r.g;if(!KP_FORMS[g]||!r.rid)return;const id=String(r.rid).slice(('g'+g+'-').length),row=kpRow(g,id);if(!row||!(r.m>=1&&r.m<=12))return;
         out.push({g:g,id:id,row:row,m:r.m,who:row.who||'ไม่ระบุ',pt:row.unit==='Point',v:+r.v||0,val:kpIsNum(row)?row.rate*(+r.v||0):(+r.amt||0)});});
       return out;
     }
     function kpdSet(k,v){kpD[k]=(k==='g'||k==='m')?+v:v;if(k==='g')kpD.who='';kpdRender();}
     function kpdPick(k,v){kpD[k]=(kpD[k]===v)?(k==='m'?0:''):v;kpdRender();}
     function kpdRender(){
+      try{kpdRender0();}catch(e){console.error('Dashboard error',e);['kp-dash','kp-dash-w'].forEach(i=>{const x=document.getElementById(i);if(x)x.innerHTML='<div class="kpd-empty"><i class="fa-regular fa-circle-xmark"></i><b>แสดง Dashboard ไม่สำเร็จ</b><span>'+String(e&&e.message||e)+'</span><button type="button" class="kp-btn ln" onclick="kpdRender()">ลองใหม่</button></div>';});}
+    }
+    function kpdRender0(){
       const els=['kp-dash','kp-dash-w'].map(i=>document.getElementById(i)).filter(Boolean); if(!els.length)return; const kpdOut=t=>els.forEach(e=>{e.innerHTML=t;});
       const E=escapeHTML, gs=kpD.g?[kpD.g]:[1,2];
       const base=kpdAll().filter(x=>!kpD.g||x.g===kpD.g);
