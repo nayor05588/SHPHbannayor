@@ -3978,6 +3978,8 @@ const mask=n=>Array.from(n.trim().replace(PRE,'')).slice(0,2).join('')+'***';
 let busy=false,DAYS={};const MINE={};
 // จำกัดสิทธิ์จองคิว เฉพาะ คลินิกทันตกรรม และ คลินิกแพทย์แผนไทย ไม่เกิน 5 คนต่อวัน (ต่อคลินิก)
 const DAILY_LIMIT=5,LIMITED_SVC=['คลินิกทันตกรรม','คลินิกแพทย์แผนไทย'];
+const relAct=p=>DB.txn(p,n=>n>0?n-1:0).catch(()=>{});
+const svcIdx=sv=>{const o=$('booking-service');return o?Array.from(o.options).findIndex(x=>x.value===sv):-1};
 window.openQueueFull=function(){const m=$('queue-full-modal');if(m)m.classList.remove('hidden')};
 window.closeQueueFull=function(){const m=$('queue-full-modal');if(m)m.classList.add('hidden')};
 
@@ -4044,7 +4046,10 @@ window.bkDel=async function(date,id){
   if(!confirm('ลบการจองคิวที่ '+q.no+' ('+q.svc+') '+thDate(date)+' ?\nการลบไม่สามารถกู้คืนได้'))return;
   try{
     const pr=privRec(date,id);
+    const cnt=Object.values(DAYS[date]||{}).filter(v=>v&&v.svc===q.svc).length;
     await DB.remove('queue/'+date+'/'+id);
+    if(LIMITED_SVC.indexOf(q.svc)>-1){const ix=svcIdx(q.svc);if(ix>-1)try{await DB.txn('queueActive/'+date+'/s'+ix,n=>n==null?Math.max(0,cnt-1):(n>0?n-1:0))}catch(e){console.warn('release quota',e)}}
+    try{if(window.lineRelay)window.lineRelay({kind:'cancel',date:date,no:q.no,svc:q.svc})}catch(e){}
     if(pr){try{await DB.remove('bookings_private/'+date+'/'+pr.pid)}catch(e){}}
     delete MINE[id];showToast('ลบการจองคิวแล้ว');
   }catch(e){showToast('ลบไม่สำเร็จ: '+(e&&e.message||e)+' (ตรวจ Firebase Rules)')}
@@ -4106,20 +4111,24 @@ window.bookingSubmit=async function(){
     if(item===OTHER){item=itemOther.value.trim();if(!item){showToast('กรุณาระบุบริการที่ต้องการ');itemOther.focus();return}item='อื่นๆ: '+item}
   }
   if(typeof DB==='undefined'){showToast('ระบบจองคิวยังไม่พร้อมใช้งาน กรุณาติดต่อเจ้าหน้าที่');return}
-  busy=true;const btn=document.querySelector('[onclick="submitBooking()"]');if(btn){btn.disabled=true;btn.classList.add('opacity-60')}
+  let actPath='',actOK=false,saved=false;busy=true;const btn=document.querySelector('[onclick="submitBooking()"]');if(btn){btn.disabled=true;btn.classList.add('opacity-60')}
   try{
     const limited=LIMITED_SVC.indexOf(svc)>-1;
-    const tx=await DB.txn('queueCounter/'+date+'/s'+si,n=>{n=n||0;if(limited&&n>=DAILY_LIMIT)return;return n+1});
+    actPath='queueActive/'+date+'/s'+si;
+    if(limited){const init=Object.values(DAYS[date]||{}).filter(v=>v&&v.svc===svc).length;
+      try{const a=await DB.txn(actPath,n=>{n=(n==null?init:n);if(n>=DAILY_LIMIT)return;return n+1});
+        if(!a||!a.committed){window.openQueueFull();return}
+        actOK=true}catch(e){actOK=false;console.warn('queueActive',e)}}
+    const tx=await DB.txn('queueCounter/'+date+'/s'+si,n=>{n=n||0;if(limited&&!actOK&&n>=DAILY_LIMIT)return;return n+1});
     if(!tx||!tx.committed){
-      if(limited){window.openQueueFull();return}
+      if(actOK)await relAct(actPath);if(limited){window.openQueueFull();return}
       throw new Error('ไม่สามารถออกเลขคิวได้ กรุณาลองใหม่');
     }
     const no=tx.snapshot.val();
-    relay({date:date,no:no,svc:item?svc+' ('+item+')':svc,item:item,name:name,phone:phone});
     let ref;
     try{ref=DB.push('queue/'+date,item?{no:no,svc:svc,item:item,nm:mask(name)}:{no:no,svc:svc,nm:mask(name)});await ref;}
     catch(e){ if(!item)throw e; ref=DB.push('queue/'+date,{no:no,svc:svc,nm:mask(name)});await ref; } // กฎฐานข้อมูลเดิมไม่รับฟิลด์ใหม่ → บันทึกแบบไม่มีรายละเอียด
-    MINE[ref.key]=1;
+    MINE[ref.key]=1;saved=true;relay({date:date,no:no,svc:item?svc+' ('+item+')':svc,item:item,name:name,phone:phone});
     try{await DB.push('bookings_private/'+date,{qid:ref.key,no:no,svc:svc,item:item,name:name,phone:phone})}catch(e){}
     const ok=$('booking-success');
     ok.className='bg-emerald-50 border border-emerald-200 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left';
@@ -4128,7 +4137,7 @@ window.bookingSubmit=async function(){
     ok.scrollIntoView({behavior:'smooth',block:'center'});
     $('booking-name').value='';$('booking-phone').value='';$('booking-date').value='';if(itemSel){itemSel.value='';itemOther.value='';window.updateBookingItems()}
     showToast('จองคิวสำเร็จ คิวที่ '+no);
-  }catch(e){showToast('จองคิวไม่สำเร็จ: '+(e&&e.message||e))}
+  }catch(e){if(actOK&&!saved)await relAct(actPath);showToast('จองคิวไม่สำเร็จ: '+(e&&e.message||e))}
   finally{busy=false;if(btn){btn.disabled=false;btn.classList.remove('opacity-60')}}
 };
 
