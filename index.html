@@ -2801,6 +2801,7 @@ function hashPw(user,pw){
         _origSwitchTab('home');
     }
     window.lvIsAdmin=function(){ const x=getSession(); return !!(x&&x.user&&x.user.role==='admin'); };
+    window.lvMe=function(){ const x=getSession(); return (x&&x.user)?x.user:null; };
     function applyAuthUI(){
         const x=getSession(); if(!x) return;
         document.getElementById('auth-name').textContent=x.user.name;
@@ -4450,6 +4451,10 @@ const PP_SC={'ยังไม่ดำเนินการ':['#fee2e2','#b91c1c
 const PP_CUR=()=>{const d=new Date();return Math.max(-1,Math.min(11,(d.getFullYear()-2026)*12+d.getMonth()-9))};
 let ppView='all',ppM=Math.max(0,PP_CUR()),ppF='all',ppDb={},ppDlg=null;
 const ppShort=n=>n.replace(/^(นางสาว|นาย|นาง)\s*/,'').split(' ')[0];
+const ppMe=()=>{try{const u=window.lvMe&&window.lvMe();if(!u)return[];return[ppShort(u.name||''),String(u.u||'').trim()].filter(Boolean)}catch(e){return[]}};
+// แอดมินแก้ได้ทุกแผน · ผู้รับผิดชอบแก้/ติ๊กได้เฉพาะแผนของตนเอง
+const ppCan=i=>{if(hrAdmin())return true;const me=ppMe(),p=PP_SEED[i];return !!p&&me.indexOf(ppShort(p.name))>=0};
+const ppDeny=()=>{try{showToast('แก้ไขได้เฉพาะแผนของตนเอง (แอดมินแก้ไขได้ทั้งหมด)')}catch(e){}};
 function ppItems(i){
  const p=PP_SEED[i],n=ppDb[p.id],z='0'.repeat(12);
  if(n&&n.init)return Object.keys(n.items||{}).map(k=>n.items[k]).sort((a,b)=>(a.o||0)-(b.o||0));
@@ -4484,7 +4489,7 @@ function ppSetM(v){ppM=+v;ppRender()}
 function ppGo(v,f){ppView=v;ppF=f||'all';ppRender();$lv('pp-modal').scrollTop=0}
 function ppRender(){
  const all=PP_SEED.map((p,i)=>ppItems(i)),S=all.map(ppSt);
- $lv('pp-tabs').innerHTML='<button type="button" class="pp-tab'+(ppView==='all'?' on':'')+'" onclick="ppGo(\'all\')">ภาพรวมทั้งหน่วย<small>ผอ. ติดตาม</small></button>'+PP_SEED.map((p,i)=>'<button type="button" class="pp-tab'+(ppView===i?' on':'')+'" onclick="ppGo('+i+')">'+lvEsc(ppShort(p.name))+'<small>'+S[i].pct+'%'+(S[i].late?' · ค้าง '+S[i].late:'')+'</small></button>').join('');
+ $lv('pp-tabs').innerHTML='<button type="button" class="pp-tab'+(ppView==='all'?' on':'')+'" onclick="ppGo(\'all\')">ภาพรวมทั้งหน่วย<small>ผอ. ติดตาม</small></button>'+PP_SEED.map((p,i)=>'<button type="button" class="pp-tab'+(ppView===i?' on':'')+'" onclick="ppGo('+i+')">'+lvEsc(ppShort(p.name))+'<small>'+S[i].pct+'%'+(S[i].late?' · ค้าง '+S[i].late:'')+(ppCan(i)&&!hrAdmin()?' · ของฉัน':'')+'</small></button>').join('');
  $lv('pp-body').innerHTML=ppView==='all'?ppOverview(all,S):ppPerson(ppView,all[ppView],S[ppView]);
 }
 function ppOverview(all,S){
@@ -4516,7 +4521,7 @@ function ppFlt(it){
  return true;
 }
 function ppPerson(i,items,s){
- const p=PP_SEED[i],adm=hrAdmin();
+ const p=PP_SEED[i],adm=ppCan(i);
  let h='<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><div style="flex:1;min-width:220px"><div style="font-size:17px;font-weight:800;color:#78350f">'+lvEsc(p.name)+'</div><div style="font-size:13px;color:#64748b">ตำแหน่ง '+lvEsc(p.pos)+'</div></div>'+(adm?'<button type="button" class="pp-bt" onclick="ppEdit('+i+',null)">+ เพิ่มรายการงาน</button>':'')+'</div>';
  h+='<div class="pp-kp"><div><b>'+s.n+'</b>รายการงาน</div><div><b style="color:'+ppCol(s.pct)+'">'+s.pct+'%</b>ความก้าวหน้า ('+s.dn+'/'+s.pl+' เดือนที่วางแผน)</div><div class="r"><b>'+s.late+'</b>ค้างก่อนเดือน '+PP_M[ppM]+'</div><div><b>'+s.now+'</b>เดือน '+PP_M[ppM]+' ที่ยังไม่เสร็จ</div><div class="r"><b>'+s.ns+'</b>ยังไม่ดำเนินการ</div></div>';
  const chips=[['all','ทั้งหมด'],['late','ค้างสะสม'],['now','งานเดือน '+PP_M[ppM]],['ns','ยังไม่ดำเนินการ'],['done','เสร็จครบแล้ว']];
@@ -4538,14 +4543,16 @@ function ppPerson(i,items,s){
   h+='<td>'+(adm?'<select class="pp-sel" onchange="ppSetR('+i+',\''+it.id+'\',this.value)">'+(PP_ST.indexOf(it.r)<0?'<option selected>'+lvEsc(it.r||'-')+'</option>':'')+PP_ST.map(o=>'<option'+(o===it.r?' selected':'')+'>'+o+'</option>').join('')+'</select>':'<span class="pp-pill" style="background:'+sc[0]+';color:'+sc[1]+'">'+lvEsc(it.r||'-')+'</span>')+'</td><td style="font-size:12px;color:#475569">'+lvEsc(it.n)+'</td>'+(adm?'<td><button type="button" class="pp-chip" onclick="ppEdit('+i+',\''+it.id+'\')">✎</button></td>':'')+'</tr>';
  });
  if(!c)h+='<tr><td colspan="'+(adm?17:16)+'" style="text-align:center;color:#94a3b8;padding:24px">ไม่มีรายการตามเงื่อนไขที่เลือก</td></tr>';
- return h+'</tbody></table></div>'+(adm?'':'<div style="margin-top:10px;font-size:12px;color:#64748b">ดูข้อมูลได้ทุกคน · เฉพาะผู้ดูแลระบบที่ติ๊กผล เพิ่ม หรือแก้ไขแผนได้</div>');
+ return h+'</tbody></table></div>'+(adm?'':'<div style="margin-top:10px;font-size:12px;color:#64748b">ดูข้อมูลได้ทุกคน · ติ๊กผล เพิ่ม หรือแก้ไขได้เฉพาะแผนของตนเอง (แอดมินแก้ไขได้ทั้งหมด)</div>');
 }
 function ppTog(i,id,k){
+ if(!ppCan(i)){ppDeny();return}
  const items=ppItems(i),it=items.find(x=>x.id===id);if(!it||it.m[k]!=='1')return;
  const d=it.d.split('');d[k]=d[k]==='1'?'0':'1';it.d=d.join('');ppSave(i,items);
 }
-function ppSetR(i,id,v){const items=ppItems(i),it=items.find(x=>x.id===id);if(!it)return;it.r=v;ppSave(i,items,()=>showToast('บันทึกผลการดำเนินงานแล้ว'))}
+function ppSetR(i,id,v){if(!ppCan(i)){ppDeny();ppRender();return}const items=ppItems(i),it=items.find(x=>x.id===id);if(!it)return;it.r=v;ppSave(i,items,()=>showToast('บันทึกผลการดำเนินงานแล้ว'))}
 function ppEdit(i,id){
+ if(!ppCan(i)){ppDeny();return}
  const items=ppItems(i),it=id?items.find(x=>x.id===id):{t:'',m:'0'.repeat(12),d:'0'.repeat(12),r:'ยังไม่ดำเนินการ',n:''};
  if(!it)return;ppDlg={i,id};
  const d=document.createElement('div');d.className='pp-dlg';d.id='pp-dlg';
@@ -4554,7 +4561,8 @@ function ppEdit(i,id){
 }
 function ppEditClose(){ppDlg=null;const d=$lv('pp-dlg');if(d)d.remove();ppRender()}
 function ppEditSave(){
- const {i,id}=ppDlg,t=$lv('pp-e-t').value.trim();if(!t){showToast('กรุณากรอกรายการที่จะดำเนินการ');return}
+ const {i,id}=ppDlg;if(!ppCan(i)){ppDeny();return}
+ const t=$lv('pp-e-t').value.trim();if(!t){showToast('กรุณากรอกรายการที่จะดำเนินการ');return}
  const m=Array.from({length:12},(_,k)=>document.querySelector('.pp-ek[value="'+k+'"]').checked?'1':'0').join('');
  const items=ppItems(i);let it=id?items.find(x=>x.id===id):null;
  if(!it){it={id:PP_SEED[i].id+'-n'+Date.now().toString(36),d:'0'.repeat(12),src:'new'};items.push(it)}
@@ -4563,7 +4571,8 @@ function ppEditSave(){
  ppDlg=null;ppSave(i,items,()=>{showToast('บันทึกแผนแล้ว');const d=$lv('pp-dlg');if(d)d.remove();ppRender()});
 }
 function ppEditDel(){
- const {i,id}=ppDlg;if(!confirm('ลบรายการงานนี้ออกจากแผน?'))return;
+ const {i,id}=ppDlg;if(!ppCan(i)){ppDeny();return}
+ if(!confirm('ลบรายการงานนี้ออกจากแผน?'))return;
  ppDlg=null;ppSave(i,ppItems(i).filter(x=>x.id!==id),()=>{showToast('ลบรายการแล้ว');const d=$lv('pp-dlg');if(d)d.remove();ppRender()});
 }
 </script>
