@@ -4419,6 +4419,68 @@ const apNum=v=>(+v||0).toLocaleString('th-TH');
 const apCan=()=>{try{return !!getSession()}catch(e){return false}};
 const apWho=()=>{try{const u=window.lvMe&&window.lvMe();return u?(u.name||u.u||''):''}catch(e){return ''}};
 const apTime=t=>{const d=new Date(t);return d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น.'};
+const AP_FMAX=5*1024*1024,AP_FEXT=['pdf','doc','docx','xls','xlsx','ppt','pptx','jpg','jpeg','png'];
+const apExt=n=>(String(n).split('.').pop()||'').toLowerCase();
+const apSize=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+const apRead=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(new Error('อ่านไฟล์ไม่สำเร็จ'));r.readAsDataURL(f)});
+function apCheckFiles(list){
+ for(const f of list){
+  if(AP_FEXT.indexOf(apExt(f.name))<0)return 'ชนิดไฟล์ไม่รองรับ: '+f.name;
+  if(f.size>AP_FMAX)return 'ไฟล์ใหญ่เกิน 5 MB: '+f.name;
+ }
+ return '';
+}
+function apPickFiles(inp){
+ const list=Array.from(inp.files||[]),info=$lv('ap-files-info');
+ const err=apCheckFiles(list);
+ if(err){inp.value='';if(info)info.textContent=err;showToast(err);return}
+ apDirty();
+ if(info)info.textContent=list.length?'เลือกแล้ว '+list.length+' ไฟล์: '+list.map(f=>f.name+' ('+apSize(f.size)+')').join(', ')+' — จะอัปโหลดเมื่อกด “บันทึกข้อมูล”':'';
+}
+// อัปโหลดไฟล์: เก็บเนื้อไฟล์ที่ /apFiles/<fid> ก่อน แล้วจึงบันทึกรายการไฟล์ (ชื่อ/ขนาด) ที่ <path>/<rowId>/files/<fid>
+async function apUpload(k,rid,list){
+ const path=AP_LISTS[k].path,out={};
+ for(const f of list){
+  const data=await apRead(f),ref=rtdb.ref('apFiles').push();
+  await ref.set({data:data});
+  const meta={name:f.name,size:f.size,mime:f.type||'',by:apWho(),t:Date.now()};
+  await rtdb.ref(path+'/'+rid+'/files/'+ref.key).set(meta);
+  out[ref.key]=meta;
+ }
+ return out;
+}
+function apRowAttach(k,id){
+ if(!apCan()){showToast('เข้าสู่ระบบก่อนจึงจะแนบไฟล์ได้');return}
+ let inp=$lv('ap-rowfile');
+ if(!inp){inp=document.createElement('input');inp.type='file';inp.id='ap-rowfile';inp.multiple=true;inp.accept='.'+AP_FEXT.join(',.');inp.style.display='none';document.body.appendChild(inp)}
+ inp.value='';
+ inp.onchange=async()=>{
+  const list=Array.from(inp.files||[]);if(!list.length)return;
+  const err=apCheckFiles(list);if(err){showToast(err);return}
+  showToast('กำลังอัปโหลดไฟล์...');
+  try{
+   const up=await apUpload(k,id,list);
+   const r=(apData[k]=apData[k]||{})[id];if(r)r.files=Object.assign({},r.files||{},up);
+   apShow(k);showToast('✔ แนบไฟล์แล้ว');
+  }catch(e){alert('อัปโหลดไม่สำเร็จ: '+e.message)}
+ };
+ inp.click();
+}
+async function apDl(fid,name){
+ try{
+  showToast('กำลังเตรียมไฟล์...');
+  const sn=await rtdb.ref('apFiles/'+fid).once('value'),data=(sn.val()||{}).data;
+  if(!data)throw new Error('ไม่พบไฟล์');
+  const a=document.createElement('a');a.href=data;a.download=name||'file';document.body.appendChild(a);a.click();a.remove();
+ }catch(e){showToast('ดาวน์โหลดไม่สำเร็จ: '+e.message)}
+}
+function apFileDel(k,rid,fid){
+ if(!hrAdmin()){showToast('เฉพาะผู้ดูแลระบบที่ลบไฟล์ได้');return}
+ if(!confirm('ลบไฟล์แนบนี้?'))return;
+ Promise.all([DB.remove(AP_LISTS[k].path+'/'+rid+'/files/'+fid),DB.remove('apFiles/'+fid)]).then(()=>{
+  const r=(apData[k]||{})[rid];if(r&&r.files)delete r.files[fid];apShow(k);showToast('ลบไฟล์แล้ว');
+ }).catch(e=>alert('ลบไม่สำเร็จ: '+e.message));
+}
 function apStatusHtml(){
  if(!apMsg||apMsg.k!==apTab)return '';
  if(apMsg.saving)return '<span style="color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700">⏳ กำลังบันทึก...</span>';
@@ -4438,21 +4500,24 @@ function apShow(k){
  if(can){
   h+='<div id="ap-formbox" style="'+(editing?'background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px;margin-bottom:12px':'margin-bottom:6px')+'">'+(editing?'<div style="font-weight:700;color:#92400e;font-size:13px;margin-bottom:8px">✎ กำลังแก้ไขรายการ — แก้ไขข้อมูลแล้วกด “บันทึกข้อมูล”</div>':'')
    +'<div class="ap-g" oninput="apDirty()">'+L.f.map(f=>{const id='ap-f-'+k+'-'+f[0];const opts=typeof f[3]==='function'?f[3]():f[3];return '<label>'+f[1]+(f[2]==='sel'?'<select id="'+id+'">'+opts.map(o=>'<option>'+o+'</option>').join('')+'</select>':'<input id="'+id+'" type="'+(f[2]==='n'?'number':'text')+'"'+(f[3]&&f[2]==='t'?' placeholder="'+f[3]+'"':'')+'>')+'</label>'}).join('')+'</div>'
+   +'<div style="margin:2px 0 12px"><label>📎 แนบไฟล์โครงการ <span style="font-weight:400">(PDF, Word, Excel, PowerPoint, รูปภาพ · ไม่เกิน 5 MB ต่อไฟล์ · เลือกได้หลายไฟล์)</span><input type="file" id="ap-files" multiple accept=".'+AP_FEXT.join(',.')+'" onchange="apPickFiles(this)"></label><div id="ap-files-info" style="font-size:12px;color:#64748b;margin-top:4px">'+(editing?'ไฟล์ที่เลือกจะถูกเพิ่มต่อจากไฟล์เดิม':'')+'</div></div>'
    +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="ap-btn" id="ap-save" onclick="apSave(\''+k+'\')">💾 บันทึกข้อมูล</button>'+(editing?'<button type="button" class="ap-tab" onclick="apCancel(\''+k+'\')">ยกเลิกการแก้ไข</button>':'')+'<span id="ap-status">'+apStatusHtml()+'</span></div></div><br>';
  }else h+='<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px">ดูข้อมูลได้ทุกคน · เข้าสู่ระบบก่อนจึงจะเพิ่ม/แก้ไข/บันทึกข้อมูลได้</div>';
  if(can&&!adm)h+='<div style="font-size:12px;color:#64748b;margin:-4px 0 10px">ทุกคนเพิ่มและแก้ไขข้อมูลได้ · เฉพาะผู้ดูแลระบบที่ลบรายการได้</div>';
  if(L.sum){const t=rows.reduce((a,r)=>a+(+r[L.sum]||0),0);h+='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"><div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 14px;font-size:12px;color:#92400e"><b style="display:block;font-size:20px">'+rows.length+'</b>จำนวนรายการ</div><div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 14px;font-size:12px;color:#92400e"><b style="display:block;font-size:20px">'+apNum(t)+'</b>งบรวม (บาท)</div></div>'}
- const cols=['ที่'].concat(L.f.map(f=>f[1])).concat(L.kpi?['% บรรลุเป้าหมาย']:[]).concat(['สถานะการบันทึก']).concat(can?['จัดการ']:[]);
+ const cols=['ที่'].concat(L.f.map(f=>f[1])).concat(L.kpi?['% บรรลุเป้าหมาย']:[]).concat(['ไฟล์แนบ','สถานะการบันทึก']).concat(can?['จัดการ']:[]);
  const numF=L.f.filter(f=>f[2]==='n').map(f=>f[0]);
  h+='<div style="overflow-x:auto"><table><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>';
  if(rows.length){
   h+=rows.map((r,i)=>{
    let pc='';if(L.kpi){const p=(+r.target>0)?Math.min(100,Math.round((+r.res||0)*100/+r.target)):null;pc='<td>'+(p===null?'-':'<div class="ap-bar"><i style="width:'+p+'%;background:'+(p>=100?'#16a34a':p>=60?'#f59e0b':'#dc2626')+'"></i></div>'+p+'%')+'</td>'}
+   const fl=Object.keys(r.files||{}).map(fid=>Object.assign({fid},r.files[fid])).sort((a,b)=>(a.t||0)-(b.t||0));
+   const fc='<td style="min-width:150px">'+fl.map(x=>'<div style="font-size:12px;white-space:nowrap"><a href="javascript:void(0)" style="color:#0369a1" onclick="apDl(\''+x.fid+'\',this.dataset.n)" data-n="'+lvEsc(x.name)+'" title="'+lvEsc(x.name)+' · '+apSize(x.size||0)+(x.by?' · '+lvEsc(x.by):'')+'">📎 '+lvEsc(x.name.length>26?x.name.slice(0,24)+'…':x.name)+'</a>'+(adm?' <button type="button" style="border:0;background:none;color:#dc2626;cursor:pointer;font-size:12px" title="ลบไฟล์" onclick="apFileDel(\''+k+'\',\''+r.id+'\',\''+x.fid+'\')">✕</button>':'')+'</div>').join('')+(can?'<button type="button" style="border:0;background:none;color:#0369a1;cursor:pointer;font-size:12px;padding:0" onclick="apRowAttach(\''+k+'\',\''+r.id+'\')">+ แนบไฟล์</button>':(fl.length?'':'<span style="color:#94a3b8;font-size:12px">-</span>'))+'</td>';
    const ts=r.updatedAt||r.createdAt;
    const sv='<td style="white-space:nowrap"><span style="color:#166534;font-weight:700;font-size:12px">✔ บันทึกแล้ว</span>'+(ts||r.updatedBy?'<br><span style="font-size:11px;color:#64748b">'+lvEsc(r.updatedBy||'')+(ts?' '+apTime(ts):'')+'</span>':'')+'</td>';
    const act=can?'<td style="white-space:nowrap"><button type="button" style="border:0;background:none;color:#0369a1;cursor:pointer;font-weight:600" onclick="apStartEdit(\''+k+'\',\''+r.id+'\')">✎ แก้ไข</button>'+(adm?' <button type="button" style="border:0;background:none;color:#dc2626;cursor:pointer" onclick="apDel(\''+k+'\',\''+r.id+'\')">ลบ</button>':'')+'</td>':'';
-   return '<tr'+(editing===r.id?' style="background:#fffbeb"':'')+'><td style="text-align:center">'+(i+1)+'</td>'+L.f.map(f=>'<td'+(f[2]==='n'?' class="r"':'')+'>'+(f[0]==='st'&&f[2]==='sel'?'<span class="ap-pill">'+lvEsc(r[f[0]]||'')+'</span>':f[2]==='n'?apNum(r[f[0]]):lvEsc(r[f[0]]||''))+'</td>').join('')+pc+sv+act+'</tr>'}).join('');
-  if(L.sum){const t=numF.map(n=>'<td class="r">'+apNum(rows.reduce((a,r)=>a+(+r[n]||0),0))+'</td>');let c=0;const tds=L.f.map(f=>f[2]==='n'?t[c++]:'<td></td>').join('');h+='<tr class="sum"><td colspan="1" style="text-align:center">รวม</td>'+tds+'<td></td>'+(can?'<td></td>':'')+'</tr>'}
+   return '<tr'+(editing===r.id?' style="background:#fffbeb"':'')+'><td style="text-align:center">'+(i+1)+'</td>'+L.f.map(f=>'<td'+(f[2]==='n'?' class="r"':'')+'>'+(f[0]==='st'&&f[2]==='sel'?'<span class="ap-pill">'+lvEsc(r[f[0]]||'')+'</span>':f[2]==='n'?apNum(r[f[0]]):lvEsc(r[f[0]]||''))+'</td>').join('')+pc+fc+sv+act+'</tr>'}).join('');
+  if(L.sum){const t=numF.map(n=>'<td class="r">'+apNum(rows.reduce((a,r)=>a+(+r[n]||0),0))+'</td>');let c=0;const tds=L.f.map(f=>f[2]==='n'?t[c++]:'<td></td>').join('');h+='<tr class="sum"><td colspan="1" style="text-align:center">รวม</td>'+tds+'<td></td><td></td>'+(can?'<td></td>':'')+'</tr>'}
  }else h+='<tr><td colspan="'+cols.length+'" style="text-align:center;color:#94a3b8;padding:24px">ยังไม่มีรายการ</td></tr>';
  h+='</tbody></table></div>';
  $lv('ap-body').innerHTML=h;
@@ -4475,22 +4540,29 @@ function apSave(k){
  const o={};let ok=true;const opt=['note','when','target','strat','kpi','req','app','goal'];
  AP_LISTS[k].f.forEach(f=>{const v=$lv('ap-f-'+k+'-'+f[0]).value.trim();o[f[0]]=f[2]==='n'&&v!==''?+v:v;if(v===''&&f[2]!=='n'&&!opt.includes(f[0]))ok=false});
  if(!ok){showToast('กรุณากรอกข้อมูลให้ครบ');return}
+ const fin=$lv('ap-files'),files=fin?Array.from(fin.files||[]):[],ferr=apCheckFiles(files);
+ if(ferr){showToast(ferr);return}
  const stamp={updatedAt:Date.now(),updatedBy:apWho()},path=AP_LISTS[k].path;
  const btn=$lv('ap-save');if(btn)btn.disabled=true;
  apMsg={k,saving:true};{const st=$lv('ap-status');if(st)st.innerHTML=apStatusHtml()}
- const done=(id,base)=>{apData[k]=apData[k]||{};apData[k][id]=Object.assign({},base,o,stamp);apEd=null;apDt=false;apMsg={k,t:Date.now()};apShow(k);showToast('✔ บันทึกแล้ว')};
+ const done=(id,base,up)=>{apData[k]=apData[k]||{};const rec=Object.assign({},base,o,stamp);if(up&&Object.keys(up).length)rec.files=Object.assign({},base.files||{},up);apData[k][id]=rec;apEd=null;apDt=false;apMsg={k,t:Date.now()};apShow(k);showToast('✔ บันทึกแล้ว'+(up&&Object.keys(up).length?' (แนบไฟล์ '+Object.keys(up).length+' ไฟล์)':''))};
  const fail=e=>{apMsg=null;const b=$lv('ap-save');if(b)b.disabled=false;const st=$lv('ap-status');if(st)st.innerHTML='';alert('บันทึกไม่สำเร็จ: '+e.message)};
+ const withFiles=(id,base)=>{
+  if(!files.length){done(id,base,null);return}
+  apMsg={k,saving:true};const st=$lv('ap-status');if(st)st.innerHTML='<span style="color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700">⏳ กำลังอัปโหลดไฟล์ '+files.length+' ไฟล์...</span>';
+  apUpload(k,id,files).then(up=>done(id,base,up)).catch(e=>{done(id,base,null);alert('บันทึกข้อมูลแล้ว แต่แนบไฟล์ไม่สำเร็จ: '+e.message)});
+ };
  if(apEd&&apEd.k===k){
   const id=apEd.id,base=Object.assign({},(apData[k]||{})[id]||{});delete base.id;
-  DB.set(path+'/'+id,Object.assign({},base,o,stamp)).then(()=>done(id,base)).catch(fail);
+  rtdb.ref(path+'/'+id).update(Object.assign({},o,stamp)).then(()=>withFiles(id,base)).catch(fail);
  }else{
   const ref=DB.push(path,Object.assign({},o,stamp));
-  ref.then(()=>done(ref.key,{createdAt:Date.now()})).catch(fail);
+  ref.then(()=>withFiles(ref.key,{createdAt:Date.now()})).catch(fail);
  }
 }
 function apDel(k,id){
  if(!hrAdmin()){showToast('เฉพาะผู้ดูแลระบบที่ลบข้อมูลได้');return}
- if(confirm('ลบรายการนี้?'))DB.remove(AP_LISTS[k].path+'/'+id).then(()=>{if(apEd&&apEd.id===id)apEd=null;showToast('ลบรายการแล้ว')}).catch(e=>alert('ลบไม่สำเร็จ: '+e.message))
+ if(confirm('ลบรายการนี้? (รวมไฟล์แนบของรายการนี้)')){const fids=Object.keys(((apData[k]||{})[id]||{}).files||{});Promise.all(fids.map(f=>DB.remove('apFiles/'+f))).catch(()=>{});DB.remove(AP_LISTS[k].path+'/'+id).then(()=>{if(apEd&&apEd.id===id)apEd=null;showToast('ลบรายการแล้ว')}).catch(e=>alert('ลบไม่สำเร็จ: '+e.message))}
 }
 </script>
 <script>
