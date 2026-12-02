@@ -4394,12 +4394,15 @@ function hrDel(k,id){if(confirm('ลบรายการนี้?'))DB.remove(
 // ===== 2.4 งานแผนและยุทธศาสตร์ > แผนปฏิบัติการประจำปี ปีงบ 2570 (6 หัวข้อ) =====
 const AP_ST=['วางแผน','อนุมัติแล้ว','กำลังดำเนินการ','เสร็จสิ้น','ยกเลิก'];
 const AP_STAFF=()=>{try{return HR_STAFF.concat(['ทุกคน/ทีมงาน'])}catch(e){return ['ทุกคน/ทีมงาน']}};
+const AP_SUP='นางสาวสุปรียา วงศ์เจริญ';
+const AP_STAFF2=()=>[AP_SUP].concat(AP_STAFF().filter(x=>x!==AP_SUP)).concat(['— ไม่มี —']);
+const AP_DEF={who2:AP_SUP};
 const AP_LISTS={
  st:{path:'apStrategy',tab:'ยุทธศาสตร์',t:'ยุทธศาสตร์ รพ.สต.บ้านนายอ ปีงบประมาณ 2570',f:[['no','ข้อที่','t','เช่น 1'],['name','ยุทธศาสตร์','t'],['goal','เป้าประสงค์','t'],['strat','กลยุทธ์/แนวทาง','t'],['kpi','ตัวชี้วัดหลัก','t'],['who','ผู้รับผิดชอบ','sel',AP_STAFF]]},
  plan:{path:'apPlan2570',tab:'แผนการดำเนินงานประจำปี',t:'แผนการดำเนินงานประจำปี งบประมาณ 2570  รพ.สต.บ้านนายอ',f:[['stg','ยุทธศาสตร์ข้อที่','t','เช่น 1'],['proj','โครงการ/กิจกรรม','t'],['target','กลุ่มเป้าหมาย','t'],['when','ช่วงเวลาดำเนินการ','t','เช่น ต.ค. 69 – ก.ย. 70'],['who','ผู้รับผิดชอบ','sel',AP_STAFF],['src','แหล่งงบประมาณ','sel',['เงินบำรุง','งบ อปท./สงป.','กองทุน กปท.','กองทุน LTC','สปสช.','อื่น ๆ']],['bud','งบประมาณ (บาท)','n'],['st','สถานะ','sel',AP_ST]],sum:'bud'},
- fund:{path:'apFund2570',tab:'โครงการกองทุนฯ ตำบล',t:'โครงการกองทุนหลักประกันสุขภาพตำบล ปีงบประมาณ 2570',f:[['proj','ชื่อโครงการ','t'],['target','กลุ่มเป้าหมาย/จำนวน','t'],['when','ช่วงเวลาดำเนินการ','t'],['who','ผู้รับผิดชอบ','sel',AP_STAFF],['req','งบที่ขอ (บาท)','n'],['app','งบที่อนุมัติ (บาท)','n'],['st','สถานะ','sel',['เตรียมโครงการ','เสนอกองทุน','อนุมัติ','กำลังดำเนินการ','สรุปผลแล้ว','ไม่อนุมัติ']]],sum:'app'},
- ltc:{path:'apLtc2570',tab:'โครงการ LTC',t:'โครงการ LTC ปีงบประมาณ 2570',f:[['proj','ชื่อโครงการ/กิจกรรม','t'],['target','กลุ่มเป้าหมาย/จำนวน (คน)','t'],['when','ช่วงเวลาดำเนินการ','t'],['who','ผู้รับผิดชอบ','sel',AP_STAFF],['bud','งบประมาณ (บาท)','n'],['st','สถานะ','sel',AP_ST]],sum:'bud'},
- loc:{path:'apLocal2570',tab:'โครงการแก้ปัญหาในพื้นที่',t:'โครงการแก้ปัญหาในพื้นที่ ปีงบประมาณ 2570',f:[['prob','ปัญหาสุขภาพในพื้นที่','t'],['proj','ชื่อโครงการ','t'],['target','กลุ่มเป้าหมาย/พื้นที่ (หมู่บ้าน)','t'],['when','ช่วงเวลาดำเนินการ','t'],['who','ผู้รับผิดชอบ','sel',AP_STAFF],['bud','งบประมาณ (บาท)','n'],['st','สถานะ','sel',AP_ST]],sum:'bud'},
+ fund:{path:'apFund2570',tab:'โครงการกองทุนฯ ตำบล',t:'โครงการกองทุนหลักประกันสุขภาพตำบล ปีงบประมาณ 2570',f:[['proj','ชื่อโครงการ','t'],['target','กลุ่มเป้าหมาย/จำนวน','t'],['when','ช่วงเวลาดำเนินการ','t'],['who','ผู้รับผิดชอบ','sel',AP_STAFF],['who2','ผู้รับผิดชอบคนที่ 2','sel',AP_STAFF2],['req','งบที่ขอ (บาท)','n'],['app','งบที่อนุมัติ (บาท)','n'],['st','สถานะ','sel',['เตรียมโครงการ','เสนอกองทุน','อนุมัติ','กำลังดำเนินการ','สรุปผลแล้ว','ไม่อนุมัติ']]],sum:'app'},
+ ltc:{path:'apLtc2570',tab:'โครงการ LTC',t:'โครงการ LTC ปีงบประมาณ 2570',f:[['proj','ชื่อโครงการ/กิจกรรม','t'],['target','กลุ่มเป้าหมาย/จำนวน (คน)','t'],['when','ช่วงเวลาดำเนินการ','t'],['who','ผู้รับผิดชอบ','sel',AP_STAFF],['who2','ผู้รับผิดชอบคนที่ 2','sel',AP_STAFF2],['bud','งบประมาณ (บาท)','n'],['st','สถานะ','sel',AP_ST]],sum:'bud'},
+ loc:{path:'apLocal2570',tab:'โครงการแก้ปัญหาในพื้นที่',t:'โครงการแก้ปัญหาในพื้นที่ ปีงบประมาณ 2570',f:[['prob','ปัญหาสุขภาพในพื้นที่','t'],['proj','ชื่อโครงการ','t'],['target','กลุ่มเป้าหมาย/พื้นที่ (หมู่บ้าน)','t'],['when','ช่วงเวลาดำเนินการ','t'],['who','ผู้รับผิดชอบ','sel',AP_STAFF],['who2','ผู้รับผิดชอบคนที่ 2','sel',AP_STAFF2],['bud','งบประมาณ (บาท)','n'],['st','สถานะ','sel',AP_ST]],sum:'bud'},
  kpi:{path:'apKpi2570',tab:'ตัวชี้วัด',t:'ตัวชี้วัด ปีงบประมาณ 2570',f:[['name','ตัวชี้วัด','t'],['unit','หน่วย','sel',['ร้อยละ','จำนวน','อัตราต่อแสน','อัตราต่อพัน','อื่น ๆ']],['target','เป้าหมาย','n'],['res','ผลงานปัจจุบัน','n'],['who','ผู้รับผิดชอบ','sel',AP_STAFF],['note','หมายเหตุ','t']],kpi:true}};
 const AP_KEYS=['st','plan','fund','ltc','loc','kpi'];
 let apTab='st',apData={},apEd=null,apMsg=null,apDt=false;
@@ -4550,7 +4553,7 @@ function apShow(k){
    const ts=r.updatedAt||r.createdAt;
    const sv='<td style="white-space:nowrap"><span style="color:#166534;font-weight:700;font-size:12px">✔ บันทึกแล้ว</span>'+(ts||r.updatedBy?'<br><span style="font-size:11px;color:#64748b">'+lvEsc(r.updatedBy||'')+(ts?' '+apTime(ts):'')+'</span>':'')+'</td>';
    const act=can?'<td style="white-space:nowrap"><button type="button" style="border:0;background:none;color:#0369a1;cursor:pointer;font-weight:600" onclick="apStartEdit(\''+k+'\',\''+r.id+'\')">✎ แก้ไข</button>'+(adm?' <button type="button" style="border:0;background:none;color:#dc2626;cursor:pointer" onclick="apDel(\''+k+'\',\''+r.id+'\')">ลบ</button>':'')+'</td>':'';
-   return '<tr'+(editing===r.id?' style="background:#eff6ff"':'')+'><td style="text-align:center">'+(i+1)+'</td>'+L.f.map(f=>'<td'+(f[2]==='n'?' class="r"':'')+'>'+(f[0]==='st'&&f[2]==='sel'?'<span class="ap-pill">'+lvEsc(r[f[0]]||'')+'</span>':f[2]==='n'?apNum(r[f[0]]):lvEsc(r[f[0]]||''))+'</td>').join('')+pc+fc+sv+act+'</tr>'}).join('');
+   return '<tr'+(editing===r.id?' style="background:#eff6ff"':'')+'><td style="text-align:center">'+(i+1)+'</td>'+L.f.map(f=>'<td'+(f[2]==='n'?' class="r"':'')+'>'+(f[0]==='st'&&f[2]==='sel'?'<span class="ap-pill">'+lvEsc(r[f[0]]||'')+'</span>':f[2]==='n'?apNum(r[f[0]]):lvEsc((r[f[0]]==null&&AP_DEF[f[0]])?AP_DEF[f[0]]:(r[f[0]]||'')))+'</td>').join('')+pc+fc+sv+act+'</tr>'}).join('');
   if(L.sum){const t=numF.map(n=>'<td class="r">'+apNum(rows.reduce((a,r)=>a+(+r[n]||0),0))+'</td>');let c=0;const tds=L.f.map(f=>f[2]==='n'?t[c++]:'<td></td>').join('');h+='<tr class="sum"><td colspan="1" style="text-align:center">รวม</td>'+tds+'<td></td><td></td>'+(can?'<td></td>':'')+'</tr>'}
  }else h+='<tr><td colspan="'+cols.length+'" style="text-align:center;color:#94a3b8;padding:24px">ยังไม่มีรายการ</td></tr>';
  h+='</tbody></table></div>';
@@ -4558,7 +4561,7 @@ function apShow(k){
  if(editing){
   const r=(apData[k]||{})[editing];
   if(!r){apEd=null}
-  else L.f.forEach(f=>{const e=$lv('ap-f-'+k+'-'+f[0]);if(!e)return;const v=r[f[0]]==null?'':r[f[0]];
+  else L.f.forEach(f=>{const e=$lv('ap-f-'+k+'-'+f[0]);if(!e)return;let v=r[f[0]]==null?(AP_DEF[f[0]]||''):r[f[0]];if(f[0]==='who2'&&v==='')v='— ไม่มี —';
    if(e.tagName==='SELECT'&&v!==''&&!Array.from(e.options).some(o=>o.value===String(v))){const o=document.createElement('option');o.textContent=v;e.appendChild(o)}
    e.value=v});
  }
@@ -4571,8 +4574,8 @@ function apStartEdit(k,id){
 function apCancel(k){apEd=null;apDt=false;apMsg=null;apShow(k)}
 function apSave(k){
  if(!apCan()){showToast('เข้าสู่ระบบก่อนจึงจะบันทึกได้');return}
- const o={};let ok=true;const opt=['note','when','target','strat','kpi','req','app','goal'];
- AP_LISTS[k].f.forEach(f=>{const v=$lv('ap-f-'+k+'-'+f[0]).value.trim();o[f[0]]=f[2]==='n'&&v!==''?+v:v;if(v===''&&f[2]!=='n'&&!opt.includes(f[0]))ok=false});
+ const o={};let ok=true;const opt=['note','when','target','strat','kpi','req','app','goal','who2'];
+ AP_LISTS[k].f.forEach(f=>{const v=$lv('ap-f-'+k+'-'+f[0]).value.trim();o[f[0]]=f[2]==='n'&&v!==''?+v:(f[0]==='who2'&&v==='— ไม่มี —'?'':v);if(v===''&&f[2]!=='n'&&!opt.includes(f[0]))ok=false});
  if(!ok){showToast('กรุณากรอกข้อมูลให้ครบ');return}
  const fin=$lv('ap-files'),files=fin?Array.from(fin.files||[]):[],ferr=apCheckFiles(files);
  if(ferr){showToast(ferr);return}
