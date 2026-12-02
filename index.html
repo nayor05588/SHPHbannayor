@@ -4436,7 +4436,7 @@ function apEnsure(){
 `;
  document.head.appendChild(st);
  const m=document.createElement('div');m.id='ap-modal';
- m.innerHTML='<div class="ap-box"><div class="ap-top"><b>แผนปฏิบัติการประจำปี ปีงบประมาณ 2570 · รพ.สต.บ้านนายอ</b>'+AP_KEYS.map((k,i)=>'<button type="button" class="ap-tab" id="ap-tab-'+k+'" onclick="apShow(\''+k+'\')">'+(i+1)+'. '+AP_LISTS[k].tab+'</button>').join('')+'<button type="button" class="ap-tab" style="margin-left:auto" onclick="apClose()">✕ ปิด</button></div><div id="ap-body"></div></div>';
+ m.innerHTML='<div class="ap-box"><div class="ap-top"><b>แผนปฏิบัติการประจำปี ปีงบประมาณ 2570 · รพ.สต.บ้านนายอ</b>'+AP_KEYS.map((k,i)=>'<button type="button" class="ap-tab" id="ap-tab-'+k+'" onclick="apShow(\''+k+'\')">'+(i+1)+'. '+AP_LISTS[k].tab+'</button>').join('')+'<button type="button" class="ap-tab" style="margin-left:auto" onclick="apExport()" title="ส่งออกแผนทั้งหมดเป็นไฟล์ Excel">📥 ส่งออก Excel</button><button type="button" class="ap-tab" onclick="apClose()">✕ ปิด</button></div><div id="ap-body"></div></div>';
  document.body.appendChild(m);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('on'))apClose()});
  AP_KEYS.forEach(k=>{try{DB.listen(AP_LISTS[k].path,v=>{apData[k]=v;if(apTab===k&&$lv('ap-modal').classList.contains('on')&&!apDt&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#ap-body')))apShow(k)},()=>{})}catch(e){}});
 }
@@ -4595,6 +4595,41 @@ function apSave(k){
   ref.then(()=>withFiles(ref.key,{createdAt:Date.now()})).catch(fail);
  }
 }
+
+// ===== ส่งออกแผนปฏิบัติการประจำปี 2570 เป็นไฟล์ Excel (.xlsx) ทุกหัวข้อ =====
+function apLoadXlsx(){
+ if(window.XLSX)return Promise.resolve();
+ return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=()=>ok();sc.onerror=()=>no(new Error('โหลดตัวสร้างไฟล์ Excel ไม่สำเร็จ (ตรวจอินเทอร์เน็ต)'));document.head.appendChild(sc)});
+}
+async function apExport(){
+ try{
+  showToast('กำลังเตรียมไฟล์ Excel...');
+  await apLoadXlsx();
+  const once=p=>rtdb.ref(p).once('value').then(sn=>sn.val()||{});
+  const [pp,...ds]=await Promise.all([once('apPlan70')].concat(AP_KEYS.map(k=>once(AP_LISTS[k].path))));
+  ppDb=pp;
+  const wb=XLSX.utils.book_new();
+  const add=(name,rows,w)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,ws,name)};
+  const names={st:'1.ยุทธศาสตร์',plan:'2.แผนการดำเนินงาน',fund:'3.กองทุนฯ ตำบล',ltc:'4.โครงการ LTC',loc:'5.แก้ปัญหาในพื้นที่',kpi:'6.ตัวชี้วัด'};
+  AP_KEYS.forEach((k,x)=>{
+   if(k==='plan'){
+    const rows=[['แผนการดำเนินงานประจำปี งบประมาณ 2570 รพ.สต.บ้านนายอ'],[],['ผู้รับผิดชอบ','ตำแหน่ง','ที่','รายการ/กิจกรรม'].concat(PP_M).concat(['สถานะ','หมายเหตุ'])];
+    PP_SEED.forEach((p,i)=>{let n=0;ppItems(i).forEach(it=>{if(!it.t||it.t==='None')return;n++;
+     rows.push([p.name,p.pos,n,it.t].concat(PP_M.map((m,j)=>it.m[j]==='1'?(it.d[j]==='1'?'✔ ทำแล้ว':'แผน'):'')).concat([it.r||'',it.n||'']))})});
+    add(names[k],rows,[26,28,5,60].concat(PP_M.map(()=>9)).concat([26,30]));
+    return;
+   }
+   const L=AP_LISTS[k],d=ds[x-(AP_KEYS.indexOf('plan')<x?0:0)];
+   const data=Object.keys(d).map(id=>Object.assign({id},d[id])).sort((a,b)=>k==='st'?(parseInt(a.no)||0)-(parseInt(b.no)||0):(a.createdAt||0)-(b.createdAt||0));
+   const rows=[[L.t],[],['ที่'].concat(L.f.map(f=>f[1])).concat(['ไฟล์แนบ (ชื่อไฟล์)','แก้ไขล่าสุดโดย'])];
+   data.forEach((r,i)=>rows.push([i+1].concat(L.f.map(f=>f[2]==='n'?(r[f[0]]===''||r[f[0]]==null?'':+r[f[0]]):(r[f[0]]==null?'':String(r[f[0]])))).concat([Object.keys(r.files||{}).map(f=>r.files[f].name).join(', '),r.updatedBy||''])));
+   if(L.sum){const si=L.f.findIndex(f=>f[0]===L.sum);const t=['รวม'];L.f.forEach((f,j)=>t.push(f[2]==='n'?data.reduce((a,r)=>a+(+r[f[0]]||0),0):''));rows.push(t.concat(['','']))}
+   add(names[k],rows,[5].concat(L.f.map(f=>f[2]==='n'?16:f[0]==='proj'||f[0]==='name'||f[0]==='strat'?40:24)).concat([30,22]));
+  });
+  XLSX.writeFile(wb,'แผนปฏิบัติการประจำปี_2570_รพ.สต.บ้านนายอ.xlsx');
+  showToast('✔ ส่งออกไฟล์ Excel แล้ว');
+ }catch(e){alert('ส่งออกไม่สำเร็จ: '+(e&&e.message||e))}
+}
 function apDel(k,id){
  if(!hrAdmin()){showToast('เฉพาะผู้ดูแลระบบที่ลบข้อมูลได้');return}
  if(confirm('ลบรายการนี้? (รวมไฟล์แนบของรายการนี้)')){const fids=Object.keys(((apData[k]||{})[id]||{}).files||{});Promise.all(fids.map(f=>DB.remove('apFiles/'+f))).catch(()=>{});DB.remove(AP_LISTS[k].path+'/'+id).then(()=>{if(apEd&&apEd.id===id)apEd=null;showToast('ลบรายการแล้ว')}).catch(e=>alert('ลบไม่สำเร็จ: '+e.message))}
@@ -4732,7 +4767,7 @@ function ppEnsure(){
 `;
  document.head.appendChild(st);
  const m=document.createElement('div');m.id='pp-modal';
- m.innerHTML='<div class="pp-box"><div class="pp-top"><div class="pp-hd"><div class="pp-logo"><i class="fa-solid fa-wand-magic-sparkles"></i></div><div class="pp-ttl"><h3>แผนการดำเนินงานประจำปี <span class="pp-ai"><i class="fa-solid fa-bolt"></i> Smart Insight</span></h3><p>งบประมาณ 2570 · รพ.สต.บ้านนายอ · ผอ.รพ.สต. ติดตามควบคุมกำกับ</p></div><div class="pp-ctl"><label class="pp-mon"><i class="fa-regular fa-calendar"></i>ติดตาม ณ <select id="pp-m" class="pp-sel" onchange="ppSetM(this.value)"></select></label><button type="button" class="pp-x" onclick="ppClose()" aria-label="ปิดหน้าต่าง" title="ปิด (Esc)">✕</button></div></div><div class="pp-tabs" id="pp-tabs"></div></div><div id="pp-body"></div></div>';
+ m.innerHTML='<div class="pp-box"><div class="pp-top"><div class="pp-hd"><div class="pp-logo"><i class="fa-solid fa-wand-magic-sparkles"></i></div><div class="pp-ttl"><h3>แผนการดำเนินงานประจำปี <span class="pp-ai"><i class="fa-solid fa-bolt"></i> Smart Insight</span></h3><p>งบประมาณ 2570 · รพ.สต.บ้านนายอ · ผอ.รพ.สต. ติดตามควบคุมกำกับ</p></div><div class="pp-ctl"><label class="pp-mon"><i class="fa-regular fa-calendar"></i>ติดตาม ณ <select id="pp-m" class="pp-sel" onchange="ppSetM(this.value)"></select></label><button type="button" class="pp-x" style="width:auto;padding:0 12px;font-size:13px;font-weight:600" onclick="apExport()" title="ส่งออกแผนทั้งหมดเป็นไฟล์ Excel">📥 Excel</button><button type="button" class="pp-x" onclick="ppClose()" aria-label="ปิดหน้าต่าง" title="ปิด (Esc)">✕</button></div></div><div class="pp-tabs" id="pp-tabs"></div></div><div id="pp-body"></div></div>';
  document.body.appendChild(m);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('on')){if(ppDlg)ppEditClose();else ppClose()}});
  const cur=PP_CUR();
