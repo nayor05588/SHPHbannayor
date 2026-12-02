@@ -1752,7 +1752,7 @@ button[onclick="toggleAIChat()"].w-14::before{content:"";position:absolute;inset
           ['วิเคราะห์',['ปัญหาสุขภาพชุมชน (จากข้อ 2.2–2.3)']],
           ['แผนปฏิบัติการประจำปี',['ยุทธศาสตร์','แผนการดำเนินงานประจำปี งบประมาณ 2570  รพ.สต.บ้านนายอ','โครงการกองทุนหลักประกันสุขภาพตำบล ปีงบประมาณ 2570','โครงการ LTC ปีงบประมาณ 2570','โครงการแก้ปัญหาในพื้นที่ ปีงบประมาณ 2570','ตัวชี้วัด ปีงบประมาณ 2570']],
           ['ติดตามผล',['% ดำเนินการ','งบที่ใช้','สรุปผลโครงการ']],
-          ['เชื่อมโยง',['แผนสุขภาพตำบล','กองทุนสุขภาพตำบล (กปท.)']]]},
+          ['เชื่อมโยง',['แผนสุขภาพตำบล','กองทุนสุขภาพตำบล (กปท.)','โครงการกองทุนหลักประกันสุขภาพตำบล ปีงบประมาณ 2570 (ของ อสม.)']]]},
         {n:'2.5',t:'งานธุระการ/ทะเบียน/คำสั่ง',u:'https://nayor05588.github.io/register-05588/',d:'ทะเบียนหนังสือรับ–ส่ง เสนอ–สั่งการ นัดหมาย คำสั่ง/ประกาศ และระบบจัดเก็บเอกสาร',i:'fa-envelope-open-text',c:'rose',g:[
           ['ทะเบียนหนังสือรับ–ส่ง',['เลขที่ / เรื่อง / ต้นเรื่อง / สถานะ','สแกนแนบไฟล์']],
           ['เสนอ–สั่งการ–ติดตาม',['เสนอหนังสือ','สั่งการ','ติดตามหนังสือ']],
@@ -1832,7 +1832,7 @@ button[onclick="toggleAIChat()"].w-14::before{content:"";position:absolute;inset
             if(m.n==='2.3') box.querySelectorAll('li').forEach((li,i)=>{li.style.cursor='pointer';li.title='คลิกเพื่อเปิด';li.onclick=()=>kpOpen([2,1][i]);});
             if(m.n==='2.3'){box.insertAdjacentHTML('beforeend','<section id="kp-dash" class="kpd" aria-label="Dashboard สรุปผลงานตามตัวชี้วัด"></section>');if(typeof kpdRender==='function')kpdRender();}
             if(m.n==='2.3'){const h5=box.querySelector('.mod-group h5');if(h5){h5.style.cursor='pointer';h5.title='คลิกเพื่อเปิดหน้าต่างผลงานตามตัวชี้วัด';h5.setAttribute('role','button');h5.tabIndex=0;h5.insertAdjacentHTML('beforeend','<span class="kpw-open"><i class="fa-solid fa-up-right-from-square"></i> เปิดหน้าต่างใหม่</span>');h5.onclick=()=>kpOpen(2);h5.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();kpOpen(2);}};}}
-            if(m.n==='2.4'){const gs=box.querySelectorAll('.mod-group');if(gs[1]){const ics=['fa-chess','fa-calendar-check','fa-hand-holding-heart','fa-person-cane','fa-house-medical','fa-chart-pie'];gs[1].querySelectorAll('li').forEach((li,i)=>{li.style.cursor='pointer';li.title='คลิกเพื่อเปิด';const ic=li.querySelector('.li-ic i');if(ic)ic.className='fa-solid '+ics[i];li.onclick=()=>openAP(i);});}}
+            if(m.n==='2.4'){const gs=box.querySelectorAll('.mod-group');if(gs[1]){const ics=['fa-chess','fa-calendar-check','fa-hand-holding-heart','fa-person-cane','fa-house-medical','fa-chart-pie'];gs[1].querySelectorAll('li').forEach((li,i)=>{li.style.cursor='pointer';li.title='คลิกเพื่อเปิด';const ic=li.querySelector('.li-ic i');if(ic)ic.className='fa-solid '+ics[i];li.onclick=()=>openAP(i);});}if(gs[3]){const lv3=gs[3].querySelectorAll('li');if(lv3[2]){lv3[2].style.cursor='pointer';lv3[2].title='คลิกเพื่อเปิด';lv3[2].onclick=()=>openAP(6);}}}
             if(m.n==='2.7') box.querySelectorAll('li').forEach((li,i)=>{li.style.cursor='pointer';li.title='คลิกเพื่อเปิด';li.onclick=()=>openFN(i);});
             if(m.n==='2.6') box.querySelectorAll('li').forEach((li,i)=>{li.style.cursor='pointer';li.title='คลิกเพื่อเปิด';li.onclick=()=>openHR(i);});
             if(m.n==='2.9') box.querySelectorAll('li').forEach((li,i)=>{li.style.cursor='pointer';li.title='คลิกเพื่อเปิด';li.onclick=()=>openClean(['form','dash','person','zones'][i]);});
@@ -4401,8 +4401,9 @@ const AP_LISTS={
  fund:{path:'apFund2570',tab:'โครงการกองทุนฯ ตำบล',t:'โครงการกองทุนหลักประกันสุขภาพตำบล ปีงบประมาณ 2570',f:[['proj','ชื่อโครงการ','t'],['target','กลุ่มเป้าหมาย/จำนวน','t'],['when','ช่วงเวลาดำเนินการ','t'],['who','ผู้รับผิดชอบ','sel',AP_STAFF],['req','งบที่ขอ (บาท)','n'],['app','งบที่อนุมัติ (บาท)','n'],['st','สถานะ','sel',['เตรียมโครงการ','เสนอกองทุน','อนุมัติ','กำลังดำเนินการ','สรุปผลแล้ว','ไม่อนุมัติ']]],sum:'app'},
  ltc:{path:'apLtc2570',tab:'โครงการ LTC',t:'โครงการ LTC ปีงบประมาณ 2570',f:[['proj','ชื่อโครงการ/กิจกรรม','t'],['target','กลุ่มเป้าหมาย/จำนวน (คน)','t'],['when','ช่วงเวลาดำเนินการ','t'],['who','ผู้รับผิดชอบ','sel',AP_STAFF],['bud','งบประมาณ (บาท)','n'],['st','สถานะ','sel',AP_ST]],sum:'bud'},
  loc:{path:'apLocal2570',tab:'โครงการแก้ปัญหาในพื้นที่',t:'โครงการแก้ปัญหาในพื้นที่ ปีงบประมาณ 2570',f:[['prob','ปัญหาสุขภาพในพื้นที่','t'],['proj','ชื่อโครงการ','t'],['target','กลุ่มเป้าหมาย/พื้นที่ (หมู่บ้าน)','t'],['when','ช่วงเวลาดำเนินการ','t'],['who','ผู้รับผิดชอบ','sel',AP_STAFF],['bud','งบประมาณ (บาท)','n'],['st','สถานะ','sel',AP_ST]],sum:'bud'},
- kpi:{path:'apKpi2570',tab:'ตัวชี้วัด',t:'ตัวชี้วัด ปีงบประมาณ 2570',f:[['name','ตัวชี้วัด','t'],['unit','หน่วย','sel',['ร้อยละ','จำนวน','อัตราต่อแสน','อัตราต่อพัน','อื่น ๆ']],['target','เป้าหมาย','n'],['res','ผลงานปัจจุบัน','n'],['who','ผู้รับผิดชอบ','sel',AP_STAFF],['note','หมายเหตุ','t']],kpi:true}};
-const AP_KEYS=['st','plan','fund','ltc','loc','kpi'];
+ kpi:{path:'apKpi2570',tab:'ตัวชี้วัด',t:'ตัวชี้วัด ปีงบประมาณ 2570',f:[['name','ตัวชี้วัด','t'],['unit','หน่วย','sel',['ร้อยละ','จำนวน','อัตราต่อแสน','อัตราต่อพัน','อื่น ๆ']],['target','เป้าหมาย','n'],['res','ผลงานปัจจุบัน','n'],['who','ผู้รับผิดชอบ','sel',AP_STAFF],['note','หมายเหตุ','t']],kpi:true},
+ fundv:{path:'apFundVhv2570',tab:'กองทุนฯ ตำบล (ของ อสม.)',t:'โครงการกองทุนหลักประกันสุขภาพตำบล ปีงบประมาณ 2570 (ของ อสม.)',f:[['proj','ชื่อโครงการ','t'],['target','กลุ่มเป้าหมาย/จำนวน','t'],['when','ช่วงเวลาดำเนินการ','t'],['who','ผู้รับผิดชอบ','sel',AP_STAFF],['req','งบที่ขอ (บาท)','n'],['app','งบที่อนุมัติ (บาท)','n'],['st','สถานะ','sel',['เตรียมโครงการ','เสนอกองทุน','อนุมัติ','กำลังดำเนินการ','สรุปผลแล้ว','ไม่อนุมัติ']]],sum:'app'}};
+const AP_KEYS=['st','plan','fund','ltc','loc','kpi','fundv'];
 let apTab='st',apData={},apEd=null,apMsg=null,apDt=false;
 function apEnsure(){
  if($lv('ap-modal'))return;
@@ -4610,7 +4611,7 @@ async function apExport(){
   ppDb=pp;
   const wb=XLSX.utils.book_new();
   const add=(name,rows,w)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,ws,name)};
-  const names={st:'1.ยุทธศาสตร์',plan:'2.แผนการดำเนินงาน',fund:'3.กองทุนฯ ตำบล',ltc:'4.โครงการ LTC',loc:'5.แก้ปัญหาในพื้นที่',kpi:'6.ตัวชี้วัด'};
+  const names={st:'1.ยุทธศาสตร์',plan:'2.แผนการดำเนินงาน',fund:'3.กองทุนฯ ตำบล',ltc:'4.โครงการ LTC',loc:'5.แก้ปัญหาในพื้นที่',kpi:'6.ตัวชี้วัด',fundv:'7.กองทุนฯ อสม.'};
   AP_KEYS.forEach((k,x)=>{
    if(k==='plan'){
     const rows=[['แผนการดำเนินงานประจำปี งบประมาณ 2570 รพ.สต.บ้านนายอ'],[],['ผู้รับผิดชอบ','ตำแหน่ง','ที่','รายการ/กิจกรรม'].concat(PP_M).concat(['สถานะ','หมายเหตุ'])];
