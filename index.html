@@ -5058,7 +5058,9 @@ const PROB=[['ยา',[['กินยาครบ/ตรงเวลา','S','�
 const items=(g,p)=>g.flatMap((x,gi)=>x[1].map((y,i)=>({id:p+gi+'_'+i,g:x[0],l:y[0],cs:y.slice(1),a:y[1],b:y[2]})));
 const css='.pp{--mc:#059669}.pp .pp-t{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.pp button.pp-tb,.pp .pp-b{padding:8px 14px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;font-size:14px;cursor:pointer}.pp .pp-tb.on,.pp .pp-b.pri{background:#059669;color:#fff;border-color:#059669}.pp .pp-b.red{color:#e11d48}.pp .pp-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin-bottom:12px}.pp h5{font-weight:700;margin-bottom:8px}.pp input,.pp select,.pp textarea{border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px;font-size:14px;max-width:100%}.pp .pp-r{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.pp .pp-chip{padding:6px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#f8fafc;font-size:13px;cursor:pointer}.pp .pp-chip.on{background:#d1fae5;border-color:#059669;color:#065f46;font-weight:600}.pp table{width:100%;font-size:13px;border-collapse:collapse}.pp td,.pp th{border-bottom:1px solid #e2e8f0;padding:5px 6px;text-align:left;vertical-align:top}.pp .pp-g{margin:8px 0}.pp .pp-g>b{display:block;font-size:13px;color:#475569;margin-bottom:4px}.pp .pp-g>div{display:flex;gap:6px;flex-wrap:wrap}.pp textarea{width:100%;min-height:170px}.pp .pp-n{font-size:12px;color:#64748b}.pp .pp-gb{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}.pp .pp-gb button{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:14px;border:2px solid #e2e8f0;background:#fff;font-weight:600;font-size:14px;cursor:pointer}.pp .pp-gb button.on{color:#fff}.pp .pp-ok{color:#059669}.pp .pp-wr{color:#e11d48}.pp .pp-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.pp .pp-k div{border-radius:14px;padding:10px 12px;background:#fff;border:1px solid #e2e8f0;border-left-width:6px}.pp .pp-k b{display:block;font-size:24px}.pp .pp-bd{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}.pp ul.pp-l{margin:4px 0 0 18px;list-style:disc;font-size:13px}';
 let S={tab:'visit',g:'mch',pid:'',opt:{M:1,B:1},prob:{},act:{},adl:'',gps:null,hf:'all'},P=[],V=[];
-function csv(t){const r=[];let row=[],c='',q=false;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}else if(h=='"')q=true;else if(h==','){row.push(c);c=''}else if(h=='\n'||h=='\r'){if(h=='\r'&&t[i+1]=='\n')i++;row.push(c);r.push(row);row=[];c=''}else c+=h}if(c||row.length){row.push(c);r.push(row)}return r.filter(x=>x.some(y=>y.trim()))}
+function csv(t,sep){sep=sep||',';const r=[];let row=[],c='',q=false;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}else if(h=='"'&&c==='')q=true;else if(h==sep){row.push(c);c=''}else if(h=='\n'||h=='\r'){if(h=='\r'&&t[i+1]=='\n')i++;row.push(c);r.push(row);row=[];c=''}else c+=h}if(c||row.length){row.push(c);r.push(row)}return r.filter(x=>x.some(y=>y.trim()))}
+function csvSep(t){const l=String(t).replace(/^\uFEFF/,'').split(/\r?\n/,1)[0]||'',n=ch=>l.split(ch).length-1,c=[['|',n('|')],['\t',n('\t')],[';',n(';')],[',',n(',')]].sort((a,b)=>b[1]-a[1])[0];return c[1]>0?c[0]:','}
+const PRE={'001':'เด็กชาย','002':'เด็กหญิง','003':'นาย','004':'นางสาว','005':'นาง'};
 function dl(name,rows,json){const t=json?JSON.stringify(rows):'\uFEFF'+rows.map(r=>r.map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:json?'application/json':'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function ageOf(b){b=String(b||'').replace(/\D/g,'');if(b.length<8)return '';let y=+b.slice(0,4),m=+b.slice(4,6),d=+b.slice(6,8);if(y>2400)y-=543;const n=new Date();let a=n.getFullYear()-y;if(n.getMonth()+1<m||(n.getMonth()+1==m&&n.getDate()<d))a--;return a>=0&&a<130?a:''}
 const disOf=t=>({HT:/HT|ความดัน|I10/i.test(t||''),DM:/DM|เบาหวาน|E11/i.test(t||''),Stroke:/stroke|หลอดเลือดสมอง|อัมพาต|I69/i.test(t||''),CKD:/CKD|ไต|N18/i.test(t||'')});
@@ -5130,13 +5132,30 @@ window.ppSave=function(){if(!S.pid){alert('กรุณาเลือกผู�
 window.ppTab=function(t){S.tab=t;render()};
 window.ppHf=function(k){S.hf=k;render()};
 window.ppImp=function(inp){const f=inp.files[0];if(!f)return;if(/\.xls/i.test(f.name)){alert('กรุณาบันทึกไฟล์ Excel เป็น CSV UTF-8 ก่อนนำเข้า');inp.value='';return}
-  const r=new FileReader();r.onload=()=>{const rows=csv(String(r.result)),h=rows[0].map(x=>x.trim().toLowerCase()),fi=re=>h.findIndex(x=>re.test(x));
-    const ix={hn:fi(/^hn$|เลขที่\s*hn|^hn\b/),cid:fi(/cid|บัตร|เลขประจำตัวประชาชน/),pre:fi(/prename|คำนำ/),nm:fi(/^name$|^ชื่อ/),ln:fi(/lname|^นามสกุล|^สกุล/),bd:fi(/birth|เกิด/),ag:fi(/^age$|อายุ/),rt:fi(/inscl|สิทธิ|right|insurance/),ds:fi(/โรค|disease|dx|chronic/),pid:fi(/^pid$/),dl:fi(/วันคลอด|bdate|deliver/)};
-    if(ix.nm<0){alert('ไม่พบคอลัมน์ชื่อ (NAME/ชื่อ) ในไฟล์');return}
-    let add=0,upd=0;rows.slice(1).forEach(c=>{const v=i=>i>=0?(c[i]||'').trim():'';const name=((v(ix.pre)?v(ix.pre):'')+v(ix.nm)+(ix.ln>=0&&ix.ln!==ix.nm?' '+v(ix.ln):'')).trim();if(!name)return;
-      const o={hn:v(ix.hn)||v(ix.pid),cid:v(ix.cid),name,age:v(ix.ag)||ageOf(v(ix.bd)),right:v(ix.rt),dis:v(ix.ds)},k=P.find(x=>(o.hn&&x.hn===o.hn)||(o.cid&&x.cid===o.cid));if(/^\d{4}-\d{2}-\d{2}$/.test(v(ix.dl)))o.dlv=v(ix.dl);
-      if(k){Object.keys(o).forEach(a=>{if(o[a])k[a]=o[a]});upd++}else{o.id='p'+Date.now()+Math.random().toString(36).slice(2,6);P.push(o);add++}});
-    sv(K1,P);alert('นำเข้าแล้ว: เพิ่มใหม่ '+add+' ราย, อัปเดต '+upd+' ราย');render()};r.readAsText(f,'utf-8')};
+  const r=new FileReader();r.onerror=()=>alert('อ่านไฟล์ไม่สำเร็จ');r.onload=()=>{try{
+    const txt=String(r.result),rows=csv(txt,csvSep(txt));if(rows.length<2){alert('ไม่พบข้อมูลในไฟล์');return}
+    const h=rows[0].map(x=>x.trim().toLowerCase()),fi=re=>h.findIndex(x=>re.test(x));
+    const ix={hn:fi(/^hn$|เลขที่\s*hn/),cid:fi(/^cid$|บัตร|เลขประจำตัวประชาชน/),pre:fi(/^prename$|คำนำ/),nm:fi(/^name$|^ชื่อ/),ln:fi(/^lname$|^นามสกุล|^สกุล/),bd:fi(/^birth$|เกิด/),ag:fi(/^age$|อายุ/),rt:fi(/inscl|สิทธิ|right|insurance/),ds:fi(/โรค|disease|dx|chronic/),pid:fi(/^pid$/),dl:fi(/วันคลอด|bdate|deliver/),ta:fi(/^typearea$/),dc:fi(/^discharge$/)};
+    if(ix.nm<0){alert('ไม่พบคอลัมน์ชื่อ (NAME/ชื่อ) ในไฟล์\nหัวคอลัมน์ที่พบ: '+rows[0].slice(0,8).join(', '));return}
+    let body=rows.slice(1);
+    // ข้ามผู้ที่จำหน่ายแล้ว (DISCHARGE 1=เสียชีวิต 2=ย้าย 3=สาบสูญ)
+    let gone=0;if(ix.dc>=0){body=body.filter(c=>{const d=(c[ix.dc]||'').trim();if(d==='1'||d==='2'||d==='3'){gone++;return false}return true})}
+    // เลือกเฉพาะในเขต (TYPEAREA 1,3) หรือทั้งหมด
+    let outArea=0;if(ix.ta>=0){const inA=body.filter(c=>{const t=(c[ix.ta]||'').trim();return t==='1'||t==='3'});outArea=body.length-inA.length;
+      if(outArea>0&&inA.length>0&&confirm('ไฟล์มี '+body.length+' ราย เป็นในเขต (TYPEAREA 1,3) '+inA.length+' ราย\n\nกด "ตกลง" = นำเข้าเฉพาะในเขต '+inA.length+' ราย\nกด "ยกเลิก" = นำเข้าทั้งหมด '+body.length+' ราย'))body=inA}
+    const byHn=new Map(),byCid=new Map();P.forEach(x=>{if(x.hn)byHn.set(x.hn,x);if(x.cid)byCid.set(x.cid,x)});
+    let add=0,upd=0,skip=0;const seed=Date.now();
+    body.forEach(c=>{const v=i=>i>=0?(c[i]||'').trim():'';
+      let pre=v(ix.pre);if(/^\d+$/.test(pre))pre=PRE[pre]||'';
+      const name=((pre?pre:'')+v(ix.nm)+(ix.ln>=0&&ix.ln!==ix.nm?' '+v(ix.ln):'')).trim();if(!name){skip++;return}
+      const o={hn:v(ix.hn)||v(ix.pid),cid:v(ix.cid),name,age:v(ix.ag)||ageOf(v(ix.bd)),right:v(ix.rt),dis:v(ix.ds)},
+        k=(o.hn&&byHn.get(o.hn))||(o.cid&&byCid.get(o.cid))||null;
+      if(/^\d{4}-\d{2}-\d{2}$/.test(v(ix.dl)))o.dlv=v(ix.dl);
+      if(k){Object.keys(o).forEach(a=>{if(o[a]!==''&&o[a]!=null)k[a]=o[a]});upd++}
+      else{o.id='p'+(seed+add)+Math.random().toString(36).slice(2,6);P.push(o);add++;if(o.hn)byHn.set(o.hn,o);if(o.cid)byCid.set(o.cid,o)}});
+    if(!sv(K1,P)){P=ld(K1);render();return}
+    alert('นำเข้าแล้ว: เพิ่มใหม่ '+add+' ราย, อัปเดต '+upd+' ราย'+(skip?', ข้าม(ไม่มีชื่อ) '+skip:'')+(gone?'\nข้ามผู้จำหน่ายแล้ว '+gone+' ราย':''));render()
+  }catch(e){alert('นำเข้าไม่สำเร็จ: '+e.message)}};r.readAsText(f,'utf-8')};
 window.ppAddP=function(){const g=id=>$(id).value.trim(),name=g('pp-an');if(!name){alert('กรุณากรอกชื่อ');return}P.push({id:'p'+Date.now(),hn:g('pp-ah'),cid:g('pp-ac'),name,age:g('pp-aa'),right:g('pp-ar'),dis:g('pp-ad'),dlv:g('pp-al')});sv(K1,P);render()};
 window.ppDelP=function(id){if(confirm('ลบรายชื่อนี้?')){P=P.filter(x=>x.id!==id);sv(K1,P);render()}};
 window.ppDelV=function(id){if(confirm('ลบบันทึกการเยี่ยมนี้?')){V=V.filter(x=>x.id!==id);sv(K2,V);render()}};
