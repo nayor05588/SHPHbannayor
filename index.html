@@ -5007,7 +5007,7 @@ function fnPrint(){const w=window.open('','_blank');if(!w)return;let h=$lv('fn-b
 </script>
 <script>
 (function(){
-const K1='rpst_pp_people',K2='rpst_pp_visits';
+const K1='rpst_pp_people',K2='rpst_pp_visits',K3='rpst_pp_homes',K4='rpst_pp_chr',K5='rpst_pp_dsb';
 const ld=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){alert('บันทึกในเครื่องไม่สำเร็จ (พื้นที่เต็ม/ถูกบล็อก)');return false}};
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -5049,7 +5049,30 @@ pal:{n:'ระยะประคับประคอง (Palliative)',ic:'🤍�
  jh:['ส่งตรวจ: ประเภทรับบริการ = นอกสถานบริการ','ICD-10 หลัก/ร่วม: Z51.5 (Palliative care) [สำคัญมาก]','ลงร่วมกับรหัสโรคมะเร็งหรือโรคระยะลุกลามที่ผู้ป่วยเป็น'],
  opt:[['Z515','Palliative care','Z51.5','Palliative care'],['OP','ใช้ยากลุ่ม Opioids','',''],['AD','พูดคุย Advance Directive/Living Will แล้ว','','']],
  act:[['ประเมิน & ควบคุมอาการ',[['ประเมินความปวด (Pain Score)'],['ประเมิน PPS (Palliative Performance Scale)'],['ติดตามการใช้ยาแก้ปวดกลุ่ม Opioids'],['ดูแลแผลมะเร็ง'],['บรรเทาอาการหอบเหนื่อย/จุกแน่น']]],['จิตใจ & ครอบครัว',[['สนับสนุนด้านจิตใจ (Spiritual Care)'],['ทำความเข้าใจเรื่อง Advance Directive / Living Will กับญาติ']]]],
- ex:[['pn','Pain score (0–10)'],['pps','PPS (10–100%)']]}};
+ ex:[['pn','Pain score (0–10)'],['pps','PPS (10–100%)']]},
+risk:{n:'ประชาชนกลุ่มเสี่ยงโรคเรื้อรัง',ic:'⚠️🩺',col:'#ca8a04',sub:'กลุ่มเสี่ยงเบาหวาน/ความดัน (ยังไม่ได้วินิจฉัยเป็นโรค) ตรวจประเมินซ้ำและปรับพฤติกรรม 3อ. 2ส. → แฟ้ม NCDSCREEN / SERVICE / DIAGNOSIS_OPD / PROCEDURE_OPD / COMMUNITY_ACTIVITY',
+ files:['NCDSCREEN','SERVICE','DIAGNOSIS_OPD','PROCEDURE_OPD','COMMUNITY_ACTIVITY'],
+ jh:['เปิดบริการ: เลือกผู้รับบริการ และกำหนดประเภทการบริการเป็น "บริการนอกสถานพยาบาล (เยี่ยมบ้าน)"','หน้าซักประวัติ/สัญญาณชีพ: บันทึกอาการสำคัญ (เช่น เยี่ยมบ้านติดตามกลุ่มเสี่ยงความดัน/เบาหวาน) กรอก BP น้ำหนัก ส่วนสูง และรอบเอวให้ครบ (หากไม่มีการวัด BP หรือรอบเอว ระบบส่งออกอาจไม่นับผลงาน)','ผลคัดกรอง (กรณีเจาะ DTX หรือวัดซ้ำ): เมนู "คัดกรองโรคเรื้อรัง (NCD Screen)" หรือหน้าบันทึกผล Lab กรอกค่าน้ำตาล (DTX) พร้อมระบุเงื่อนไขการงดอาหาร (เช่น งดอาหาร 8 ชม. หรือไม่)','รหัสวินิจฉัย ICD-10 เลือกให้สอดคล้องกับกลุ่มเสี่ยง: R73.0 / R73.9 (เสี่ยงเบาหวาน), R03.0 (เสี่ยงความดันโลหิตสูง), Z71.3 (คำปรึกษาด้านอาหาร), Z72.0 / Z72.1 (คำปรึกษาเรื่องบุหรี่ / สุรา)','หน้าหัตถการ (ICD-10-TM): ลงรหัสให้คำปรึกษาและปรับเปลี่ยนพฤติกรรม เช่น 900-77-10 หรือรหัสการตรวจวัดสัญญาณชีพ/เจาะ DTX ตามรายการของหน่วยบริการ','หน้ากิจกรรมชุมชน (Community Activity): เลือกรหัสกิจกรรมเยี่ยมบ้านหรือติดตามกลุ่มเสี่ยงตามรหัส 1A... ที่กำหนดในแต่ละปีงบประมาณ (เช่น 1A4... การเยี่ยมบ้านติดตามกลุ่มเสี่ยงโรคเรื้อรัง)'],
+ cx:['อย่าลงรหัสโรคป่วย (E11 / I10): หากแพทย์ยังไม่วินิจฉัยว่าเป็นเบาหวานหรือความดันโลหิตสูง ห้ามลง E11 หรือ I10 เด็ดขาด เพราะคนไข้จะถูกเปลี่ยนเป็น "กลุ่มป่วย" ในทะเบียนโรคเรื้อรังทันที','Vital Signs ต้องครบทุกครั้งที่ออกเยี่ยม: ค่าความดันโลหิตและรอบเอวเป็นตัวแปรสำคัญในการประมวลผลตัวชี้วัดกลุ่มเสี่ยง (KPI) ของกระทรวงสาธารณสุข'],
+ opt:[['R730','เสี่ยงเบาหวาน / น้ำตาลผิดปกติ (Pre-DM)','R73.0','Abnormal glucose tolerance test (Pre-diabetes) – กลุ่มเสี่ยงเบาหวาน'],['R739','น้ำตาลในเลือดผิดปกติ ไม่ระบุ','R73.9','Hyperglycaemia, unspecified – ระดับน้ำตาลในเลือดผิดปกติ'],['R030','เสี่ยงความดันโลหิตสูง','R03.0','Elevated blood-pressure reading, without diagnosis of hypertension – ความดันสูงชั่วคราวโดยยังไม่วินิจฉัยโรค']],
+ act:[['ตรวจประเมินสุขภาพซ้ำ',[['วัดความดันโลหิต (BP)'],['เจาะน้ำตาลปลายนิ้ว (DTX) กรณีเสี่ยงเบาหวาน'],['ชั่งน้ำหนัก วัดส่วนสูง'],['วัดรอบเอว ประเมินภาวะอ้วนลงพุง']]],
+ ['ประเมินพฤติกรรมสุขภาพ (3อ. 2ส.)',[['ประเมินพฤติกรรมการกิน (หวาน มัน เค็ม)'],['ประเมินการออกกำลังกาย'],['ประเมินการจัดการอารมณ์'],['ประเมินการสูบบุหรี่และดื่มสุรา']]],
+ ['ให้ความรู้ & วางแผนปรับพฤติกรรมรายบุคคล',[['ชี้แจงผลตรวจ ตั้งเป้าหมายร่วมกับผู้รับบริการและครอบครัว (เช่น ลดน้ำปลา/น้ำตาล เดินเร็ววันละ 30 นาที)',['PROCEDURE','900-77-10','การให้คำปรึกษาด้านสุขภาพรายบุคคล (ICD-10-TM)']],['ให้คำปรึกษาด้านอาหาร/โภชนาการ',['DIAGNOSIS','Z71.3','Dietary counselling and surveillance – ให้คำปรึกษาเรื่องอาหาร']],['ให้คำปรึกษาเรื่องการสูบบุหรี่',['DIAGNOSIS','Z72.0','Tobacco use – ให้คำปรึกษาเรื่องการสูบบุหรี่']],['ให้คำปรึกษาเรื่องการดื่มสุรา',['DIAGNOSIS','Z72.1','Alcohol use – ให้คำปรึกษาเรื่องการดื่มสุรา']]]],
+ ['นัดติดตาม & ส่งต่อ',[['นัดหมายตรวจซ้ำตามเกณฑ์'],['ส่งต่อพบแพทย์ รพ.แม่ข่าย (BP/น้ำตาลสูงเกินเกณฑ์คัดกรอง)']]]],
+ ex:[['wt','น้ำหนัก (กก.)'],['ht','ส่วนสูง (ซม.)'],['wc','รอบเอว (ซม.)'],['dtx','DTX (mg/dL)']]},
+dhf:{n:'ประชาชนทั่วไป (สุ่มลูกน้ำยุงลาย)',ic:'🦟🏠',col:'#0d9488',sub:'สำรวจภาชนะ/ลูกน้ำยุงลายระดับครัวเรือน คำนวณ HI / CI และให้สุขศึกษา "3 เก็บ ป้องกัน 3 โรค" → เมนูข้อมูลบ้าน + แฟ้ม SERVICE / DIAGNOSIS_OPD / PROCEDURE_OPD / COMMUNITY_ACTIVITY',
+ files:['SERVICE','DIAGNOSIS_OPD','PROCEDURE_OPD','COMMUNITY_ACTIVITY'],
+ jh:['ส่วนที่ 1 – ข้อมูลบ้าน/สิ่งแวดล้อม (เก็บค่า HI/CI): เข้าเมนู "ประชากร / ข้อมูลบ้าน" ค้นหาบ้านเลขที่ที่ออกสำรวจ','ไปที่แท็บ "การสำรวจอนามัยสิ่งแวดล้อม / ลูกน้ำยุงลาย" (หรือเมนูงานควบคุมโรคในบางเวอร์ชัน)','บันทึกวันที่สำรวจ ระบุว่า พบหรือไม่พบลูกน้ำยุงลาย จำนวนภาชนะที่สำรวจ และจำนวนภาชนะที่พบลูกน้ำ เพื่อให้ระบบประมวลผลค่า HI/CI ของหมู่บ้าน','ส่วนที่ 2 – บริการรายบุคคล (เมื่อให้สุขศึกษากับเจ้าบ้านหรือตัวแทนครัวเรือน): เปิดบริการของบุคคลนั้น เลือก "บริการนอกสถานพยาบาล"','อาการสำคัญ (CC): เช่น "เยี่ยมบ้านสำรวจลูกน้ำยุงลายและให้สุขศึกษาป้องกันโรคไข้เลือดออก"','ICD-10: Z71.8 (ให้สุขศึกษา/คำแนะนำป้องกันโรคและกำจัดลูกน้ำ) ใช้ร่วมกับ Z29.8 (มาตรการป้องกันโรคติดต่อนำโดยแมลง) ได้','หน้าหัตถการ (ICD-10-TM): 900-77-10 หรือรหัสให้สุขศึกษาตามที่หน่วยบริการกำหนด','หน้ากิจกรรมชุมชน (Community Activity): เลือกรหัสกิจกรรมควบคุมโรคติดต่อ/เยี่ยมบ้านประชาชนทั่วไปในกลุ่ม 1A... (เช่น การให้สุขศึกษาป้องกันโรคติดต่อนำโดยแมลง)'],
+ cx:['ผลสำรวจลูกน้ำ HI/CI ต้องบันทึกที่เมนู "ข้อมูลบ้าน/สิ่งแวดล้อม" ระดับหลังคาเรือน ไม่ใช่การให้บริการรายบุคคล มิฉะนั้นระบบประมวลผลค่า HI/CI ของหมู่บ้านไม่ได้','การบันทึกบริการรายบุคคลทำเฉพาะเมื่อให้สุขศึกษากับเจ้าบ้าน/ตัวแทนครัวเรือน เพื่อนับผลงานบริการ'],
+ opt:[['Z718','ให้สุขศึกษา/คำปรึกษา','Z71.8','Other specified counselling – ให้สุขศึกษาป้องกันโรค/กำจัดลูกน้ำยุงลาย'],['Z298','มาตรการป้องกันโรคนำโดยแมลง','Z29.8','Other specified prophylactic measures – ป้องกันโรคติดต่อนำโดยแมลง'],['FV','พบสมาชิกในบ้านมีไข้สูง/สงสัยไข้เลือดออก','','']],
+ act:[['สำรวจภาชนะกักเก็บน้ำ',[['สำรวจภาชนะในและนอกบ้าน (โอ่ง จานรองขาตู้กับข้าว แจกัน ยางรถยนต์เก่า เศษวัสดุที่มีน้ำขัง)'],['นับภาชนะที่สำรวจและที่พบลูกน้ำ เพื่อคำนวณ HI / CI']]],
+ ['กำจัดแหล่งเพาะพันธุ์ทันที',[['เทน้ำขังทิ้ง'],['ขัดล้างขอบภาชนะ'],['ใส่ทรายอะเบท'],['ใส่ปลากินลูกน้ำ']]],
+ ['สุขศึกษา "3 เก็บ ป้องกัน 3 โรค"',[['เก็บบ้านให้ปลอดโปร่ง'],['เก็บขยะเศษภาชนะ'],['เก็บน้ำให้มิดชิด'],['ให้สุขศึกษาเจ้าบ้าน/ตัวแทนครัวเรือน (ไข้เลือดออก ไข้ปวดข้อยุงลาย ไวรัสซิกา)',['PROCEDURE','900-77-10','การให้คำปรึกษาด้านสุขภาพรายบุคคล (ICD-10-TM)']]]],
+ ['คัดกรองอาการเบื้องต้นในครัวเรือน',[['สอบถามสมาชิกที่มีไข้สูงลอย ปวดเมื่อย สงสัยไข้เลือดออก'],['แนะนำการดูแลและส่งต่อตรวจวินิจฉัย']]]],
+ ex:[['cs','ภาชนะที่สำรวจ (ใบ)'],['cl','ภาชนะที่พบลูกน้ำ (ใบ)']]}};
+const DPROB=[['แหล่งเพาะพันธุ์ที่พบ',[['โอ่ง/ถังน้ำใช้ไม่มีฝาปิด','O','โอ่ง/ถังน้ำใช้ไม่มีฝาปิด'],['จานรองขาตู้กับข้าว','O','จานรองขาตู้กับข้าวมีน้ำขัง'],['แจกัน/ไม้น้ำ','O','แจกัน/ไม้น้ำมีน้ำขัง'],['ยางรถยนต์เก่า','O','ยางรถยนต์เก่ามีน้ำขัง'],['เศษภาชนะ/วัสดุเหลือใช้','O','เศษภาชนะ/วัสดุเหลือใช้มีน้ำขัง']]],['ครัวเรือน',[['มีสมาชิกไข้สูงลอย/ปวดเมื่อย','S','มีสมาชิกในบ้านไข้สูงลอย ปวดเมื่อย'],['เจ้าบ้านยังไม่ปฏิบัติ 3 เก็บ','S','เจ้าบ้านยังไม่ปฏิบัติตาม 3 เก็บอย่างต่อเนื่อง']]]];
+const PL=k=>k==='risk'?RPROB:k==='dhf'?DPROB:PROB;
+const RPROB=[['อาหาร (อ.1)',[['กินหวานจัด/ดื่มน้ำหวาน','S','กินหวานจัด/ดื่มน้ำหวานบ่อย'],['กินมัน/ของทอดบ่อย','S','กินอาหารมัน/ของทอดบ่อย'],['กินเค็มจัด (น้ำปลา/ปลาร้า)','S','กินเค็มจัด ปรุงน้ำปลา/ปลาร้าเพิ่ม'],['กินผักผลไม้น้อย','S','กินผักผลไม้น้อย']]],['ออกกำลังกาย (อ.2)',[['ออกกำลังกายไม่เพียงพอ','S','ออกกำลังกายน้อยกว่าเกณฑ์']]],['อารมณ์ (อ.3)',[['เครียด/นอนไม่พอ','S','เครียด/นอนไม่เพียงพอ'],['2Q ผิดปกติ (เสี่ยงซึมเศร้า)','O','2Q ผิดปกติ เสี่ยงซึมเศร้า']]],['บุหรี่/สุรา (2ส.)',[['สูบบุหรี่','S','สูบบุหรี่'],['ดื่มสุรา','S','ดื่มสุรา']]],['ผลตรวจครั้งนี้',[['BP สูงกว่าเกณฑ์คัดกรอง','O','BP สูงกว่าเกณฑ์คัดกรอง'],['DTX สูงกว่าเกณฑ์คัดกรอง','O','DTX สูงกว่าเกณฑ์คัดกรอง'],['รอบเอวเกินเกณฑ์ (อ้วนลงพุง)','O','รอบเอวเกินเกณฑ์ อ้วนลงพุง'],['BMI ≥ 25 (อ้วน)','O','BMI ≥ 25 (อ้วน)']]]];
 const ADL=[['สังคม','ติดสังคม (12–20)',''],['บ้าน','ติดบ้าน (5–11)','Z74.0'],['เตียง','ติดเตียง (0–4)','Z74.1']];
 const ADLD={'Z74.0':'Need for assistance due to reduced mobility (ติดบ้าน)','Z74.1':'Need for assistance with personal care (ติดเตียง)'};
 const PROV=['พยาบาลวิชาชีพ','นักวิชาการสาธารณสุข','เจ้าหน้าที่เวชกิจฉุกเฉิน','อื่น ๆ'];
@@ -5069,7 +5092,7 @@ const rdOf=(dlv,d)=>{if(!dlv||!d)return null;const n=dd(dlv,d);return {n,r:(RD.f
 // ---------- ประมวลผล SOAP / รหัส / เช็กลิสต์ ----------
 function calc(){
   const k=S.g,G0=G[k],g=id=>($(id)||{}).value||'',date=g('pp-dt');
-  const pr=items(PROB,'p').filter(x=>S.prob[x.id]),ac=items(G0.act,'a').filter(x=>S.act[x.id]);
+  const pr=items(PL(k),'p').filter(x=>S.prob[x.id]),ac=items(G0.act,'a').filter(x=>S.act[x.id]);
   const sx=pr.filter(x=>x.a==='S').map(x=>x.b),ox=pr.filter(x=>x.a==='O').map(x=>x.b);
   const vs=['BP '+(g('pp-sys')||'-')+'/'+(g('pp-dia')||'-')+' mmHg','PR '+(g('pp-pr')||'-')+' bpm','Temp '+(g('pp-tp')||'-')+' C'];
   const adl=ADL.find(a=>a[0]===S.adl),opts=G0.opt.filter(o=>S.opt[o[0]]);
@@ -5084,11 +5107,36 @@ function calc(){
   if(k==='ncd'){if(g('pp-dtx'))vs.push('DTX '+g('pp-dtx')+' mg/dL');if(g('pp-pc'))vs.push('Pill count กินครบ '+g('pp-pc')+'%');if(g('pp-ft'))vs.push('ตรวจเท้า: '+g('pp-ft'));a2='ผู้ป่วย '+(opts.filter(x=>x[2]).map(x=>x[0]).join(' & ')||'-')+(opts.some(x=>/^R/.test(x[0]))?' | '+opts.filter(x=>/^R/.test(x[0])).map(x=>x[1].replace('เหตุเยี่ยม: ','')).join(', '):'');
     if(ac.some(x=>/เท้า/.test(x.l))&&!g('pp-ft'))warn.push('เลือกตรวจเท้าแล้วแต่ยังไม่ได้ระบุผลตรวจเท้า');}
   if(k==='pal'){if(g('pp-pn'))vs.push('Pain score '+g('pp-pn')+'/10');if(g('pp-pps'))vs.push('PPS '+g('pp-pps')+'%');a2='ผู้ป่วยระยะประคับประคอง'+(g('pp-xdx')?' ('+g('pp-xdx')+')':'')+(S.opt.OP?' ใช้ยา Opioids':'');if(!g('pp-xdx'))warn.push('ยังไม่ได้ระบุรหัสโรคมะเร็ง/โรคระยะลุกลามร่วมกับ Z51.5')}
+  if(k==='dhf'){const cs=+g('pp-cs'),cl=+g('pp-cl'),lv=g('pp-lv'),p0=P.find(x=>x.id===S.pid);vs.length=0;
+    vs.push('สำรวจภาชนะ '+(g('pp-cs')||'-')+' ใบ','พบลูกน้ำ '+(g('pp-cl')||'-')+' ใบ');if(cs>0&&g('pp-cl')!=='')vs.push('CI บ้านนี้ = '+(cl/cs*100).toFixed(1)+'%');
+    a2='สำรวจลูกน้ำยุงลายระดับครัวเรือน ผลสำรวจ: '+(lv||'ไม่ระบุ')+(S.opt.FV?' | พบสมาชิกสงสัยไข้เลือดออก แนะนำส่งต่อตรวจวินิจฉัย':'');
+    if(!lv)warn.push('ยังไม่ได้เลือกผลสำรวจบ้านหลังนี้ (พบ/ไม่พบลูกน้ำ)');
+    if(!cs)warn.push('ยังไม่ได้กรอกจำนวนภาชนะที่สำรวจ — คำนวณ CI ไม่ได้');
+    if(g('pp-cl')===''&&cs)warn.push('ยังไม่ได้กรอกจำนวนภาชนะที่พบลูกน้ำ (ถ้าไม่พบให้กรอก 0)');
+    if(cl>cs&&cs)warn.push('จำนวนภาชนะที่พบลูกน้ำมากกว่าจำนวนที่สำรวจ');
+    if(lv==='พบลูกน้ำ'&&g('pp-cl')!==''&&cl===0)warn.push('เลือก "พบลูกน้ำ" แต่จำนวนภาชนะที่พบลูกน้ำเป็น 0');
+    if(lv==='ไม่พบลูกน้ำ'&&cl>0)warn.push('เลือก "ไม่พบลูกน้ำ" แต่มีภาชนะที่พบลูกน้ำ '+cl+' ใบ');
+    ck.push('บันทึกผลสำรวจ HI/CI ที่เมนู ประชากร/ข้อมูลบ้าน → แท็บสำรวจอนามัยสิ่งแวดล้อม/ลูกน้ำยุงลาย'+(p0&&p0.addr?' (บ้าน: '+p0.addr+')':'')+' ด้วย');
+    ck.push('ลงรหัสกิจกรรมชุมชน 1A... กลุ่มควบคุมโรคติดต่อ/เยี่ยมบ้านประชาชนทั่วไป ตามที่ รพ.สต. กำหนด')}
+  if(k==='risk'){const w=+g('pp-wt'),h=+g('pp-ht'),rk=opts.filter(x=>/^R/.test(x[2]||'')),p0=P.find(x=>x.id===S.pid);
+    if(w)vs.push('น้ำหนัก '+w+' กก.');if(h)vs.push('ส่วนสูง '+h+' ซม.');if(w&&h>0)vs.push('BMI '+(w/Math.pow(h/100,2)).toFixed(1));if(g('pp-wc'))vs.push('รอบเอว '+g('pp-wc')+' ซม.');
+    if(g('pp-dtx'))vs.push('DTX '+g('pp-dtx')+' mg/dL ('+(g('pp-fs')||'ไม่ระบุการงดอาหาร')+')');
+    a2='กลุ่มเสี่ยงโรคเรื้อรัง'+(rk.length?' ('+rk.map(x=>x[1]).join(' & ')+')':'');
+    if(!g('pp-sys')||!g('pp-dia'))warn.push('ยังไม่ได้กรอกความดันโลหิต (BP) — ระบบส่งออกอาจไม่นับผลงานกลุ่มเสี่ยง');
+    if(!g('pp-wc'))warn.push('ยังไม่ได้กรอกรอบเอว — ระบบส่งออกอาจไม่นับผลงานกลุ่มเสี่ยง');
+    if(!w||!h)warn.push('ยังไม่ได้กรอกน้ำหนัก/ส่วนสูง');
+    if(g('pp-dtx')&&!g('pp-fs'))warn.push('มีค่า DTX แต่ยังไม่ได้ระบุเงื่อนไขการงดอาหาร (งดอาหาร 8 ชม. หรือไม่)');
+    if(ac.some(x=>/DTX/.test(x.l))&&!g('pp-dtx'))warn.push('เลือกเจาะ DTX แล้วแต่ยังไม่ได้กรอกค่า DTX');
+    if(!rk.length)warn.push('ยังไม่ได้เลือกรหัสกลุ่มเสี่ยง (R73.0 / R73.9 เสี่ยงเบาหวาน หรือ R03.0 เสี่ยงความดัน)');
+    const sick=/(^|[\s,])(E1[0-4]|I1[0-5])/i.test(g('pp-xdx'));
+    if(sick)warn.push('ห้ามลงรหัสโรคป่วย (E10–E14 / I10–I15) ในกลุ่มเสี่ยงที่แพทย์ยังไม่วินิจฉัย — คนไข้จะถูกเปลี่ยนเป็น "กลุ่มป่วย" ในทะเบียนโรคเรื้อรังทันที');
+    if(p0){const d=disOf(p0.dis);if(d.HT||d.DM)warn.push('รายชื่อนี้มีโรคประจำตัว '+[d.HT?'HT':'',d.DM?'DM':''].filter(Boolean).join('/')+' — กลุ่มนี้ใช้กับผู้ที่ยังไม่ป่วย ตรวจสอบกลุ่มที่เลือกอีกครั้ง')}
+    if(!sick)ck.push('ไม่ได้ลงรหัสโรคป่วย E11 / I10');ck.push('ลงรหัสกิจกรรมชุมชน 1A... (เช่น 1A4... เยี่ยมบ้านติดตามกลุ่มเสี่ยงโรคเรื้อรัง) ตามที่กำหนดในปีงบประมาณนี้ใน JHCIS')}
   const probs=pr.filter(x=>x.l!=='กินยาครบ/ตรงเวลา').map(x=>x.l);
   a2+=(probs.length?' มีปัญหา: '+probs.join(', '):' ไม่พบปัญหาเพิ่มเติม');
   let o='O: '+vs.join(', ')+'.'+(adl&&k==='ltc'?' ADL '+adl[1].replace(/ \(.*\)/,''):'');if(ox.length)o+='\nตรวจพบ: '+ox.join(', ');
   const pl=ac.map(x=>x.l);if(g('pp-nx'))pl.push('นัดเยี่ยมซ้ำ '+thD(g('pp-nx')));
-  const soap='S: '+(sx.length?'ผู้ป่วยและญาติระบุว่า '+sx.join(', '):'ไม่มีอาการผิดปกติที่ผู้ป่วย/ญาติแจ้ง')+'\n'+o+'\nA: '+a2+'\nP: '+pl.map((x,i)=>(i+1)+'. '+x).join('\n   ');
+  const soap='S: '+(sx.length?(k==='risk'?'ผู้รับบริการระบุว่า ':k==='dhf'?'เจ้าบ้าน/ตัวแทนครัวเรือนแจ้งว่า ':'ผู้ป่วยและญาติระบุว่า ')+sx.join(', '):(k==='dhf'?'ไม่มีสมาชิกในบ้านแจ้งอาการผิดปกติ':'ไม่มีอาการผิดปกติที่ผู้ป่วย/ญาติแจ้ง'))+'\n'+o+'\nA: '+a2+'\nP: '+pl.map((x,i)=>(i+1)+'. '+x).join('\n   ');
   // รหัส
   const dx=[],svc=[],seen={},add=(a,r)=>{const key=r[0]+'|'+r[1];if(seen[key])return;seen[key]=1;a.push(r)};
   opts.filter(o=>o[2]).forEach(o=>add(dx,['DIAGNOSIS',o[2],o[3]||o[1]]));
@@ -5117,50 +5165,81 @@ window.ppAdl=function(v){S.adl=v;document.querySelectorAll('[name=pp-adl]').forE
 window.ppSc=function(v){if(v==='')return;v=+v;if(v>=12)ppAdl('สังคม');else if(v>=5)ppAdl('บ้าน');else if(v>=0)ppAdl('เตียง')};
 window.ppNorm=function(){$('pp-sys').value=120;$('pp-dia').value=80};
 window.ppGps=function(){if(!navigator.geolocation){alert('อุปกรณ์ไม่รองรับ GPS');return}$('pp-gt').textContent='กำลังหาพิกัด...';navigator.geolocation.getCurrentPosition(p=>{S.gps={lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6)};$('pp-gt').textContent='📍 '+S.gps.lat+', '+S.gps.lon},()=>{$('pp-gt').textContent='ขอพิกัดไม่สำเร็จ (ตรวจสอบสิทธิ์ตำแหน่ง)'},{enableHighAccuracy:true,timeout:15000})};
-window.ppG=function(k){S.g=k;S.opt=k==='mch'?{M:1,B:1}:k==='pal'?{Z515:1}:{};S.prob={};S.act={};S.adl='';render()};
+window.ppG=function(k){S.g=k;S.opt=k==='mch'?{M:1,B:1}:k==='pal'?{Z515:1}:k==='dhf'?{Z718:1}:{};S.prob={};S.act={};S.adl='';render()};
 window.ppRdAuto=function(){const r=rdOf($('pp-dlv').value,$('pp-dt').value);if(r&&r.r)$('pp-rd').value=r.r;const hint=$('pp-rh');if(hint)hint.textContent=r?'วันที่ '+r.n+' หลังคลอด'+(r.r?' → ครั้งที่ '+r.r:' (นอกช่วง 1–42)'):''};
 window.ppPick=function(v){v=v.trim();const p=P.find(x=>lbl(x)===v)||P.find(x=>x.hn===v||x.cid===v)||P.find(x=>v.length>1&&x.name.includes(v));S.pid=p?p.id:'';const info=$('pp-info');if(!p){info.textContent=v?'ไม่พบรายชื่อ — นำเข้าไฟล์หรือเพิ่มในแท็บ "รายชื่อ"':'';return}
   const d=disOf(p.dis);if(S.g==='ncd'||S.g==='ltc')['HT','DM','Stroke','CKD'].forEach(c=>{if(G[S.g].opt.some(o=>o[0]===c))S.opt[c]=!!d[c]});
-  info.innerHTML='<b>'+E(p.name)+'</b> อายุ '+E(p.age||'-')+' ปี | HN: '+E(p.hn||'-')+' | CID: '+E(p.cid||'-')+' | สิทธิ: '+E(p.right||'-')+' | โรค: '+E(p.dis||'-');
+  info.innerHTML='<b>'+E(p.name)+'</b> อายุ '+E(p.age||'-')+' ปี | HN: '+E(p.hn||'-')+' | CID: '+E(p.cid||'-')+' | สิทธิ: '+E(p.right||'-')+'<br>โรคประจำตัว: '+E(p.dis||'- (ไม่มีข้อมูล / ยังไม่ได้นำเข้าแฟ้ม CHRONIC)')+'<br>ความพิการ: '+E(p.dsb||'- (ไม่มีข้อมูล / ยังไม่ได้นำเข้าแฟ้ม DISABILITY)')+'<br>ที่อยู่: '+E(p.addr||'- (ยังไม่ได้นำเข้าแฟ้ม HOME)');
   if(S.g==='mch'&&p.dlv&&$('pp-dlv')){$('pp-dlv').value=p.dlv;ppRdAuto()}
   document.querySelectorAll('[data-o]').forEach(e=>e.classList.toggle('on',!!S.opt[e.dataset.o]))};
 window.ppSave=function(){if(!S.pid){alert('กรุณาเลือกผู้รับบริการก่อน');return}const c=calc(),p=P.find(x=>x.id===S.pid),g=id=>($(id)||{}).value||'';
   if(c.warn.length&&!confirm('พบข้อควรตรวจสอบก่อนบันทึก:\n• '+c.warn.join('\n• ')+'\n\nต้องการบันทึกต่อหรือไม่?'))return;
   if(S.g==='mch'&&g('pp-dlv')){p.dlv=g('pp-dlv');sv(K1,P)}
-  V.unshift({id:'v'+Date.now(),grp:S.g,date:g('pp-dt'),t1:g('pp-t1'),t2:g('pp-t2'),prov:g('pp-pv'),place:g('pp-pl'),rd:c.rd,pid:p.id,hn:p.hn,cid:p.cid,name:p.name,lat:S.gps?S.gps.lat:'',lon:S.gps?S.gps.lon:'',sys:g('pp-sys'),dia:g('pp-dia'),pr:g('pp-pr'),tp:g('pp-tp'),dtx:g('pp-dtx'),adl:c.adl,sc:g('pp-sc')||g('pp-pn'),nx:g('pp-nx'),soap:g('pp-soap')||c.soap,codes:c.dx.concat(c.svc),files:G[S.g].files});
+  V.unshift({id:'v'+Date.now(),grp:S.g,date:g('pp-dt'),t1:g('pp-t1'),t2:g('pp-t2'),prov:g('pp-pv'),place:g('pp-pl'),rd:c.rd,pid:p.id,hn:p.hn,cid:p.cid,name:p.name,addr:p.addr||'',dis:p.dis||'',dsb:p.dsb||'',lat:S.gps?S.gps.lat:'',lon:S.gps?S.gps.lon:'',sys:g('pp-sys'),dia:g('pp-dia'),pr:g('pp-pr'),tp:g('pp-tp'),dtx:g('pp-dtx'),wt:g('pp-wt'),ht:g('pp-ht'),wc:g('pp-wc'),cs:g('pp-cs'),cl:g('pp-cl'),lv:g('pp-lv'),hid:p.hid||'',adl:c.adl,sc:g('pp-sc')||g('pp-pn'),nx:g('pp-nx'),soap:g('pp-soap')||c.soap,codes:c.dx.concat(c.svc),files:G[S.g].files});
   if(sv(K2,V)){alert('บันทึกการเยี่ยมบ้านแล้ว (เก็บในเครื่องนี้)');ppG(S.g)}};
 window.ppTab=function(t){S.tab=t;render()};
 window.ppHf=function(k){S.hf=k;render()};
-window.ppImp=function(inp){const f=inp.files[0];if(!f)return;if(/\.xls/i.test(f.name)){alert('กรุณาบันทึกไฟล์ Excel เป็น CSV UTF-8 ก่อนนำเข้า');inp.value='';return}
-  const r=new FileReader();r.onerror=()=>alert('อ่านไฟล์ไม่สำเร็จ');r.onload=()=>{try{
-    const txt=String(r.result),rows=csv(txt,csvSep(txt));if(rows.length<2){alert('ไม่พบข้อมูลในไฟล์');return}
-    const h=rows[0].map(x=>x.trim().toLowerCase()),fi=re=>h.findIndex(x=>re.test(x));
-    const ix={hn:fi(/^hn$|เลขที่\s*hn/),cid:fi(/^cid$|บัตร|เลขประจำตัวประชาชน/),pre:fi(/^prename$|คำนำ/),nm:fi(/^name$|^ชื่อ/),ln:fi(/^lname$|^นามสกุล|^สกุล/),bd:fi(/^birth$|เกิด/),ag:fi(/^age$|อายุ/),rt:fi(/inscl|สิทธิ|right|insurance/),ds:fi(/โรค|disease|dx|chronic/),pid:fi(/^pid$/),dl:fi(/วันคลอด|bdate|deliver/),ta:fi(/^typearea$/),dc:fi(/^discharge$/)};
-    if(ix.nm<0){alert('ไม่พบคอลัมน์ชื่อ (NAME/ชื่อ) ในไฟล์\nหัวคอลัมน์ที่พบ: '+rows[0].slice(0,8).join(', '));return}
-    let body=rows.slice(1);
-    // ข้ามผู้ที่จำหน่ายแล้ว (DISCHARGE 1=เสียชีวิต 2=ย้าย 3=สาบสูญ)
-    let gone=0;if(ix.dc>=0){body=body.filter(c=>{const d=(c[ix.dc]||'').trim();if(d==='1'||d==='2'||d==='3'){gone++;return false}return true})}
-    // เลือกเฉพาะในเขต (TYPEAREA 1,3) หรือทั้งหมด
-    let outArea=0;if(ix.ta>=0){const inA=body.filter(c=>{const t=(c[ix.ta]||'').trim();return t==='1'||t==='3'});outArea=body.length-inA.length;
-      if(outArea>0&&inA.length>0&&confirm('ไฟล์มี '+body.length+' ราย เป็นในเขต (TYPEAREA 1,3) '+inA.length+' ราย\n\nกด "ตกลง" = นำเข้าเฉพาะในเขต '+inA.length+' ราย\nกด "ยกเลิก" = นำเข้าทั้งหมด '+body.length+' ราย'))body=inA}
-    const byHn=new Map(),byCid=new Map();P.forEach(x=>{if(x.hn)byHn.set(x.hn,x);if(x.cid)byCid.set(x.cid,x)});
-    let add=0,upd=0,skip=0;const seed=Date.now();
-    body.forEach(c=>{const v=i=>i>=0?(c[i]||'').trim():'';
-      let pre=v(ix.pre);if(/^\d+$/.test(pre))pre=PRE[pre]||'';
-      const name=((pre?pre:'')+v(ix.nm)+(ix.ln>=0&&ix.ln!==ix.nm?' '+v(ix.ln):'')).trim();if(!name){skip++;return}
-      const o={hn:v(ix.hn)||v(ix.pid),cid:v(ix.cid),name,age:v(ix.ag)||ageOf(v(ix.bd)),right:v(ix.rt),dis:v(ix.ds)},
-        k=(o.hn&&byHn.get(o.hn))||(o.cid&&byCid.get(o.cid))||null;
-      if(/^\d{4}-\d{2}-\d{2}$/.test(v(ix.dl)))o.dlv=v(ix.dl);
-      if(k){Object.keys(o).forEach(a=>{if(o[a]!==''&&o[a]!=null)k[a]=o[a]});upd++}
-      else{o.id='p'+(seed+add)+Math.random().toString(36).slice(2,6);P.push(o);add++;if(o.hn)byHn.set(o.hn,o);if(o.cid)byCid.set(o.cid,o)}});
-    if(!sv(K1,P)){P=ld(K1);render();return}
-    alert('นำเข้าแล้ว: เพิ่มใหม่ '+add+' ราย, อัปเดต '+upd+' ราย'+(skip?', ข้าม(ไม่มีชื่อ) '+skip:'')+(gone?'\nข้ามผู้จำหน่ายแล้ว '+gone+' ราย':''));render()
-  }catch(e){alert('นำเข้าไม่สำเร็จ: '+e.message)}};r.readAsText(f,'utf-8')};
-window.ppAddP=function(){const g=id=>$(id).value.trim(),name=g('pp-an');if(!name){alert('กรุณากรอกชื่อ');return}P.push({id:'p'+Date.now(),hn:g('pp-ah'),cid:g('pp-ac'),name,age:g('pp-aa'),right:g('pp-ar'),dis:g('pp-ad'),dlv:g('pp-al')});sv(K1,P);render()};
+window.ppImp=function(inp){const fl=[...inp.files];if(!fl.length)return;if(fl.some(f=>/\.xls/i.test(f.name))){alert('กรุณาบันทึกไฟล์ Excel เป็น CSV UTF-8 ก่อนนำเข้า');inp.value='';return}
+  const rd=f=>new Promise((ok,no)=>{const r=new FileReader();r.onerror=()=>no(new Error('อ่านไฟล์ '+f.name+' ไม่สำเร็จ'));r.onload=()=>ok({name:f.name,txt:String(r.result)});r.readAsText(f,'utf-8')});
+  Promise.all(fl.map(rd)).then(fs=>{try{
+    const parsed=fs.map(x=>{const rows=csv(x.txt,csvSep(x.txt));const h=(rows[0]||[]).map(y=>y.trim().toLowerCase());return {name:x.name,rows,h,home:h.indexOf('hid')>=0&&h.indexOf('name')<0&&h.some(y=>/^(house|village|villaname|soimain|road)$/.test(y)),chr:h.indexOf('chronic')>=0&&h.indexOf('pid')>=0&&h.indexOf('name')<0,dsb:h.indexOf('disabtype')>=0&&h.indexOf('pid')>=0}});
+    const msgs=[];
+    parsed.filter(x=>!x.home&&!x.chr&&!x.dsb).forEach(x=>msgs.push(ppImpPerson(x.rows,x.h)));
+    parsed.filter(x=>x.chr).forEach(x=>msgs.push(ppImpChr(x.rows,x.h)));
+    parsed.filter(x=>x.dsb).forEach(x=>msgs.push(ppImpDsb(x.rows,x.h)));
+    parsed.filter(x=>x.home).forEach(x=>msgs.push(ppImpHome(x.rows,x.h)));
+    ppApplyHomes();sv(K1,P);alert(msgs.filter(Boolean).join('\n\n'));render()
+  }catch(e){alert('นำเข้าไม่สำเร็จ: '+e.message)}}).catch(e=>alert(e.message))};
+function ppImpPerson(rows,h){
+  if(rows.length<2)return 'ไม่พบข้อมูลในไฟล์';const fi=re=>h.findIndex(x=>re.test(x));
+  const ix={hn:fi(/^hn$|เลขที่\s*hn/),cid:fi(/^cid$|บัตร|เลขประจำตัวประชาชน/),pre:fi(/^prename$|คำนำ/),nm:fi(/^name$|^ชื่อ/),ln:fi(/^lname$|^นามสกุล|^สกุล/),bd:fi(/^birth$|เกิด/),ag:fi(/^age$|อายุ/),rt:fi(/inscl|สิทธิ|right|insurance/),ds:fi(/โรค|disease|dx|chronic/),pid:fi(/^pid$/),dl:fi(/วันคลอด|bdate|deliver/),ta:fi(/^typearea$/),dc:fi(/^discharge$/),hid:fi(/^hid$/),ad:fi(/^ที่อยู่|^address$|^addr$/)};
+  if(ix.nm<0)return 'ไม่พบคอลัมน์ชื่อ (NAME/ชื่อ) ในไฟล์\nหัวคอลัมน์ที่พบ: '+rows[0].slice(0,8).join(', ');
+  let body=rows.slice(1),gone=0;
+  if(ix.dc>=0)body=body.filter(c=>{const d=(c[ix.dc]||'').trim();if(d==='1'||d==='2'||d==='3'){gone++;return false}return true});
+  if(ix.ta>=0){const inA=body.filter(c=>{const t=(c[ix.ta]||'').trim();return t==='1'||t==='3'});
+    if(body.length>inA.length&&inA.length>0&&confirm('ไฟล์มี '+body.length+' ราย เป็นในเขต (TYPEAREA 1,3) '+inA.length+' ราย\n\nกด "ตกลง" = นำเข้าเฉพาะในเขต '+inA.length+' ราย\nกด "ยกเลิก" = นำเข้าทั้งหมด '+body.length+' ราย'))body=inA}
+  const byHn=new Map(),byCid=new Map();P.forEach(x=>{if(x.hn)byHn.set(x.hn,x);if(x.cid)byCid.set(x.cid,x)});
+  let add=0,upd=0,skip=0;const seed=Date.now();
+  body.forEach(c=>{const v=i=>i>=0?(c[i]||'').trim():'';
+    let pre=v(ix.pre);if(/^\d+$/.test(pre))pre=PRE[pre]||'';
+    const name=((pre?pre:'')+v(ix.nm)+(ix.ln>=0&&ix.ln!==ix.nm?' '+v(ix.ln):'')).trim();if(!name){skip++;return}
+    const o={hn:v(ix.hn)||v(ix.pid),cid:v(ix.cid),name,age:v(ix.ag)||ageOf(v(ix.bd)),right:v(ix.rt),dis:v(ix.ds),hid:v(ix.hid),pid:v(ix.pid),addr:v(ix.ad)},
+      k=(o.hn&&byHn.get(o.hn))||(o.cid&&byCid.get(o.cid))||null;
+    if(/^\d{4}-\d{2}-\d{2}$/.test(v(ix.dl)))o.dlv=v(ix.dl);
+    if(k){Object.keys(o).forEach(a=>{if(o[a]!==''&&o[a]!=null)k[a]=o[a]});upd++}
+    else{o.id='p'+(seed+add)+Math.random().toString(36).slice(2,6);P.push(o);add++;if(o.hn)byHn.set(o.hn,o);if(o.cid)byCid.set(o.cid,o)}});
+  return 'นำเข้ารายชื่อแล้ว: เพิ่มใหม่ '+add+' ราย, อัปเดต '+upd+' ราย'+(skip?', ข้าม(ไม่มีชื่อ) '+skip:'')+(gone?'\nข้ามผู้จำหน่ายแล้ว '+gone+' ราย':'')}
+// ที่อยู่จากแฟ้ม HOME (43 แฟ้ม) จับคู่กับ PERSON ด้วย HID
+function ppAddrOf(g){const n=x=>x&&!/^0*$/.test(x)?x:'',t=x=>x&&!/^\d+$/.test(x)?x:'',a=[];
+  if(n(g.house))a.push('บ้านเลขที่ '+g.house);if(n(g.village))a.push('หมู่ '+(+g.village||g.village));
+  if(g.vname)a.push(g.vname);if(n(g.soi))a.push('ซอย '+g.soi);if(n(g.road))a.push('ถนน '+g.road);
+  if(t(g.tambon))a.push('ต.'+g.tambon);if(t(g.ampur))a.push('อ.'+g.ampur);if(t(g.cw))a.push('จ.'+g.cw);return a.join(' ')}
+function ppImpHome(rows,h){
+  const fi=re=>h.findIndex(x=>re.test(x)),ix={hid:fi(/^hid$/),house:fi(/^house$/),village:fi(/^village$/),vname:fi(/^villaname$/),soi:fi(/^soisub$/),soi2:fi(/^soimain$/),road:fi(/^road$/),tambon:fi(/^tambon$/),ampur:fi(/^ampur$/),cw:fi(/^changwat$/)};
+  if(ix.hid<0)return 'ไฟล์ที่อยู่ไม่มีคอลัมน์ HID';
+  let H={};try{H=JSON.parse(localStorage.getItem(K3)||'{}')}catch(e){}
+  let n=0;rows.slice(1).forEach(c=>{const v=i=>i>=0?(c[i]||'').trim():'',hid=v(ix.hid);if(!hid)return;
+    const ad=ppAddrOf({house:v(ix.house),village:v(ix.village),vname:v(ix.vname),soi:v(ix.soi)||v(ix.soi2),road:v(ix.road),tambon:v(ix.tambon),ampur:v(ix.ampur),cw:v(ix.cw)});if(ad){H[hid]=ad;n++}});
+  sv(K3,H);const withHid=P.filter(p=>p.hid).length;
+  return 'นำเข้าที่อยู่ (HOME) แล้ว '+n+' หลังคาเรือน'+(P.length&&!withHid?'\n⚠ รายชื่อที่มีอยู่ยังไม่มี HID — กรุณานำเข้าไฟล์ PERSON ซ้ำอีกครั้งเพื่อจับคู่ที่อยู่':'')}
+function ppDxLbl(c){c=String(c||'').toUpperCase().replace(/[^A-Z0-9.]/g,'');if(!c)return '';if(c.length>3&&c.indexOf('.')<0)c=c.slice(0,3)+'.'+c.slice(3);const L=[[/^E1[0-4]/,'DM'],[/^I1[0-5]/,'HT'],[/^I6\d/,'Stroke'],[/^N18/,'CKD'],[/^J44/,'COPD'],[/^J45/,'หอบหืด'],[/^I2[0-5]|^I5/,'โรคหัวใจ'],[/^C/,'มะเร็ง'],[/^F/,'จิตเวช'],[/^E78/,'ไขมันสูง'],[/^G40/,'ลมชัก']],m=L.find(x=>x[0].test(c));return m?m[1]+' ('+c+')':c}
+const DSB={'1':'ทางการเห็น','2':'ทางการได้ยินหรือสื่อความหมาย','3':'ทางการเคลื่อนไหวหรือทางร่างกาย','4':'ทางจิตใจหรือพฤติกรรม','5':'ทางสติปัญญา','6':'ทางการเรียนรู้','7':'ทางออทิสติก'};
+function ppMapImp(rows,h,key,colRe,conv,K,title){
+  const fi=re=>h.findIndex(x=>re.test(x)),ip=fi(/^pid$/),ic=fi(colRe);if(ip<0||ic<0)return 'ไฟล์'+title+'ไม่มีคอลัมน์ PID หรือรหัส';
+  let M={};try{M=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+  const acc={};rows.slice(1).forEach(c=>{const pid=(c[ip]||'').trim(),l=conv((c[ic]||'').trim());if(!pid||!l)return;(acc[pid]=acc[pid]||[]);if(acc[pid].indexOf(l)<0)acc[pid].push(l)});
+  Object.keys(acc).forEach(k=>{M[k]=acc[k].join(', ')});sv(K,M);
+  const hit=P.filter(p=>M[p.pid||p.hn]).length;
+  return 'นำเข้า'+title+' แล้ว '+Object.keys(acc).length+' ราย (จับคู่กับรายชื่อได้ '+hit+' ราย)'+(P.length&&!hit?'\n⚠ จับคู่ด้วย PID ไม่ได้ — ตรวจว่านำเข้าไฟล์ PERSON ของหน่วยเดียวกันแล้ว':'')}
+function ppImpChr(rows,h){return ppMapImp(rows,h,'pid',/^chronic$/,ppDxLbl,K4,'โรคประจำตัว (CHRONIC)')}
+function ppImpDsb(rows,h){return ppMapImp(rows,h,'pid',/^disabtype$/,c=>DSB[String(+c)]||(c?'ประเภท '+c:''),K5,'ความพิการ (DISABILITY)')}
+function ppApplyHomes(){let H={},C={},D={};try{H=JSON.parse(localStorage.getItem(K3)||'{}');C=JSON.parse(localStorage.getItem(K4)||'{}');D=JSON.parse(localStorage.getItem(K5)||'{}')}catch(e){}
+  P.forEach(p=>{if(p.hid&&H[p.hid])p.addr=H[p.hid];const k=p.pid||p.hn;if(k&&C[k])p.dis=C[k];if(k&&D[k])p.dsb=D[k]})}
+window.ppAddP=function(){const g=id=>$(id).value.trim(),name=g('pp-an');if(!name){alert('กรุณากรอกชื่อ');return}P.push({id:'p'+Date.now(),hn:g('pp-ah'),cid:g('pp-ac'),name,age:g('pp-aa'),right:g('pp-ar'),dis:g('pp-ad'),addr:g('pp-ap'),dlv:g('pp-al')});sv(K1,P);render()};
 window.ppDelP=function(id){if(confirm('ลบรายชื่อนี้?')){P=P.filter(x=>x.id!==id);sv(K1,P);render()}};
 window.ppDelV=function(id){if(confirm('ลบบันทึกการเยี่ยมนี้?')){V=V.filter(x=>x.id!==id);sv(K2,V);render()}};
 window.ppExp=function(m){const L=V.filter(v=>S.hf==='all'||(v.grp||'ltc')===S.hf);if(!L.length){alert('ยังไม่มีบันทึก');return}const gn=v=>G[v.grp||'ltc'].n;
-  if(m==='visit')dl('pp_visits.csv',[['วันที่เยี่ยม','เวลาเริ่ม','เวลาสิ้นสุด','กลุ่ม','ครั้งที่(MCH)','สถานที่(1/2)','ผู้ให้บริการ','HN','CID','ชื่อ','LATITUDE','LONGITUDE','SBP','DBP','PR','Temp','DTX','ADL','Barthel/Pain','นัดซ้ำ','แฟ้มที่เกี่ยวข้อง','SOAP','รหัสทั้งหมด']].concat(L.map(v=>[v.date,v.t1||'',v.t2||'',gn(v),v.rd||'',v.place||'2',v.prov||'',v.hn,v.cid,v.name,v.lat,v.lon,v.sys,v.dia,v.pr,v.tp,v.dtx,v.adl,v.sc,v.nx,(v.files||[]).join(';'),v.soap,v.codes.map(c=>c[1]).join(';')])));
+  if(m==='visit')dl('pp_visits.csv',[['วันที่เยี่ยม','เวลาเริ่ม','เวลาสิ้นสุด','กลุ่ม','ครั้งที่(MCH)','สถานที่(1/2)','ผู้ให้บริการ','HN','CID','ชื่อ','ที่อยู่','โรคประจำตัว','ความพิการ','LATITUDE','LONGITUDE','SBP','DBP','PR','Temp','DTX','น้ำหนัก(กก.)','ส่วนสูง(ซม.)','รอบเอว(ซม.)','ภาชนะที่สำรวจ','ภาชนะพบลูกน้ำ','ผลสำรวจลูกน้ำ','ADL','Barthel/Pain','นัดซ้ำ','แฟ้มที่เกี่ยวข้อง','SOAP','รหัสทั้งหมด']].concat(L.map(v=>[v.date,v.t1||'',v.t2||'',gn(v),v.rd||'',v.place||'2',v.prov||'',v.hn,v.cid,v.name,v.addr||'',v.dis||'',v.dsb||'',v.lat,v.lon,v.sys,v.dia,v.pr,v.tp,v.dtx,v.wt||'',v.ht||'',v.wc||'',v.cs||'',v.cl||'',v.lv||'',v.adl,v.sc,v.nx,(v.files||[]).join(';'),v.soap,v.codes.map(c=>c[1]).join(';')])));
   else dl('pp_codes.csv',[['วันที่เยี่ยม','เวลา','กลุ่ม','ผู้ให้บริการ','สถานที่(1/2)','HN','CID','ชื่อ','แฟ้ม','รหัส','คำอธิบาย']].concat(L.flatMap(v=>v.codes.map(c=>[v.date,(v.t1||'')+'-'+(v.t2||''),gn(v),v.prov||'',v.place||'2',v.hn,v.cid,v.name,c[0],c[1],c[2]]))))};
 window.ppBak=function(){dl('pp_backup_'+today()+'.json',{people:P,visits:V},1)};
 window.ppRes=function(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);let a=0;(o.people||[]).forEach(p=>{if(!P.some(x=>x.id===p.id)){P.push(p);a++}});(o.visits||[]).forEach(v=>{if(!V.some(x=>x.id===v.id)){V.push(v);a++}});V.sort((x,y)=>(y.date||'').localeCompare(x.date||''));sv(K1,P);sv(K2,V);alert('นำเข้าข้อมูลสำรองแล้ว '+a+' รายการ');render()}catch(e){alert('ไฟล์สำรองไม่ถูกต้อง')}};r.readAsText(f)};
@@ -5174,26 +5253,32 @@ function visitH(){const k=S.g,g=G[k],num=(id,l,w)=>l+' <input id="pp-'+id+'" typ
   let spec='';
   if(k==='mch')spec='<div class="pp-r">วันคลอด <input id="pp-dlv" type="date" onchange="ppRdAuto()"> เยี่ยมครั้งที่ <select id="pp-rd"><option value="">—</option>'+RD.map(r=>'<option value="'+r[0]+'">ครั้งที่ '+r[0]+' ('+r[4]+')</option>').join('')+'</select> <span id="pp-rh" class="pp-n"></span></div>';
   if(k==='ltc')spec='<div class="pp-r">'+ADL.map(a=>'<label><input type="radio" name="pp-adl" value="'+a[0]+'"'+(S.adl===a[0]?' checked':'')+' onchange="ppAdl(this.value)"> '+a[1]+'</label>').join(' ')+'</div>';
+  if(k==='dhf')spec='<div class="pp-r">ผลสำรวจบ้านหลังนี้ <select id="pp-lv"><option value="">— เลือก —</option><option>พบลูกน้ำ</option><option>ไม่พบลูกน้ำ</option></select></div>';
+  if(k==='risk')spec='<div class="pp-r">เงื่อนไขการเจาะ DTX <select id="pp-fs"><option value="">— ไม่ได้เจาะ/ไม่ระบุ —</option><option>งดอาหาร ≥ 8 ชม.</option><option>ไม่ได้งดอาหาร</option></select></div>';
   if(k==='ncd')spec='<div class="pp-r">ผลตรวจเท้า <select id="pp-ft"><option value="">— ไม่ได้ตรวจ —</option><option>ปกติ</option><option>เสี่ยงต่ำ</option><option>เสี่ยงสูง</option><option>มีแผล</option></select></div>';
   const c2='<div class="pp-card"><h5>2) สัญญาณชีพและข้อมูลตรวจเฉพาะกลุ่ม</h5><div class="pp-r">BP <input id="pp-sys" type="number" style="width:70px"> / <input id="pp-dia" type="number" style="width:70px"> mmHg <button type="button" class="pp-b" onclick="ppNorm()">ปกติ 120/80</button> '+num('pr','PR',70)+num('tp','Temp °C',70)+'</div><div class="pp-r">'+ex+'</div>'+spec+'</div>';
-  const c3=k==='mch'?'':'<div class="pp-card"><h5>3) ปัญหาที่พบ <span class="pp-n">(ปกติไม่ต้องติ๊ก)</span></h5>'+chips(PROB,'prob','p')+'</div>';
+  const c3=k==='mch'?'':'<div class="pp-card"><h5>3) ปัญหาที่พบ <span class="pp-n">(ปกติไม่ต้องติ๊ก)</span></h5>'+chips(PL(k),'prob','p')+'</div>';
   const c4='<div class="pp-card"><h5>4) กิจกรรมที่ให้ <span class="pp-n">('+E(g.n)+')</span></h5>'+chips(g.act,'act','a')+'<div class="pp-r">นัดเยี่ยมซ้ำ <input id="pp-nx" type="date" value="'+plus(k==='mch'?7:14)+'"></div></div>';
   const c5='<div class="pp-card"><h5>5) สรุป Auto-SOAP รหัส และเช็กลิสต์ก่อนบันทึก</h5><div class="pp-r"><button type="button" class="pp-b pri" onclick="ppGen()">⚡ สร้าง SOAP + รหัส</button><button type="button" id="pp-cp" class="pp-b" onclick="ppCopy()">📋 คัดลอกข้อความ</button><button type="button" class="pp-b pri" onclick="ppSave()">💾 บันทึก</button></div><textarea id="pp-soap" placeholder="กด \'สร้าง SOAP + รหัส\' (แก้ไขข้อความได้ก่อนบันทึก)"></textarea><div id="pp-codes"></div></div>';
   return '<p class="pp-n" style="margin:0 0 6px">'+E(g.sub)+'</p>'+c1+c2+c3+c4+c5}
-function guideH(){return Object.keys(G).map(k=>{const g=G[k];return '<div class="pp-card" style="border-left:6px solid '+g.col+'"><h5>'+g.ic+' '+E(g.n)+'</h5><p class="pp-n">'+E(g.sub)+'</p><b class="pp-n">กิจกรรมที่ทำ</b><ul class="pp-l">'+g.act.map(a=>'<li><b>'+E(a[0])+':</b> '+a[1].map(x=>E(x[0])).join(' • ')+'</li>').join('')+'</ul><b class="pp-n">การบันทึกใน JHCIS</b><ul class="pp-l">'+g.jh.map(x=>'<li>'+E(x)+'</li>').join('')+'</ul><b class="pp-n">รหัสที่ใช้</b><div style="overflow-x:auto"><table><tr><th>ชนิด</th><th>รหัส</th><th>คำอธิบาย</th></tr>'+codeRows(k).map(r=>'<tr><td>'+E(r[0])+'</td><td><b>'+E(r[1])+'</b></td><td>'+E(r[2])+'</td></tr>').join('')+'</table></div><p class="pp-n">แฟ้ม 43 แฟ้มที่เกี่ยวข้อง: <b>'+g.files.join(', ')+'</b></p></div>'}).join('')
+function guideH(){return Object.keys(G).map(k=>{const g=G[k];return '<div class="pp-card" style="border-left:6px solid '+g.col+'"><h5>'+g.ic+' '+E(g.n)+'</h5><p class="pp-n">'+E(g.sub)+'</p><b class="pp-n">กิจกรรมที่ทำ</b><ul class="pp-l">'+g.act.map(a=>'<li><b>'+E(a[0])+':</b> '+a[1].map(x=>E(x[0])).join(' • ')+'</li>').join('')+'</ul><b class="pp-n">การบันทึกใน JHCIS</b><ul class="pp-l">'+g.jh.map(x=>'<li>'+E(x)+'</li>').join('')+'</ul>'+(g.cx?'<b class="pp-n">ข้อควรระวัง</b><ul class="pp-l">'+g.cx.map(x=>'<li class="pp-wr">⚠ '+E(x)+'</li>').join('')+'</ul>':'')+'<b class="pp-n">รหัสที่ใช้</b><div style="overflow-x:auto"><table><tr><th>ชนิด</th><th>รหัส</th><th>คำอธิบาย</th></tr>'+codeRows(k).map(r=>'<tr><td>'+E(r[0])+'</td><td><b>'+E(r[1])+'</b></td><td>'+E(r[2])+'</td></tr>').join('')+'</table></div><p class="pp-n">แฟ้ม 43 แฟ้มที่เกี่ยวข้อง: <b>'+g.files.join(', ')+'</b></p></div>'}).join('')
  +'<div class="pp-card"><h5>เกณฑ์วันเยี่ยมหลังคลอดมาตรฐาน (MCH)</h5><table><tr><th>ครั้งที่</th><th>ช่วงวัน</th><th>แนะนำลงวันที่</th></tr>'+RD.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[4]+' หลังคลอด</td><td>'+r[3]+'</td></tr>').join('')+'</table></div>'
  +'<div class="pp-card"><h5>จุดตรวจสอบใน JHCIS เพื่อไม่ให้ตกหล่นในการส่งออก 43 แฟ้ม</h5><table><tr><th>จุดตรวจสอบ</th><th>ข้อควรระวังใน JHCIS</th></tr>'+CHK.map(r=>'<tr><td>'+E(r[0])+'</td><td>'+E(r[1])+'</td></tr>').join('')+'</table><p class="pp-n">ระบบเช็กรายการเหล่านี้ให้อัตโนมัติเมื่อกด "สร้าง SOAP + รหัส" และก่อนบันทึก</p></div>'}
 function codeRows(k){const g=G[k],r=[],s={};const a=(t,c)=>{if(!c[1]||s[c[1]])return;s[c[1]]=1;r.push([t,c[1],c[2]||c[3]||''])};g.opt.filter(o=>o[2]).forEach(o=>a('ICD-10',[0,o[2],o[3]]));if(k==='ltc')ADL.filter(x=>x[2]).forEach(x=>a('ICD-10',[0,x[2],ADLD[x[2]]]));g.act.forEach(x=>x[1].forEach(y=>y.slice(1).forEach(c=>a(c[0]==='PROCEDURE'?'ICD-9-CM':c[0]==='DIAGNOSIS'?'ICD-10':'COMMUNITY_SERVICE',c))));return r}
-function peopleH(){return '<div class="pp-card"><h5>นำเข้ารายชื่อจาก JHCIS</h5><p class="pp-n">ส่งออกไฟล์ PERSON (43 แฟ้ม) หรือรายชื่อจาก JHCIS เป็น CSV (UTF-8; ถ้าเป็น Excel ให้ Save as CSV) หัวคอลัมน์ที่รู้จัก: HN, CID, PRENAME/NAME/LNAME หรือ ชื่อ-สกุล, BIRTH/อายุ, สิทธิ/INSCL, โรคประจำตัว, วันคลอด (YYYY-MM-DD) นำเข้าซ้ำได้ ระบบอัปเดตตาม HN/CID ไม่สร้างซ้ำ</p><input type="file" accept=".csv,.txt,.xls,.xlsx" onchange="ppImp(this)"></div><div class="pp-card"><h5>เพิ่มรายชื่อเอง</h5><div class="pp-r"><input id="pp-ah" placeholder="HN" style="width:100px"><input id="pp-ac" placeholder="CID" style="width:140px"><input id="pp-an" placeholder="ชื่อ-สกุล" style="width:180px"><input id="pp-aa" placeholder="อายุ" type="number" style="width:70px"><input id="pp-ar" placeholder="สิทธิ" style="width:100px"><input id="pp-ad" placeholder="โรค เช่น HT DM" style="width:150px"><label class="pp-n">วันคลอด <input id="pp-al" type="date"></label><button type="button" class="pp-b pri" onclick="ppAddP()">เพิ่ม</button></div></div><div class="pp-card"><h5>รายชื่อ ('+P.length+' ราย)</h5><div style="overflow-x:auto"><table><tr><th>HN</th><th>ชื่อ</th><th>อายุ</th><th>สิทธิ</th><th>โรค</th><th>วันคลอด</th><th></th></tr>'+P.slice(0,200).map(p=>'<tr><td>'+E(p.hn)+'</td><td>'+E(p.name)+'</td><td>'+E(p.age)+'</td><td>'+E(p.right)+'</td><td>'+E(p.dis)+'</td><td>'+(p.dlv?thD(p.dlv):'')+'</td><td><button type="button" class="pp-b red" onclick="ppDelP(\''+p.id+'\')">ลบ</button></td></tr>').join('')+'</table></div>'+(P.length>200?'<p class="pp-n">แสดง 200 รายแรก</p>':'')+'</div>'}
+function peopleH(){return '<div class="pp-card"><h5>นำเข้ารายชื่อจาก JHCIS</h5><p class="pp-n">ส่งออกไฟล์ PERSON (43 แฟ้ม) หรือรายชื่อจาก JHCIS เป็น CSV (UTF-8; ถ้าเป็น Excel ให้ Save as CSV) หัวคอลัมน์ที่รู้จัก: HN, CID, PRENAME/NAME/LNAME หรือ ชื่อ-สกุล, BIRTH/อายุ, สิทธิ/INSCL, โรคประจำตัว, วันคลอด (YYYY-MM-DD) นำเข้าซ้ำได้ ระบบอัปเดตตาม HN/CID ไม่สร้างซ้ำ <b>ที่อยู่:</b> เลือกไฟล์ HOME (43 แฟ้ม) พร้อมกับไฟล์ PERSON ได้เลย (กด Ctrl ค้างเลือกหลายไฟล์) หรือนำเข้า HOME ภายหลัง ระบบจับคู่ด้วย HID <b>โรคประจำตัว / ความพิการ:</b> เลือกไฟล์ CHRONIC และ DISABILITY (43 แฟ้ม) พร้อมกันได้เช่นกัน ระบบจับคู่ด้วย PID</p><input type="file" accept=".csv,.txt,.xls,.xlsx" multiple onchange="ppImp(this)"></div><div class="pp-card"><h5>เพิ่มรายชื่อเอง</h5><div class="pp-r"><input id="pp-ah" placeholder="HN" style="width:100px"><input id="pp-ac" placeholder="CID" style="width:140px"><input id="pp-an" placeholder="ชื่อ-สกุล" style="width:180px"><input id="pp-aa" placeholder="อายุ" type="number" style="width:70px"><input id="pp-ar" placeholder="สิทธิ" style="width:100px"><input id="pp-ad" placeholder="โรค เช่น HT DM" style="width:150px"><input id="pp-ap" placeholder="ที่อยู่ เช่น 12 หมู่ 5" style="width:200px"><label class="pp-n">วันคลอด <input id="pp-al" type="date"></label><button type="button" class="pp-b pri" onclick="ppAddP()">เพิ่ม</button></div></div><div class="pp-card"><h5>รายชื่อ ('+P.length+' ราย)</h5><div style="overflow-x:auto"><table><tr><th>HN</th><th>ชื่อ</th><th>ที่อยู่</th><th>อายุ</th><th>สิทธิ</th><th>โรคประจำตัว</th><th>ความพิการ</th><th>วันคลอด</th><th></th></tr>'+P.slice(0,200).map(p=>'<tr><td>'+E(p.hn)+'</td><td>'+E(p.name)+'</td><td>'+E(p.addr||'')+'</td><td>'+E(p.age)+'</td><td>'+E(p.right)+'</td><td>'+E(p.dis)+'</td><td>'+E(p.dsb||'')+'</td><td>'+(p.dlv?thD(p.dlv):'')+'</td><td><button type="button" class="pp-b red" onclick="ppDelP(\''+p.id+'\')">ลบ</button></td></tr>').join('')+'</table></div>'+(P.length>200?'<p class="pp-n">แสดง 200 รายแรก</p>':'')+'</div>'}
 function trackH(){const L=P.filter(p=>p.dlv);if(!L.length)return '';const t=today();
   return '<div class="pp-card"><h5>🤱 ติดตามเยี่ยมหลังคลอด 3 ครั้ง</h5><div style="overflow-x:auto"><table><tr><th>ชื่อ</th><th>วันคลอด</th>'+RD.map(r=>'<th>ครั้งที่ '+r[0]+'<br><small>'+r[4]+'</small></th>').join('')+'</tr>'+L.map(p=>'<tr><td>'+E(p.name)+'</td><td>'+thD(p.dlv)+'</td>'+RD.map(r=>{const v=V.find(x=>x.grp==='mch'&&x.pid===p.id&&+x.rd===r[0]),a=plus(r[1],p.dlv),b=plus(r[2],p.dlv);
    if(v)return '<td><span class="pp-bd" style="background:#d1fae5;color:#065f46">✓ '+thD(v.date)+'</span></td>';
    if(t>b)return '<td><span class="pp-bd" style="background:#ffe4e6;color:#be123c">เลยกำหนด ('+thD(b)+')</span></td>';
    if(t>=a)return '<td><span class="pp-bd" style="background:#fef3c7;color:#92400e">ถึงกำหนด–'+thD(b)+'</span></td>';
    return '<td><span class="pp-bd" style="background:#e0e7ff;color:#3730a3">'+thD(a)+'–'+thD(b)+'</span></td>'}).join('')+'</tr>').join('')+'</table></div></div>'}
+function dhfSum(){const D=V.filter(v=>(v.grp||'ltc')==='dhf');if(!D.length)return '';
+  const hs={};D.forEach(v=>{const k=v.hid||v.addr||v.pid||v.id,h=hs[k]=hs[k]||{pos:false};if(v.lv==='พบลูกน้ำ')h.pos=true});
+  const nh=Object.keys(hs).length,np=Object.values(hs).filter(h=>h.pos).length,cs=D.reduce((a,v)=>a+(+v.cs||0),0),cl=D.reduce((a,v)=>a+(+v.cl||0),0);
+  return '<div class="pp-card"><h5>🦟 สรุป HI / CI (สำรวจลูกน้ำยุงลาย)</h5><div class="pp-k"><div style="border-left-color:#0d9488"><b>'+nh+'</b>หลังคาเรือนที่สำรวจ</div><div style="border-left-color:#e11d48"><b>'+np+'</b>หลังที่พบลูกน้ำ</div><div style="border-left-color:#0d9488"><b>'+(nh?(np/nh*100).toFixed(1):'-')+'%</b>HI</div><div style="border-left-color:#0d9488"><b>'+(cs?(cl/cs*100).toFixed(1):'-')+'%</b>CI ('+cl+'/'+cs+' ภาชนะ)</div></div><p class="pp-n">HI = บ้านที่พบลูกน้ำ ÷ บ้านที่สำรวจ × 100 · CI = ภาชนะที่พบลูกน้ำ ÷ ภาชนะที่สำรวจ × 100 · นับรวมทุกครั้งที่บันทึก บ้านเดียวกันนับ 1 หลัง (จับคู่ด้วย HID/ที่อยู่) ค่าที่ใช้รายงานให้ดูจากเมนูข้อมูลบ้านใน JHCIS</p></div>'}
 function histH(){const gk=v=>v.grp||'ltc',L=V.filter(v=>S.hf==='all'||gk(v)===S.hf);
-  return '<div class="pp-k">'+Object.keys(G).map(k=>'<div style="border-left-color:'+G[k].col+'"><b>'+V.filter(v=>gk(v)===k).length+'</b>'+G[k].ic+' '+G[k].n+'</div>').join('')+'</div>'+trackH()
-  +'<div class="pp-card"><h5>ประวัติการเยี่ยม ('+L.length+' ครั้ง)</h5><div class="pp-r"><button type="button" class="pp-chip'+(S.hf==='all'?' on':'')+'" onclick="ppHf(\'all\')">ทุกกลุ่ม</button>'+Object.keys(G).map(k=>'<button type="button" class="pp-chip'+(S.hf===k?' on':'')+'" onclick="ppHf(\''+k+'\')">'+G[k].ic+' '+G[k].n+'</button>').join('')+'</div><div class="pp-r"><button type="button" class="pp-b pri" onclick="ppExp(\'codes\')">⬇ ส่งออกไฟล์รหัส (ICD-10 / ICD-9-CM / COMMUNITY_SERVICE)</button><button type="button" class="pp-b" onclick="ppExp(\'visit\')">⬇ ส่งออกสรุปการเยี่ยม + SOAP</button><button type="button" class="pp-b" onclick="ppBak()">💾 สำรองข้อมูล (JSON)</button><label class="pp-b">นำเข้าข้อมูลสำรอง <input type="file" accept=".json" style="display:none" onchange="ppRes(this)"></label></div><div style="overflow-x:auto"><table><tr><th>วันที่</th><th>กลุ่ม</th><th>HN</th><th>ชื่อ</th><th>ผู้ให้บริการ</th><th>รหัส</th><th>แฟ้ม</th><th></th></tr>'+L.map(v=>'<tr><td>'+thD(v.date)+(v.t1?'<br><small>'+v.t1+'–'+(v.t2||'')+'</small>':'')+'</td><td>'+G[gk(v)].ic+(v.rd?' ค.'+v.rd:'')+'</td><td>'+E(v.hn)+'</td><td>'+E(v.name)+'</td><td>'+E(v.prov||'')+'</td><td>'+E(v.codes.map(c=>c[1]).join(', '))+'</td><td><small>'+E((v.files||[]).join(', '))+'</small></td><td><button type="button" class="pp-b red" onclick="ppDelV(\''+v.id+'\')">ลบ</button></td></tr>').join('')+'</table></div><p class="pp-n">ข้อมูลเก็บในเบราว์เซอร์ของเครื่องนี้ (ใช้ออฟไลน์ได้) — สำรองข้อมูลเป็นระยะ เพราะเป็นข้อมูลส่วนบุคคลจึงไม่ส่งขึ้นเซิร์ฟเวอร์</p></div>'}
+  return '<div class="pp-k">'+Object.keys(G).map(k=>'<div style="border-left-color:'+G[k].col+'"><b>'+V.filter(v=>gk(v)===k).length+'</b>'+G[k].ic+' '+G[k].n+'</div>').join('')+'</div>'+dhfSum()+trackH()
+  +'<div class="pp-card"><h5>ประวัติการเยี่ยม ('+L.length+' ครั้ง)</h5><div class="pp-r"><button type="button" class="pp-chip'+(S.hf==='all'?' on':'')+'" onclick="ppHf(\'all\')">ทุกกลุ่ม</button>'+Object.keys(G).map(k=>'<button type="button" class="pp-chip'+(S.hf===k?' on':'')+'" onclick="ppHf(\''+k+'\')">'+G[k].ic+' '+G[k].n+'</button>').join('')+'</div><div class="pp-r"><button type="button" class="pp-b pri" onclick="ppExp(\'codes\')">⬇ ส่งออกไฟล์รหัส (ICD-10 / ICD-9-CM / COMMUNITY_SERVICE)</button><button type="button" class="pp-b" onclick="ppExp(\'visit\')">⬇ ส่งออกสรุปการเยี่ยม + SOAP</button><button type="button" class="pp-b" onclick="ppBak()">💾 สำรองข้อมูล (JSON)</button><label class="pp-b">นำเข้าข้อมูลสำรอง <input type="file" accept=".json" style="display:none" onchange="ppRes(this)"></label></div><div style="overflow-x:auto"><table><tr><th>วันที่</th><th>กลุ่ม</th><th>HN</th><th>ชื่อ</th><th>ผู้ให้บริการ</th><th>รหัส</th><th>แฟ้ม</th><th></th></tr>'+L.map(v=>'<tr><td>'+thD(v.date)+(v.t1?'<br><small>'+v.t1+'–'+(v.t2||'')+'</small>':'')+'</td><td>'+G[gk(v)].ic+(v.rd?' ค.'+v.rd:'')+'</td><td>'+E(v.hn)+'</td><td>'+E(v.name)+(v.addr?'<br><small>'+E(v.addr)+'</small>':'')+(v.dis||v.dsb?'<br><small>'+E([v.dis,v.dsb&&'พิการ: '+v.dsb].filter(Boolean).join(' | '))+'</small>':'')+'</td><td>'+E(v.prov||'')+'</td><td>'+E(v.codes.map(c=>c[1]).join(', '))+'</td><td><small>'+E((v.files||[]).join(', '))+'</small></td><td><button type="button" class="pp-b red" onclick="ppDelV(\''+v.id+'\')">ลบ</button></td></tr>').join('')+'</table></div><p class="pp-n">ข้อมูลเก็บในเบราว์เซอร์ของเครื่องนี้ (ใช้ออฟไลน์ได้) — สำรองข้อมูลเป็นระยะ เพราะเป็นข้อมูลส่วนบุคคลจึงไม่ส่งขึ้นเซิร์ฟเวอร์</p></div>'}
 function render(){const a=$('pp-app');if(!a)return;const T=[['visit','📝 บันทึกเยี่ยมบ้าน'],['guide','📘 คู่มือ / เกณฑ์ / รหัส'],['people','👥 รายชื่อ / นำเข้าไฟล์'],['hist','📊 ประวัติ / ติดตาม / ส่งออก']];
   a.innerHTML='<div class="pp"><style>'+css+'</style><div class="pp-t">'+T.map(t=>'<button type="button" class="pp-tb'+(S.tab===t[0]?' on':'')+'" onclick="ppTab(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div>'+(S.tab==='visit'?gbar()+visitH():S.tab==='guide'?guideH():S.tab==='people'?peopleH():histH())+'</div>';
   if(S.tab==='visit'&&S.pid){const p=P.find(x=>x.id===S.pid);if(p){$('pp-q').value=lbl(p);ppPick(lbl(p))}}}
