@@ -5079,7 +5079,136 @@ const PROV=['พยาบาลวิชาชีพ','นักวิชาก�
 const CHK=[['ประเภทสถานที่รับบริการ (SERVICE)','ต้องเลือกเป็น "2" (นอกสถานบริการ) ไม่ใช่ "1" (ในสถานบริการ)'],['ประเภทผู้ให้บริการ','เลือกรหัสเจ้าหน้าที่ตรงกับสายวิชาชีพ (พยาบาลวิชาชีพ, นักวิชาการสาธารณสุข, จนท.เวชกิจฉุกเฉิน)'],['วัน/เวลาการให้บริการ','วันที่ต้องตรงกับวันออกปฏิบัติงานจริง และเวลาต้องไม่ทับซ้อนกับบริการในสถานีอนามัย'],['เกณฑ์เวลาแม่และเด็ก (MCH)','ตรวจวันที่ในเมนูหลังคลอดให้อยู่ในช่วง 1–7, 8–15 และ 16–42 วันอย่างเคร่งครัด'],['แฟ้ม COMMUNITY_SERVICE','ผูกรหัสกิจกรรมบริการในระบบให้สอดคล้องมาตรฐาน สนย./สปสช.']];
 const PROB=[['ยา',[['กินยาครบ/ตรงเวลา','S','รับประทานยาครบตรงเวลา'],['ลืมกินยาบ่อย','S','ลืมรับประทานยาบางมื้อ'],['ปรับยาเอง','S','ปรับยาเอง'],['มียาชุด/ยาสมุนไพร','S','มีการใช้ยาชุด/ยาสมุนไพร'],['ยาเหลือค้างเยอะ','O','มียาเหลือค้าง']]],['ร่างกาย/แผล',[['เสี่ยงหกล้ม','O','เสี่ยงพลัดตกหกล้ม'],['แผลกดทับ Stage 1-2','O','แผลกดทับ Stage 1-2'],['แผลกดทับ Stage 3-4','O','แผลกดทับ Stage 3-4'],['แผลเบาหวานที่เท้า','O','แผลเบาหวานที่เท้า'],['อ่อนแรงครึ่งซีก','O','อ่อนแรงครึ่งซีก']]],['สิ่งแวดล้อม',[['ห้องน้ำลื่น/ไม่มีราวจับ','O','ห้องน้ำลื่น/ไม่มีราวจับ'],['พื้นต่างระดับ/ทางลาดชัน','O','พื้นบ้านต่างระดับ/ทางลาดชัน'],['บ้านมืดอับทึบ','O','บ้านมืดอับทึบ'],['มีลูกน้ำยุงลาย','O','พบลูกน้ำยุงลาย']]],['จิตใจ/ผู้ดูแล',[['ผู้ดูแลอ่อนล้า (Burnout)','O','ผู้ดูแลอ่อนล้า'],['อยู่คนเดียวลำพัง','O','อยู่คนเดียวลำพัง'],['2Q ผิดปกติ (เสี่ยงซึมเศร้า)','O','2Q ผิดปกติ เสี่ยงซึมเศร้า']]]];
 const items=(g,p)=>g.flatMap((x,gi)=>x[1].map((y,i)=>({id:p+gi+'_'+i,g:x[0],l:y[0],cs:y.slice(1),a:y[1],b:y[2]})));
-const css='.pp{--mc:#059669}.pp .pp-t{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.pp button.pp-tb,.pp .pp-b{padding:8px 14px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;font-size:14px;cursor:pointer}.pp .pp-tb.on,.pp .pp-b.pri{background:#059669;color:#fff;border-color:#059669}.pp .pp-b.red{color:#e11d48}.pp .pp-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin-bottom:12px}.pp h5{font-weight:700;margin-bottom:8px}.pp input,.pp select,.pp textarea{border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px;font-size:14px;max-width:100%}.pp .pp-r{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.pp .pp-chip{padding:6px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#f8fafc;font-size:13px;cursor:pointer}.pp .pp-chip.on{background:#d1fae5;border-color:#059669;color:#065f46;font-weight:600}.pp table{width:100%;font-size:13px;border-collapse:collapse}.pp td,.pp th{border-bottom:1px solid #e2e8f0;padding:5px 6px;text-align:left;vertical-align:top}.pp .pp-g{margin:8px 0}.pp .pp-g>b{display:block;font-size:13px;color:#475569;margin-bottom:4px}.pp .pp-g>div{display:flex;gap:6px;flex-wrap:wrap}.pp textarea{width:100%;min-height:170px}.pp .pp-n{font-size:12px;color:#64748b}.pp .pp-gb{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}.pp .pp-gb button{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:14px;border:2px solid #e2e8f0;background:#fff;font-weight:600;font-size:14px;cursor:pointer}.pp .pp-gb button.on{color:#fff}.pp .pp-ok{color:#059669}.pp .pp-wr{color:#e11d48}.pp .pp-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.pp .pp-k div{border-radius:14px;padding:10px 12px;background:#fff;border:1px solid #e2e8f0;border-left-width:6px}.pp .pp-k b{display:block;font-size:24px}.pp .pp-bd{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}.pp ul.pp-l{margin:4px 0 0 18px;list-style:disc;font-size:13px}';
+const css=`
+.pp{--ink:#0A2540;--mut:#4B6283;--ln:#D6E4F7;--bl:#1F6FEB;--sky:#E3EEFF;--mist:#F4F8FF;--gc:#1F6FEB;color:var(--ink)}
+.pp *{box-sizing:border-box}
+.pp button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pp button:focus-visible,.pp summary:focus-visible{outline:3px solid #6BA9FF;outline-offset:2px}
+.pp input[type=number]{-moz-appearance:textfield}.pp input[type=number]::-webkit-outer-spin-button,.pp input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.pp-t{display:flex;gap:4px;padding:4px;margin:6px 0 12px;background:#fff;border:1px solid var(--ln);border-radius:18px;overflow-x:auto;scrollbar-width:none}
+.pp-t::-webkit-scrollbar,.pp-gb::-webkit-scrollbar{display:none}
+.pp-tb{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border:0;border-radius:14px;background:transparent;color:var(--mut);font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.pp-tb.on{background:linear-gradient(135deg,#1F6FEB,#2F9BFF);color:#fff;box-shadow:0 10px 20px -12px #1F6FEB}
+.pp-hero{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.pp-hero div{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:9px 12px}
+.pp-hero b{display:block;font:700 24px/1.1 Anuphan,sans-serif}.pp-hero small{color:var(--mut);font-size:12.5px}
+.pp-hero .due b{color:#B45309}
+.pp-gb{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px;scroll-snap-type:x proximity;scrollbar-width:none}
+.pp-gb button{flex:none;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:96px;padding:10px 12px;border-radius:18px;border:1.5px solid color-mix(in srgb,var(--gc) 30%,#fff);background:#fff;color:var(--ink);font-weight:600;font-size:12.5px;line-height:1.25;text-align:center;cursor:pointer;transition:background .15s,color .15s}
+.pp-gb button.on{background:var(--gc);border-color:var(--gc);color:#fff;box-shadow:0 12px 22px -14px var(--gc)}
+.pp-gi{font-size:22px;line-height:1.1}
+.pp-gh{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-bottom:12px;border-radius:18px;background:linear-gradient(100deg,color-mix(in srgb,var(--gc) 13%,#fff),#fff 80%);border:1px solid color-mix(in srgb,var(--gc) 25%,#fff)}
+.pp-gh .pp-gi{font-size:24px;white-space:nowrap;flex:none}.pp-gh b{display:block;font:700 16px/1.3 Anuphan,sans-serif}.pp-gh small{display:block;color:var(--mut);font-size:12.5px;line-height:1.5;margin-top:2px}
+.pp-vf{scroll-margin-top:72px}
+.pp-sp{list-style:none;display:flex;margin:0 0 12px;padding:0}
+.pp-sp li{flex:1;position:relative;text-align:center}
+.pp-sp li:not(:last-child)::after{content:"";position:absolute;top:19px;left:calc(50% + 22px);right:calc(-50% + 22px);height:3px;border-radius:3px;background:var(--ln)}
+.pp-sp li:has(.done):not(:last-child)::after{background:var(--gc)}
+.pp-sd{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;background:none;border:0;padding:0;cursor:pointer;color:var(--mut)}
+.pp-dot{position:relative;z-index:1;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid var(--ln);font-size:14px;transition:all .2s}
+.pp-sd em{font-style:normal;font-size:11.5px;font-weight:600;line-height:1.2}
+.pp-sd.cur{color:var(--ink)}
+.pp-sd.cur .pp-dot{background:var(--gc);border-color:var(--gc);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--gc) 20%,transparent)}
+.pp-sd.done .pp-dot{background:color-mix(in srgb,var(--gc) 14%,#fff);border-color:var(--gc);color:var(--gc)}
+.pp-step{display:none;background:#fff;border:1px solid var(--ln);border-radius:22px;padding:16px;margin-bottom:12px;scroll-margin-top:72px}
+.pp-step.cur{display:block;animation:ppIn .25s ease}
+@keyframes ppIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pp-sh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 12px;font:700 17px/1.3 Anuphan,sans-serif}.pp-sh small{font-size:12.5px;font-weight:400;line-height:1.4;color:var(--mut)}
+.pp input,.pp select,.pp textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid #CBDDF5;border-radius:14px;padding:0 14px;min-height:50px;width:100%;max-width:100%}
+.pp textarea{padding:12px 14px;min-height:210px;line-height:1.65;resize:vertical}
+.pp input:focus,.pp select:focus,.pp textarea:focus{border-color:var(--bl);box-shadow:0 0 0 4px rgba(31,111,235,.16);outline:none}
+.pp-f{display:block;margin:0 0 12px}.pp-f>span{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:5px}
+.pp-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pp-g2>*{min-width:0}.pp-vg>*{min-width:0}
+.pp input,.pp select,.pp textarea,.pp-chip{scroll-margin-bottom:110px}
+.pp-srch{position:relative;display:flex;align-items:center}
+.pp-srch>i{position:absolute;left:16px;color:#7C93B3;pointer-events:none}
+.pp .pp-srch input{padding-left:44px;padding-right:58px;min-height:56px;font-size:17px;border-radius:18px}
+.pp-mic{position:absolute;right:6px;width:44px;height:44px;border-radius:14px;border:0;background:var(--sky);color:var(--bl);font-size:17px;cursor:pointer}
+.pp-mic.rec{background:#e11d48;color:#fff;animation:ppPulse 1.2s infinite}
+@keyframes ppPulse{0%{box-shadow:0 0 0 0 rgba(225,29,72,.5)}100%{box-shadow:0 0 0 14px rgba(225,29,72,0)}}
+.pp-sg{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.pp-sg button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:10px 14px;min-height:56px;border-radius:14px;border:1px solid var(--ln);background:#fff;text-align:left;cursor:pointer;color:var(--ink)}
+.pp-sg button:active{background:var(--sky)}.pp-sg b{font-size:15.5px}.pp-sg small{color:var(--mut);font-size:12.5px}.pp-sg0{padding:8px 4px}
+.pp-qr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.pp-qr small{color:var(--mut);font-size:12px;margin-right:2px}
+.pp-qc{min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--ln);background:var(--mist);font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-qc.due{background:#FFF4DD;border-color:#F3C77A;color:#8A5A00}
+.pp-pt:empty{display:none}
+.pp-pt{margin:10px 0 12px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--gc) 7%,#fff);border:1px solid color-mix(in srgb,var(--gc) 30%,#fff);border-left:6px solid var(--gc);font-size:13.5px;line-height:1.75}
+.pp-pt b:first-child{font:700 16px Anuphan,sans-serif}
+.pp-warn{margin:8px 0 12px;padding:10px 12px;border-radius:14px;background:#FFF4DD;color:#8A5A00;font-size:13.5px}
+.pp-tm{display:flex;gap:6px;min-width:0}.pp .pp-tm input{flex:1 1 0;width:auto;min-width:0;padding:0 8px}.pp-tm button{flex:none;min-height:50px;padding:0 10px;border-radius:14px;border:1.5px solid #CBDDF5;background:var(--mist);color:var(--bl);font-weight:600;font-size:13.5px;cursor:pointer}
+.pp-gps{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pp-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;border:1.5px solid #CBDDF5;background:#fff;color:var(--ink);font-size:15px;font-weight:600;cursor:pointer;transition:transform .1s}
+.pp-b:active{transform:scale(.98)}
+.pp-b.pri{background:linear-gradient(135deg,#1F6FEB,#2F9BFF);border-color:transparent;color:#fff;box-shadow:0 12px 22px -14px #1F6FEB}
+.pp-b.red{color:#be123c;border-color:#F8C5CF;min-height:40px;padding:0 14px;font-size:13.5px}
+.pp-b.big{width:100%;min-height:54px;font-size:16px}
+.pp-vg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.pp-vt{display:block;padding:10px 12px;border-radius:16px;background:var(--mist);border:1px solid var(--ln)}
+.pp-vt>span{display:block;font-size:12.5px;font-weight:600;color:var(--mut);margin-bottom:4px}
+.pp-vt>div{display:flex;align-items:center;gap:6px}
+.pp .pp-vt input{min-height:54px;font:700 22px/1 Anuphan,sans-serif;text-align:center;padding:0 6px;border-radius:12px}
+.pp-vt em{font-style:normal;font-size:12px;color:var(--mut);flex:none;max-width:72px;line-height:1.2}
+.pp-vt.bp{grid-column:1/-1}.pp-vt.bp b{font-size:24px;color:var(--mut)}
+.pp-q{min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--ln);background:#fff;color:var(--bl);font-weight:600;font-size:13px;cursor:pointer}
+.pp-vt .pp-q{margin-top:8px}.pp-qk{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pp-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.pp-seg label{display:block;position:relative}
+.pp .pp-seg input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;min-height:0}
+.pp-seg span{display:grid;place-items:center;min-height:56px;padding:6px;border-radius:14px;border:1.5px solid #CBDDF5;background:#fff;font-size:13.5px;font-weight:600;text-align:center;cursor:pointer}
+.pp-seg input:checked+span{background:var(--gc);border-color:var(--gc);color:#fff}
+.pp-seg input:focus-visible+span{outline:3px solid #6BA9FF}
+.pp-g{margin:12px 0}.pp-g>b{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}.pp-g>div{display:flex;flex-wrap:wrap;gap:8px}
+.pp-chip{min-height:46px;padding:8px 14px;border-radius:999px;border:1.5px solid #CBDDF5;background:#fff;color:var(--ink);font-size:14.5px;line-height:1.3;cursor:pointer;text-align:left;transition:background .12s,border-color .12s}
+.pp-chip.on{background:color-mix(in srgb,var(--gc) 13%,#fff);border-color:var(--gc);font-weight:600;box-shadow:inset 0 0 0 1px var(--gc)}
+.pp-chip.on::before{content:"✓ ";color:var(--gc);font-weight:700}.pp-chip small{color:var(--mut)}
+.pp-ai{padding:14px;border-radius:20px;background:linear-gradient(135deg,#F4F1FF,#EAF6FF);border:1px solid #D9D5FA;margin-bottom:12px}
+.pp-ai-h{display:flex;gap:10px;align-items:center;margin-bottom:10px}.pp-ai-h b{display:block;font:700 15.5px Anuphan,sans-serif}.pp-ai-h small{color:var(--mut);font-size:12.5px;line-height:1.4}
+.pp-spark{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#7C5CFC,#22C7F0)}
+.pp-tbx{display:flex;gap:8px;margin:8px 0}.pp-tbx .pp-b{flex:1;min-height:46px;font-size:14px;padding:0 10px}
+.pp-tbx .pp-mic{position:static;width:auto;flex:none;padding:0 16px;min-height:46px;border-radius:14px;font-size:15px}
+.pp-chk{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.pp-chk div{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;font-size:13.5px;line-height:1.5}
+.pp-chk .w{background:#FFF1F2;color:#9F1239}.pp-chk .o{background:#ECFDF5;color:#065F46}.pp-chk i{margin-top:3px}
+.pp-ch{font:700 14px Anuphan,sans-serif;margin:14px 0 4px}
+.pp-cr{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:8px 0;border-bottom:1px solid #EAF1FC;font-size:13.5px}
+.pp-cr b{color:#1457D6;white-space:nowrap}.pp-cr em{grid-column:1/-1;font-style:normal;font-size:11.5px;color:var(--mut)}
+.pp-bar{position:sticky;bottom:0;z-index:30;display:flex;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));margin:0 -4px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--ln);border-radius:20px 20px 0 0;box-shadow:0 -14px 30px -22px rgba(10,37,64,.55)}
+.pp-bar .pp-b{min-height:50px;flex:none}
+.pp-rdy{flex:1;min-width:0;min-height:50px;border-radius:14px;border:0;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;line-height:1.25;text-align:center}
+.pp-rdy.ok{background:#E4F8EE;color:#0B6B3E}.pp-rdy.w{background:#FFF4DD;color:#8A5A00}
+#pp-sv{display:none}.pp-bar[data-last="1"] #pp-sv{display:inline-flex}.pp-bar[data-last="1"] #pp-go{display:none}.pp-bar[data-first="1"] #pp-bk{display:none}
+#pp-bk{padding:0 16px}
+.pp-card{background:#fff;border:1px solid var(--ln);border-radius:20px;padding:16px;margin-bottom:12px}
+.pp-card h5{font:700 16px/1.35 Anuphan,sans-serif;margin:0 0 8px}
+.pp-n{font-size:12.5px;color:var(--mut);line-height:1.6}.pp-wr{color:#be123c}.pp-ok{color:#059669}
+.pp-r{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.pp table{width:100%;font-size:13px;border-collapse:collapse}.pp td,.pp th{border-bottom:1px solid #E6EFFB;padding:6px 8px;text-align:left;vertical-align:top}.pp th{background:var(--mist);color:var(--mut);font-weight:600}
+.pp ul.pp-l{margin:4px 0 0 18px;list-style:disc;font-size:13.5px;line-height:1.7}
+.pp-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.pp-k div{border-radius:16px;padding:10px 12px;background:#fff;border:1px solid var(--ln);border-left-width:6px;font-size:13px}.pp-k b{display:block;font:700 24px/1.2 Anuphan,sans-serif}
+.pp-bd{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.pp-drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 14px;margin:10px 0;border:2px dashed #9CC3FA;border-radius:18px;background:var(--mist);text-align:center;cursor:pointer;font-weight:600;color:var(--bl)}
+.pp-drop i{font-size:26px}.pp .pp-drop input{display:none}
+.pp-fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+.pp-pr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #EAF1FC}.pp-pr>div{flex:1;min-width:0}.pp-pr b{display:block;font-size:15px}.pp-pr small{color:var(--mut);font-size:12.5px;line-height:1.5}
+.pp-vl{display:flex;flex-direction:column;gap:10px}
+.pp-vc{background:#fff;border:1px solid var(--ln);border-left:6px solid var(--gc);border-radius:16px;padding:12px 14px}
+.pp-vc header{display:flex;gap:10px;align-items:flex-start}.pp-vc header>div{flex:1;min-width:0}.pp-vc header b{display:block;font-size:15px}
+.pp-vc small,.pp-vc time{color:var(--mut);font-size:12.5px}.pp-vc time{text-align:right;flex:none}
+.pp-vc code{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:8px;background:var(--sky);color:#1457D6;font-size:12.5px}
+.pp-vc details{margin-top:6px}.pp-vc summary{cursor:pointer;font-size:13px;color:var(--bl);font-weight:600}
+.pp-vc pre{white-space:pre-wrap;font-size:13px;line-height:1.6;font-family:inherit;background:var(--mist);padding:10px;border-radius:12px;margin:6px 0 0}
+.pp-vc footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+details.pp-gd{padding:0;overflow:hidden;border-left:6px solid var(--gc)}
+details.pp-gd>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;font:700 15.5px/1.35 Anuphan,sans-serif}
+details.pp-gd>summary::-webkit-details-marker{display:none}details.pp-gd>summary::after{content:"\\f078";font-family:"Font Awesome 6 Free";font-weight:900;margin-left:auto;color:var(--mut);font-size:12px;transition:transform .2s}
+details.pp-gd[open]>summary::after{transform:rotate(180deg)}details.pp-gd>div{padding:0 16px 16px}
+@media(max-width:640px){.pp-bar{padding-right:84px}#pp-bk span{display:none}.pp-sd em{font-size:11px}}
+@media(max-width:340px){.pp-g2{grid-template-columns:1fr}}
+@media(min-width:900px){.pp-vf{max-width:820px;margin:0 auto}.pp-step{display:block}#pp-bk,#pp-go{display:none!important}#pp-sv{display:inline-flex!important}.pp-bar{border-radius:18px;bottom:8px;border:1px solid var(--ln);margin:0}}
+@media(prefers-reduced-motion:reduce){.pp-step.cur,.pp-mic.rec{animation:none}.pp *{transition:none!important}}
+`;
 let S={tab:'visit',g:'mch',pid:'',opt:{M:1,B:1},prob:{},act:{},adl:'',gps:null,hf:'all'},P=[],V=[];
 function csv(t,sep){sep=sep||',';const r=[];let row=[],c='',q=false;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}else if(h=='"'&&c==='')q=true;else if(h==sep){row.push(c);c=''}else if(h=='\n'||h=='\r'){if(h=='\r'&&t[i+1]=='\n')i++;row.push(c);r.push(row);row=[];c=''}else c+=h}if(c||row.length){row.push(c);r.push(row)}return r.filter(x=>x.some(y=>y.trim()))}
 function csvSep(t){const l=String(t).replace(/^\uFEFF/,'').split(/\r?\n/,1)[0]||'',n=ch=>l.split(ch).length-1,c=[['|',n('|')],['\t',n('\t')],[';',n(';')],[',',n(',')]].sort((a,b)=>b[1]-a[1])[0];return c[1]>0?c[0]:','}
@@ -5157,15 +5286,14 @@ function calc(){
   if(date>today())warn.push('วันที่เยี่ยมเป็นวันในอนาคต (ต้องตรงกับวันออกปฏิบัติงานจริง)');
   return {soap,dx,svc,warn,ck,adl:adl?adl[0]:'',rd:+g('pp-rd')||''};
 }
-window.ppGen=function(){const c=calc();$('pp-soap').value=c.soap;const G0=G[S.g];
-  $('pp-codes').innerHTML='<table><tr><th>แฟ้ม</th><th>รหัส</th><th>คำอธิบาย</th></tr>'+c.dx.concat(c.svc).map(r=>'<tr><td>'+E(r[0])+'</td><td>'+E(r[1])+'</td><td>'+E(r[2])+'</td></tr>').join('')+'</table><p class="pp-n">แฟ้ม 43 แฟ้มที่เกี่ยวข้อง: <b>'+G0.files.join(', ')+'</b></p><ul class="pp-l">'+c.warn.map(w=>'<li class="pp-wr">⚠ '+E(w)+'</li>').join('')+c.ck.map(w=>'<li class="pp-ok">✓ '+E(w)+'</li>').join('')+'</ul><p class="pp-n">ตรวจเทียบกับตารางรหัสของ JHCIS ที่ใช้จริงก่อนส่งเบิก</p>'};
-window.ppT=function(el,k,id){S[k][id]=!S[k][id];el.classList.toggle('on')};
-window.ppO=function(el,c){S.opt[c]=!S.opt[c];el.classList.toggle('on')};
-window.ppAdl=function(v){S.adl=v;document.querySelectorAll('[name=pp-adl]').forEach(r=>r.checked=r.value===v)};
+
+window.ppT=function(el,k,id){S[k][id]=!S[k][id];el.classList.toggle('on');ppLiveD()};
+window.ppO=function(el,c){S.opt[c]=!S.opt[c];el.classList.toggle('on');ppLiveD()};
+window.ppAdl=function(v){S.adl=v;document.querySelectorAll('[name=pp-adl]').forEach(r=>r.checked=r.value===v);ppLiveD()};
 window.ppSc=function(v){if(v==='')return;v=+v;if(v>=12)ppAdl('สังคม');else if(v>=5)ppAdl('บ้าน');else if(v>=0)ppAdl('เตียง')};
 window.ppNorm=function(){$('pp-sys').value=120;$('pp-dia').value=80};
 window.ppGps=function(){if(!navigator.geolocation){alert('อุปกรณ์ไม่รองรับ GPS');return}$('pp-gt').textContent='กำลังหาพิกัด...';navigator.geolocation.getCurrentPosition(p=>{S.gps={lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6)};$('pp-gt').textContent='📍 '+S.gps.lat+', '+S.gps.lon},()=>{$('pp-gt').textContent='ขอพิกัดไม่สำเร็จ (ตรวจสอบสิทธิ์ตำแหน่ง)'},{enableHighAccuracy:true,timeout:15000})};
-window.ppG=function(k){S.g=k;S.opt=k==='mch'?{M:1,B:1}:k==='pal'?{Z515:1}:k==='dhf'?{Z718:1}:{};S.prob={};S.act={};S.adl='';render()};
+window.ppG=function(k){S.g=k;S.opt=k==='mch'?{M:1,B:1}:k==='pal'?{Z515:1}:k==='dhf'?{Z718:1}:{};S.prob={};S.act={};S.adl='';S.step=0;render()};
 window.ppRdAuto=function(){const r=rdOf($('pp-dlv').value,$('pp-dt').value);if(r&&r.r)$('pp-rd').value=r.r;const hint=$('pp-rh');if(hint)hint.textContent=r?'วันที่ '+r.n+' หลังคลอด'+(r.r?' → ครั้งที่ '+r.r:' (นอกช่วง 1–42)'):''};
 window.ppPick=function(v){v=v.trim();const p=P.find(x=>lbl(x)===v)||P.find(x=>x.hn===v||x.cid===v)||P.find(x=>v.length>1&&x.name.includes(v));S.pid=p?p.id:'';const info=$('pp-info');if(!p){info.textContent=v?'ไม่พบรายชื่อ — นำเข้าไฟล์หรือเพิ่มในแท็บ "รายชื่อ"':'';return}
   const d=disOf(p.dis);if(S.g==='ncd'||S.g==='ltc')['HT','DM','Stroke','CKD'].forEach(c=>{if(G[S.g].opt.some(o=>o[0]===c))S.opt[c]=!!d[c]});
@@ -5176,7 +5304,7 @@ window.ppSave=function(){if(!S.pid){alert('กรุณาเลือกผู�
   if(c.warn.length&&!confirm('พบข้อควรตรวจสอบก่อนบันทึก:\n• '+c.warn.join('\n• ')+'\n\nต้องการบันทึกต่อหรือไม่?'))return;
   if(S.g==='mch'&&g('pp-dlv')){p.dlv=g('pp-dlv');sv(K1,P)}
   V.unshift({id:'v'+Date.now(),grp:S.g,date:g('pp-dt'),t1:g('pp-t1'),t2:g('pp-t2'),prov:g('pp-pv'),place:g('pp-pl'),rd:c.rd,pid:p.id,hn:p.hn,cid:p.cid,name:p.name,addr:p.addr||'',dis:p.dis||'',dsb:p.dsb||'',lat:S.gps?S.gps.lat:'',lon:S.gps?S.gps.lon:'',sys:g('pp-sys'),dia:g('pp-dia'),pr:g('pp-pr'),tp:g('pp-tp'),dtx:g('pp-dtx'),wt:g('pp-wt'),ht:g('pp-ht'),wc:g('pp-wc'),cs:g('pp-cs'),cl:g('pp-cl'),lv:g('pp-lv'),hid:p.hid||'',adl:c.adl,sc:g('pp-sc')||g('pp-pn'),nx:g('pp-nx'),soap:g('pp-soap')||c.soap,codes:c.dx.concat(c.svc),files:G[S.g].files});
-  if(sv(K2,V)){alert('บันทึกการเยี่ยมบ้านแล้ว (เก็บในเครื่องนี้)');ppG(S.g)}};
+  if(sv(K2,V)){S.pid='';S.gps=null;if(typeof showToast==='function')showToast('บันทึกการเยี่ยมบ้านแล้ว');else alert('บันทึกการเยี่ยมบ้านแล้ว (เก็บในเครื่องนี้)');ppG(S.g);const f=$('pp-vf');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})}};
 window.ppTab=function(t){S.tab=t;render()};
 window.ppHf=function(k){S.hf=k;render()};
 window.ppImp=function(inp){const fl=[...inp.files];if(!fl.length)return;if(fl.some(f=>/\.xls/i.test(f.name))){alert('กรุณาบันทึกไฟล์ Excel เป็น CSV UTF-8 ก่อนนำเข้า');inp.value='';return}
@@ -5246,26 +5374,110 @@ window.ppRes=function(inp){const f=inp.files[0];if(!f)return;const r=new FileRea
 window.ppCopy=function(){const t=$('pp-soap');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}$('pp-cp').textContent='คัดลอกแล้ว ✓';setTimeout(()=>{const e=$('pp-cp');if(e)e.textContent='📋 คัดลอกข้อความ'},1500)};
 // ---------- หน้าจอ ----------
 function chips(g,k,p){const m=items(g,p).reduce((a,x)=>{(a[x.g]=a[x.g]||[]).push(x);return a},{});return Object.keys(m).map(n=>'<div class="pp-g"><b>'+E(n)+'</b><div>'+m[n].map(x=>'<button type="button" class="pp-chip'+(S[k][x.id]?' on':'')+'" onclick="ppT(this,\''+k+'\',\''+x.id+'\')">'+E(x.l)+'</button>').join('')+'</div></div>').join('')}
-function gbar(){return '<div class="pp-gb">'+Object.keys(G).map(k=>'<button type="button" class="'+(S.g===k?'on':'')+'" style="'+(S.g===k?'background:'+G[k].col+';border-color:'+G[k].col:'border-color:'+G[k].col+'55')+'" onclick="ppG(\''+k+'\')">'+G[k].ic+' '+G[k].n+'</button>').join('')+'</div>'}
-function visitH(){const k=S.g,g=G[k],num=(id,l,w)=>l+' <input id="pp-'+id+'" type="number" style="width:'+(w||80)+'px"> ';
-  const ex=g.ex.map(x=>num(x[0],x[1],100)).join('');
-  const c1='<div class="pp-card"><h5>1) ระบุตัวบุคคล วัน–เวลา ผู้ให้บริการ</h5><div class="pp-r"><input id="pp-q" list="pp-dl" placeholder="พิมพ์ HN / CID / ชื่อ แล้วเลือก" style="min-width:260px" onchange="ppPick(this.value)"><datalist id="pp-dl">'+P.map(p=>'<option value="'+E(lbl(p))+'">').join('')+'</datalist></div><div class="pp-r">วันที่ <input id="pp-dt" type="date" value="'+today()+'" onchange="'+(k==='mch'?'ppRdAuto()':'')+'"> เริ่ม <input id="pp-t1" type="time"> ถึง <input id="pp-t2" type="time"> ผู้ให้บริการ <select id="pp-pv"><option value="">— เลือก —</option>'+PROV.map(x=>'<option>'+x+'</option>').join('')+'</select> สถานที่ <select id="pp-pl"><option value="2">2 = นอกสถานบริการ (เยี่ยมบ้าน/รหัส 02)</option><option value="1">1 = ในสถานบริการ</option></select></div><div class="pp-r"><button type="button" class="pp-b" onclick="ppGps()">📍 ปักหมุดพิกัดปัจจุบัน</button><span id="pp-gt" class="pp-n">'+(S.gps?'📍 '+S.gps.lat+', '+S.gps.lon:'')+'</span></div><div id="pp-info" class="pp-n"></div>'+(P.length?'':'<p class="pp-n pp-wr">ยังไม่มีรายชื่อ — ไปแท็บ "รายชื่อ / นำเข้าไฟล์"</p>')+'<div class="pp-g"><b>ข้อมูลทางคลินิก / รหัสโรคที่ใช้บันทึก (แตะเพื่อเลือก)</b><div>'+g.opt.map(o=>'<button type="button" data-o="'+o[0]+'" class="pp-chip'+(S.opt[o[0]]?' on':'')+'" onclick="ppO(this,\''+o[0]+'\')">'+E(o[1])+(o[2]?' <small>('+o[2]+')</small>':'')+'</button>').join('')+'</div></div><div class="pp-r">รหัส ICD-10 โรคร่วมเพิ่มเติม <input id="pp-xdx" placeholder="'+(k==='pal'?'เช่น รหัสโรคมะเร็งที่ผู้ป่วยเป็น':'เช่น N18.9, E11.9')+'" style="min-width:200px"></div></div>';
+const GS={mch:'แม่–เด็กหลังคลอด',ltc:'สูงอายุพึ่งพิง / พิการ',ncd:'โรคเรื้อรัง',pal:'ประคับประคอง',risk:'กลุ่มเสี่ยง NCD',dhf:'ลูกน้ำยุงลาย'};
+function gbar(){return '<div class="pp-gb" role="tablist" aria-label="เลือกกลุ่มเยี่ยม">'+Object.keys(G).map(k=>{const g=G[k],on=S.g===k;return `<button type="button" role="tab" aria-selected="${on}" class="${on?'on':''}" style="--gc:${g.col}" onclick="ppG('${k}')"><span class="pp-gi">${g.ic}</span><span>${GS[k]}</span></button>`}).join('')+'</div>'}
+function stepsOf(){return S.g==='mch'?[['ผู้รับบริการ','fa-user-check'],['ตรวจวัด','fa-heart-pulse'],['กิจกรรม','fa-hand-holding-medical'],['สรุป','fa-wand-magic-sparkles']]:[['ผู้รับบริการ','fa-user-check'],['ตรวจวัด','fa-heart-pulse'],['ปัญหาที่พบ','fa-triangle-exclamation'],['กิจกรรม','fa-hand-holding-medical'],['สรุป','fa-wand-magic-sparkles']]}
+function lastPerPid(){const seen={},r=[];V.forEach(v=>{if(v.pid&&!seen[v.pid]){seen[v.pid]=1;r.push(v)}});return r}
+function statH(){const t=today(),ym=t.slice(0,7),d=V.filter(v=>v.date===t).length,m=V.filter(v=>(v.date||'').slice(0,7)===ym).length,due=lastPerPid().filter(v=>v.nx&&v.nx<=t).length;
+  return `<div class="pp-hero"><div><b>${d}</b><small>เยี่ยมวันนี้</small></div><div><b>${m}</b><small>เดือนนี้</small></div><div class="due"><b>${due}</b><small>ถึงกำหนดนัด</small></div></div>`}
+function quickH(){const g=S.g,t=today(),due=[],rec=[],seen={};
+  V.forEach(v=>{if((v.grp||'ltc')!==g||!v.pid||seen[v.pid])return;seen[v.pid]=1;const p=P.find(x=>x.id===v.pid);if(!p)return;(v.nx&&v.nx<=t?due:rec).push(p)});
+  const d=due.slice(0,4),L=d.map(p=>[p,1]).concat(rec.slice(0,6-d.length).map(p=>[p,0]));if(!L.length)return '';
+  return '<div class="pp-qr"><small>เลือกเร็ว</small>'+L.map(a=>`<button type="button" class="pp-qc${a[1]?' due':''}" onclick="ppSel('${a[0].id}')">${a[1]?'<i class="fa-solid fa-bell"></i> ':''}${E(a[0].name)}</button>`).join('')+'</div>'}
+function visitH(){const k=S.g,g=G[k],ST=stepsOf(),n=ST.length;if(S.step==null||S.step>=n)S.step=0;
+  const num=(id,l,u)=>`<label class="pp-vt"><span>${l}</span><div><input id="pp-${id}" type="number" step="any" inputmode="decimal" enterkeyhint="next" placeholder="–"><em>${u||''}</em></div></label>`;
+  const ex=g.ex.map(x=>{const m=/\((.*)\)\s*$/.exec(x[1]);return num(x[0],E(x[1].replace(/\s*\(.*\)\s*$/,'')),m?E(m[1]):'')}).join('');
   let spec='';
-  if(k==='mch')spec='<div class="pp-r">วันคลอด <input id="pp-dlv" type="date" onchange="ppRdAuto()"> เยี่ยมครั้งที่ <select id="pp-rd"><option value="">—</option>'+RD.map(r=>'<option value="'+r[0]+'">ครั้งที่ '+r[0]+' ('+r[4]+')</option>').join('')+'</select> <span id="pp-rh" class="pp-n"></span></div>';
-  if(k==='ltc')spec='<div class="pp-r">'+ADL.map(a=>'<label><input type="radio" name="pp-adl" value="'+a[0]+'"'+(S.adl===a[0]?' checked':'')+' onchange="ppAdl(this.value)"> '+a[1]+'</label>').join(' ')+'</div>';
-  if(k==='dhf')spec='<div class="pp-r">ผลสำรวจบ้านหลังนี้ <select id="pp-lv"><option value="">— เลือก —</option><option>พบลูกน้ำ</option><option>ไม่พบลูกน้ำ</option></select></div>';
-  if(k==='risk')spec='<div class="pp-r">เงื่อนไขการเจาะ DTX <select id="pp-fs"><option value="">— ไม่ได้เจาะ/ไม่ระบุ —</option><option>งดอาหาร ≥ 8 ชม.</option><option>ไม่ได้งดอาหาร</option></select></div>';
-  if(k==='ncd')spec='<div class="pp-r">ผลตรวจเท้า <select id="pp-ft"><option value="">— ไม่ได้ตรวจ —</option><option>ปกติ</option><option>เสี่ยงต่ำ</option><option>เสี่ยงสูง</option><option>มีแผล</option></select></div>';
-  const c2='<div class="pp-card"><h5>2) สัญญาณชีพและข้อมูลตรวจเฉพาะกลุ่ม</h5><div class="pp-r">BP <input id="pp-sys" type="number" style="width:70px"> / <input id="pp-dia" type="number" style="width:70px"> mmHg <button type="button" class="pp-b" onclick="ppNorm()">ปกติ 120/80</button> '+num('pr','PR',70)+num('tp','Temp °C',70)+'</div><div class="pp-r">'+ex+'</div>'+spec+'</div>';
-  const c3=k==='mch'?'':'<div class="pp-card"><h5>3) ปัญหาที่พบ <span class="pp-n">(ปกติไม่ต้องติ๊ก)</span></h5>'+chips(PL(k),'prob','p')+'</div>';
-  const c4='<div class="pp-card"><h5>4) กิจกรรมที่ให้ <span class="pp-n">('+E(g.n)+')</span></h5>'+chips(g.act,'act','a')+'<div class="pp-r">นัดเยี่ยมซ้ำ <input id="pp-nx" type="date" value="'+plus(k==='mch'?7:14)+'"></div></div>';
-  const c5='<div class="pp-card"><h5>5) สรุป Auto-SOAP รหัส และเช็กลิสต์ก่อนบันทึก</h5><div class="pp-r"><button type="button" class="pp-b pri" onclick="ppGen()">⚡ สร้าง SOAP + รหัส</button><button type="button" id="pp-cp" class="pp-b" onclick="ppCopy()">📋 คัดลอกข้อความ</button><button type="button" class="pp-b pri" onclick="ppSave()">💾 บันทึก</button></div><textarea id="pp-soap" placeholder="กด \'สร้าง SOAP + รหัส\' (แก้ไขข้อความได้ก่อนบันทึก)"></textarea><div id="pp-codes"></div></div>';
-  return '<p class="pp-n" style="margin:0 0 6px">'+E(g.sub)+'</p>'+c1+c2+c3+c4+c5}
-function guideH(){return Object.keys(G).map(k=>{const g=G[k];return '<div class="pp-card" style="border-left:6px solid '+g.col+'"><h5>'+g.ic+' '+E(g.n)+'</h5><p class="pp-n">'+E(g.sub)+'</p><b class="pp-n">กิจกรรมที่ทำ</b><ul class="pp-l">'+g.act.map(a=>'<li><b>'+E(a[0])+':</b> '+a[1].map(x=>E(x[0])).join(' • ')+'</li>').join('')+'</ul><b class="pp-n">การบันทึกใน JHCIS</b><ul class="pp-l">'+g.jh.map(x=>'<li>'+E(x)+'</li>').join('')+'</ul>'+(g.cx?'<b class="pp-n">ข้อควรระวัง</b><ul class="pp-l">'+g.cx.map(x=>'<li class="pp-wr">⚠ '+E(x)+'</li>').join('')+'</ul>':'')+'<b class="pp-n">รหัสที่ใช้</b><div style="overflow-x:auto"><table><tr><th>ชนิด</th><th>รหัส</th><th>คำอธิบาย</th></tr>'+codeRows(k).map(r=>'<tr><td>'+E(r[0])+'</td><td><b>'+E(r[1])+'</b></td><td>'+E(r[2])+'</td></tr>').join('')+'</table></div><p class="pp-n">แฟ้ม 43 แฟ้มที่เกี่ยวข้อง: <b>'+g.files.join(', ')+'</b></p></div>'}).join('')
+  if(k==='mch')spec=`<div class="pp-g2"><label class="pp-f"><span>วันคลอด</span><input id="pp-dlv" type="date" onchange="ppRdAuto()"></label><label class="pp-f"><span>เยี่ยมครั้งที่</span><select id="pp-rd"><option value="">—</option>${RD.map(r=>`<option value="${r[0]}">ครั้งที่ ${r[0]} (${r[4]})</option>`).join('')}</select></label></div><div id="pp-rh" class="pp-n"></div>`;
+  if(k==='ltc')spec=`<div class="pp-f"><span>ระดับ ADL</span><div class="pp-seg">${ADL.map(a=>`<label><input type="radio" name="pp-adl" value="${a[0]}"${S.adl===a[0]?' checked':''} onchange="ppAdl(this.value)"><span>${a[1]}</span></label>`).join('')}</div></div>`;
+  if(k==='dhf')spec=`<label class="pp-f"><span>ผลสำรวจบ้านหลังนี้</span><select id="pp-lv"><option value="">— เลือก —</option><option>พบลูกน้ำ</option><option>ไม่พบลูกน้ำ</option></select></label>`;
+  if(k==='risk')spec=`<label class="pp-f"><span>เงื่อนไขการเจาะ DTX</span><select id="pp-fs"><option value="">— ไม่ได้เจาะ/ไม่ระบุ —</option><option>งดอาหาร ≥ 8 ชม.</option><option>ไม่ได้งดอาหาร</option></select></label>`;
+  if(k==='ncd')spec=`<label class="pp-f"><span>ผลตรวจเท้า</span><select id="pp-ft"><option value="">— ไม่ได้ตรวจ —</option><option>ปกติ</option><option>เสี่ยงต่ำ</option><option>เสี่ยงสูง</option><option>มีแผล</option></select></label>`;
+  const lastProv=(()=>{try{return localStorage.getItem('rpst_pp_prov')||''}catch(e){return ''}})();
+  const sec=[];
+  sec.push(`<section class="pp-step" data-s="0"><h4 class="pp-sh">ผู้รับบริการ <small>ค้นหาแล้วแตะชื่อ</small></h4>
+<div class="pp-f"><div class="pp-srch"><i class="fa-solid fa-magnifying-glass"></i><input id="pp-q" type="search" autocomplete="off" enterkeyhint="search" aria-label="ค้นหาผู้รับบริการ" placeholder="พิมพ์ชื่อ / HN / CID" oninput="ppSg(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();ppSgFirst()}"><button type="button" class="pp-mic" data-mic="pp-q" onclick="ppVoice('pp-q')" aria-label="พูดชื่อผู้รับบริการ"><i class="fa-solid fa-microphone"></i></button></div><div id="pp-sg" class="pp-sg"></div>${quickH()}</div>
+<div id="pp-info" class="pp-pt" aria-live="polite"></div>${P.length?'':'<p class="pp-warn">ยังไม่มีรายชื่อ — ไปแท็บ “รายชื่อ” เพื่อนำเข้าไฟล์จาก JHCIS</p>'}
+<div class="pp-g2"><label class="pp-f"><span>วันที่เยี่ยม</span><input id="pp-dt" type="date" value="${today()}" onchange="${k==='mch'?'ppRdAuto()':''}"></label>
+<label class="pp-f"><span>ผู้ให้บริการ</span><select id="pp-pv"><option value="">— เลือก —</option>${PROV.map(x=>`<option${x===lastProv?' selected':''}>${x}</option>`).join('')}</select></label></div>
+<div class="pp-g2"><div class="pp-f"><span>เวลาเริ่ม</span><div class="pp-tm"><input id="pp-t1" type="time" aria-label="เวลาเริ่ม"><button type="button" onclick="ppNow('pp-t1')">ตอนนี้</button></div></div>
+<div class="pp-f"><span>เวลาสิ้นสุด</span><div class="pp-tm"><input id="pp-t2" type="time" aria-label="เวลาสิ้นสุด"><button type="button" onclick="ppNow('pp-t2')">ตอนนี้</button></div></div></div>
+<label class="pp-f"><span>สถานที่รับบริการ</span><select id="pp-pl"><option value="2">2 · นอกสถานบริการ (เยี่ยมบ้าน)</option><option value="1">1 · ในสถานบริการ</option></select></label>
+<div class="pp-gps"><button type="button" class="pp-b" onclick="ppGps()"><i class="fa-solid fa-location-crosshairs"></i> ปักหมุดพิกัดบ้าน</button><span id="pp-gt" class="pp-n">${S.gps?'📍 '+S.gps.lat+', '+S.gps.lon:''}</span></div></section>`);
+  sec.push(`<section class="pp-step" data-s="1"><h4 class="pp-sh">ตรวจวัด${g.opt.length?' · รหัสโรค':''}</h4>
+${g.opt.length?`<div class="pp-g"><b>เหตุ/โรคที่ติดตาม (แตะเลือก)</b><div>${g.opt.map(o=>`<button type="button" data-o="${o[0]}" class="pp-chip${S.opt[o[0]]?' on':''}" onclick="ppO(this,'${o[0]}')">${E(o[1])}${o[2]?' <small>('+o[2]+')</small>':''}</button>`).join('')}</div></div>`:''}
+<label class="pp-f"><span>รหัส ICD-10 โรคร่วมเพิ่มเติม</span><input id="pp-xdx" autocapitalize="characters" autocomplete="off" placeholder="${k==='pal'?'เช่น รหัสโรคมะเร็งที่ผู้ป่วยเป็น':'เช่น N18.9, E11.9'}"></label>
+<div class="pp-vg"><div class="pp-vt bp"><span>ความดันโลหิต</span><div><input id="pp-sys" type="number" inputmode="numeric" enterkeyhint="next" placeholder="บน" aria-label="ความดันตัวบน"><b>/</b><input id="pp-dia" type="number" inputmode="numeric" enterkeyhint="next" placeholder="ล่าง" aria-label="ความดันตัวล่าง"><em>mmHg</em></div><button type="button" class="pp-q" onclick="ppNorm()">ปกติ 120/80</button></div>
+${num('pr','ชีพจร','ครั้ง/นาที')}${num('tp','อุณหภูมิ','°C')}${ex}</div>${spec}</section>`);
+  if(k!=='mch')sec.push(`<section class="pp-step" data-s="2"><h4 class="pp-sh">ปัญหาที่พบ <small>ปกติไม่ต้องติ๊ก</small></h4>${chips(PL(k),'prob','p')}</section>`);
+  sec.push(`<section class="pp-step" data-s="${k==='mch'?2:3}"><h4 class="pp-sh">กิจกรรมที่ให้ <small>${E(g.n)}</small></h4>${chips(g.act,'act','a')}
+<div class="pp-f" style="margin-top:14px"><span>นัดเยี่ยมซ้ำ</span><input id="pp-nx" type="date" value="${plus(k==='mch'?7:14)}"><div class="pp-qk">${[7,14,30,60].map(d=>`<button type="button" class="pp-q" onclick="ppNxq(${d})">+${d} วัน</button>`).join('')}<button type="button" class="pp-q" onclick="ppNxq(0)">ไม่นัด</button></div></div></section>`);
+  sec.push(`<section class="pp-step" data-s="${n-1}"><h4 class="pp-sh">สรุป &amp; บันทึก</h4>
+<div class="pp-ai"><div class="pp-ai-h"><span class="pp-spark"><i class="fa-solid fa-wand-magic-sparkles"></i></span><div><b>สรุปอัตโนมัติ (Auto-SOAP)</b><small>สร้าง SOAP + รหัส ICD-10 / 1Axxxx จากสิ่งที่เลือกไว้ แก้ข้อความได้ก่อนบันทึก</small></div></div>
+<button type="button" class="pp-b pri big" onclick="ppGen()"><i class="fa-solid fa-bolt"></i> สร้าง SOAP + รหัส</button>
+<textarea id="pp-soap" aria-label="ข้อความ SOAP" placeholder="กด “สร้าง SOAP + รหัส” หรือพูด/พิมพ์เพิ่มเองได้" style="margin-top:10px"></textarea>
+<div class="pp-tbx"><button type="button" class="pp-mic" data-mic="pp-soap" onclick="ppVoice('pp-soap')" aria-label="พูดเพิ่มข้อความ"><i class="fa-solid fa-microphone"></i></button><button type="button" id="pp-cp" class="pp-b" onclick="ppCopy()">📋 คัดลอกข้อความ</button></div></div>
+<div id="pp-codes"></div></section>`);
+  return `<div class="pp-vf" id="pp-vf" style="--gc:${g.col}">
+<div class="pp-gh"><span class="pp-gi">${g.ic}</span><div><b>${E(g.n)}</b><small>${E(g.sub)}</small></div></div>
+<ol class="pp-sp">${ST.map((s,i)=>`<li><button type="button" class="pp-sd${i===S.step?' cur':''}${i<S.step?' done':''}" onclick="ppStep(${i})" aria-label="ขั้น ${i+1} ${s[0]}"><span class="pp-dot"><i class="fa-solid ${s[1]}"></i></span><em>${s[0]}</em></button></li>`).join('')}</ol>
+${sec.join('')}
+<div class="pp-bar" id="pp-bar" data-first="1"><button type="button" class="pp-b" id="pp-bk" onclick="ppNav(-1)" aria-label="ย้อนกลับ"><i class="fa-solid fa-chevron-left"></i><span> ย้อน</span></button><button type="button" class="pp-rdy ok" id="pp-rdy" onclick="ppStep(${n-1})"></button><button type="button" class="pp-b pri" id="pp-go" onclick="ppNav(1)">ถัดไป <i class="fa-solid fa-chevron-right"></i></button><button type="button" class="pp-b pri" id="pp-sv" onclick="ppSave()"><i class="fa-solid fa-floppy-disk"></i> บันทึก</button></div></div>`}
+function guideH(){return Object.keys(G).map(k=>{const g=G[k];return `<details class="pp-card pp-gd" style="--gc:${g.col}"><summary><span class="pp-gi">${g.ic}</span>${E(g.n)}</summary><div><p class="pp-n">${E(g.sub)}</p><b class="pp-n">กิจกรรมที่ทำ</b><ul class="pp-l">${g.act.map(a=>'<li><b>'+E(a[0])+':</b> '+a[1].map(x=>E(x[0])).join(' • ')+'</li>').join('')}</ul><b class="pp-n">การบันทึกใน JHCIS</b><ul class="pp-l">${g.jh.map(x=>'<li>'+E(x)+'</li>').join('')}</ul>${g.cx?'<b class="pp-n">ข้อควรระวัง</b><ul class="pp-l">'+g.cx.map(x=>'<li class="pp-wr">⚠ '+E(x)+'</li>').join('')+'</ul>':''}<b class="pp-n">รหัสที่ใช้</b><div style="overflow-x:auto"><table><tr><th>ชนิด</th><th>รหัส</th><th>คำอธิบาย</th></tr>${codeRows(k).map(r=>'<tr><td>'+E(r[0])+'</td><td><b>'+E(r[1])+'</b></td><td>'+E(r[2])+'</td></tr>').join('')}</table></div><p class="pp-n">แฟ้ม 43 แฟ้มที่เกี่ยวข้อง: <b>${g.files.join(', ')}</b></p></div></details>`}).join('')
  +'<div class="pp-card"><h5>เกณฑ์วันเยี่ยมหลังคลอดมาตรฐาน (MCH)</h5><table><tr><th>ครั้งที่</th><th>ช่วงวัน</th><th>แนะนำลงวันที่</th></tr>'+RD.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[4]+' หลังคลอด</td><td>'+r[3]+'</td></tr>').join('')+'</table></div>'
- +'<div class="pp-card"><h5>จุดตรวจสอบใน JHCIS เพื่อไม่ให้ตกหล่นในการส่งออก 43 แฟ้ม</h5><table><tr><th>จุดตรวจสอบ</th><th>ข้อควรระวังใน JHCIS</th></tr>'+CHK.map(r=>'<tr><td>'+E(r[0])+'</td><td>'+E(r[1])+'</td></tr>').join('')+'</table><p class="pp-n">ระบบเช็กรายการเหล่านี้ให้อัตโนมัติเมื่อกด "สร้าง SOAP + รหัส" และก่อนบันทึก</p></div>'}
+ +'<div class="pp-card"><h5>จุดตรวจสอบใน JHCIS เพื่อไม่ให้ตกหล่นในการส่งออก 43 แฟ้ม</h5><div style="overflow-x:auto"><table><tr><th>จุดตรวจสอบ</th><th>ข้อควรระวังใน JHCIS</th></tr>'+CHK.map(r=>'<tr><td>'+E(r[0])+'</td><td>'+E(r[1])+'</td></tr>').join('')+'</table></div><p class="pp-n">ระบบเช็กรายการเหล่านี้ให้อัตโนมัติเมื่อกด "สร้าง SOAP + รหัส" และก่อนบันทึก</p></div>'}
 function codeRows(k){const g=G[k],r=[],s={};const a=(t,c)=>{if(!c[1]||s[c[1]])return;s[c[1]]=1;r.push([t,c[1],c[2]||c[3]||''])};g.opt.filter(o=>o[2]).forEach(o=>a('ICD-10',[0,o[2],o[3]]));if(k==='ltc')ADL.filter(x=>x[2]).forEach(x=>a('ICD-10',[0,x[2],ADLD[x[2]]]));g.act.forEach(x=>x[1].forEach(y=>y.slice(1).forEach(c=>a(c[0]==='PROCEDURE'?'ICD-9-CM':c[0]==='DIAGNOSIS'?'ICD-10':'COMMUNITY_SERVICE',c))));return r}
-function peopleH(){return '<div class="pp-card"><h5>นำเข้ารายชื่อจาก JHCIS</h5><p class="pp-n">ส่งออกไฟล์ PERSON (43 แฟ้ม) หรือรายชื่อจาก JHCIS เป็น CSV (UTF-8; ถ้าเป็น Excel ให้ Save as CSV) หัวคอลัมน์ที่รู้จัก: HN, CID, PRENAME/NAME/LNAME หรือ ชื่อ-สกุล, BIRTH/อายุ, สิทธิ/INSCL, โรคประจำตัว, วันคลอด (YYYY-MM-DD) นำเข้าซ้ำได้ ระบบอัปเดตตาม HN/CID ไม่สร้างซ้ำ <b>ที่อยู่:</b> เลือกไฟล์ HOME (43 แฟ้ม) พร้อมกับไฟล์ PERSON ได้เลย (กด Ctrl ค้างเลือกหลายไฟล์) หรือนำเข้า HOME ภายหลัง ระบบจับคู่ด้วย HID <b>โรคประจำตัว / ความพิการ:</b> เลือกไฟล์ CHRONIC และ DISABILITY (43 แฟ้ม) พร้อมกันได้เช่นกัน ระบบจับคู่ด้วย PID</p><input type="file" accept=".csv,.txt,.xls,.xlsx" multiple onchange="ppImp(this)"></div><div class="pp-card"><h5>เพิ่มรายชื่อเอง</h5><div class="pp-r"><input id="pp-ah" placeholder="HN" style="width:100px"><input id="pp-ac" placeholder="CID" style="width:140px"><input id="pp-an" placeholder="ชื่อ-สกุล" style="width:180px"><input id="pp-aa" placeholder="อายุ" type="number" style="width:70px"><input id="pp-ar" placeholder="สิทธิ" style="width:100px"><input id="pp-ad" placeholder="โรค เช่น HT DM" style="width:150px"><input id="pp-ap" placeholder="ที่อยู่ เช่น 12 หมู่ 5" style="width:200px"><label class="pp-n">วันคลอด <input id="pp-al" type="date"></label><button type="button" class="pp-b pri" onclick="ppAddP()">เพิ่ม</button></div></div><div class="pp-card"><h5>รายชื่อ ('+P.length+' ราย)</h5><div style="overflow-x:auto"><table><tr><th>HN</th><th>ชื่อ</th><th>ที่อยู่</th><th>อายุ</th><th>สิทธิ</th><th>โรคประจำตัว</th><th>ความพิการ</th><th>วันคลอด</th><th></th></tr>'+P.slice(0,200).map(p=>'<tr><td>'+E(p.hn)+'</td><td>'+E(p.name)+'</td><td>'+E(p.addr||'')+'</td><td>'+E(p.age)+'</td><td>'+E(p.right)+'</td><td>'+E(p.dis)+'</td><td>'+E(p.dsb||'')+'</td><td>'+(p.dlv?thD(p.dlv):'')+'</td><td><button type="button" class="pp-b red" onclick="ppDelP(\''+p.id+'\')">ลบ</button></td></tr>').join('')+'</table></div>'+(P.length>200?'<p class="pp-n">แสดง 200 รายแรก</p>':'')+'</div>'}
+function peopleH(){return `<div class="pp-card"><h5>นำเข้ารายชื่อจาก JHCIS</h5>
+<label class="pp-drop"><i class="fa-solid fa-file-arrow-up"></i><span>แตะเพื่อเลือกไฟล์ (CSV UTF-8)</span><small class="pp-n">เลือกหลายไฟล์พร้อมกันได้: PERSON + HOME + CHRONIC + DISABILITY</small><input type="file" accept=".csv,.txt,.xls,.xlsx" multiple onchange="ppImp(this)"></label>
+<details><summary class="pp-n" style="cursor:pointer;font-weight:600">วิธีนำเข้า / หัวคอลัมน์ที่รู้จัก</summary><p class="pp-n">ส่งออกไฟล์ PERSON (43 แฟ้ม) หรือรายชื่อจาก JHCIS เป็น CSV (UTF-8; ถ้าเป็น Excel ให้ Save as CSV) หัวคอลัมน์ที่รู้จัก: HN, CID, PRENAME/NAME/LNAME หรือ ชื่อ-สกุล, BIRTH/อายุ, สิทธิ/INSCL, โรคประจำตัว, วันคลอด (YYYY-MM-DD) นำเข้าซ้ำได้ ระบบอัปเดตตาม HN/CID ไม่สร้างซ้ำ <b>ที่อยู่:</b> เลือกไฟล์ HOME (43 แฟ้ม) พร้อมกับไฟล์ PERSON ได้เลย หรือนำเข้า HOME ภายหลัง ระบบจับคู่ด้วย HID <b>โรคประจำตัว / ความพิการ:</b> เลือกไฟล์ CHRONIC และ DISABILITY (43 แฟ้ม) พร้อมกันได้เช่นกัน ระบบจับคู่ด้วย PID</p></details></div>
+<div class="pp-card"><h5>เพิ่มรายชื่อเอง</h5><div class="pp-fg"><input id="pp-ah" placeholder="HN" inputmode="numeric" aria-label="HN"><input id="pp-ac" placeholder="CID" inputmode="numeric" aria-label="CID"><input id="pp-an" placeholder="ชื่อ-สกุล" aria-label="ชื่อ-สกุล"><input id="pp-aa" placeholder="อายุ" type="number" inputmode="numeric" aria-label="อายุ"><input id="pp-ar" placeholder="สิทธิ" aria-label="สิทธิ"><input id="pp-ad" placeholder="โรค เช่น HT DM" aria-label="โรคประจำตัว"><input id="pp-ap" placeholder="ที่อยู่ เช่น 12 หมู่ 5" aria-label="ที่อยู่"><label class="pp-f" style="margin:0"><span>วันคลอด (ถ้ามี)</span><input id="pp-al" type="date"></label></div><button type="button" class="pp-b pri big" onclick="ppAddP()"><i class="fa-solid fa-user-plus"></i> เพิ่มรายชื่อ</button></div>
+<div class="pp-card"><h5>รายชื่อ (${P.length} ราย)</h5>${P.slice(0,200).map(p=>`<div class="pp-pr"><div><b>${E(p.name)}</b><small>HN ${E(p.hn||'-')} · ${E(p.age||'-')} ปี${p.right?' · '+E(p.right):''}${p.dis?' · '+E(p.dis):''}${p.dsb?' · พิการ: '+E(p.dsb):''}${p.addr?'<br>'+E(p.addr):''}${p.dlv?'<br>วันคลอด '+thD(p.dlv):''}</small></div><button type="button" class="pp-b red" onclick="ppDelP('${p.id}')" aria-label="ลบ ${E(p.name)}">ลบ</button></div>`).join('')||'<p class="pp-n">ยังไม่มีรายชื่อ</p>'}${P.length>200?'<p class="pp-n">แสดง 200 รายแรก</p>':''}</div>`}
+function histH(){const gk=v=>v.grp||'ltc',L=V.filter(v=>S.hf==='all'||gk(v)===S.hf);
+  return '<div class="pp-k">'+Object.keys(G).map(k=>'<div style="border-left-color:'+G[k].col+'"><b>'+V.filter(v=>gk(v)===k).length+'</b>'+G[k].ic+' '+GS[k]+'</div>').join('')+'</div>'+dhfSum()+trackH()
+  +`<div class="pp-card"><h5>ประวัติการเยี่ยม (${L.length} ครั้ง)</h5><div class="pp-gb" style="margin-bottom:6px"><button type="button" class="${S.hf==='all'?'on':''}" style="--gc:#1F6FEB;min-width:70px" onclick="ppHf('all')">ทุกกลุ่ม</button>${Object.keys(G).map(k=>`<button type="button" class="${S.hf===k?'on':''}" style="--gc:${G[k].col}" onclick="ppHf('${k}')"><span class="pp-gi">${G[k].ic}</span><span>${GS[k]}</span></button>`).join('')}</div>
+<div class="pp-r"><button type="button" class="pp-b pri" onclick="ppExp('codes')"><i class="fa-solid fa-download"></i> ไฟล์รหัส (ICD-10 / 1Axxxx)</button><button type="button" class="pp-b" onclick="ppExp('visit')"><i class="fa-solid fa-download"></i> สรุปการเยี่ยม + SOAP</button><button type="button" class="pp-b" onclick="ppBak()"><i class="fa-solid fa-shield"></i> สำรองข้อมูล (JSON)</button><label class="pp-b" style="cursor:pointer"><i class="fa-solid fa-upload"></i> นำเข้าข้อมูลสำรอง<input type="file" accept=".json" style="display:none" onchange="ppRes(this)"></label></div>
+<div class="pp-vl">${L.map(v=>`<article class="pp-vc" style="--gc:${G[gk(v)].col}"><header><span class="pp-gi">${G[gk(v)].ic}</span><div><b>${E(v.name)}</b><small>HN ${E(v.hn||'-')}${v.addr?' · '+E(v.addr):''}${v.dis||v.dsb?'<br>'+E([v.dis,v.dsb&&'พิการ: '+v.dsb].filter(Boolean).join(' | ')):''}</small></div><time>${thD(v.date)}${v.t1?'<br>'+v.t1+'–'+(v.t2||''):''}</time></header><div class="pp-n" style="margin-top:4px">${v.rd?'ครั้งที่ '+v.rd+' · ':''}${E(v.prov||'')}</div><div>${v.codes.map(c=>'<code>'+E(c[1])+'</code>').join('')}</div>${v.soap?'<details><summary>ดู SOAP</summary><pre>'+E(v.soap)+'</pre></details>':''}<footer><small>${E((v.files||[]).join(', '))}</small><button type="button" class="pp-b red" onclick="ppDelV('${v.id}')">ลบ</button></footer></article>`).join('')||'<p class="pp-n">ยังไม่มีบันทึก</p>'}</div>
+<p class="pp-n" style="margin-top:10px">ข้อมูลเก็บในเบราว์เซอร์ของเครื่องนี้ (ใช้ออฟไลน์ได้) — สำรองข้อมูลเป็นระยะ เพราะเป็นข้อมูลส่วนบุคคลจึงไม่ส่งขึ้นเซิร์ฟเวอร์</p></div>`}
+function render(){const a=$('pp-app');if(!a)return;const T=[['visit','fa-pen-to-square','บันทึกเยี่ยม'],['guide','fa-book-medical','คู่มือ'],['people','fa-users','รายชื่อ'],['hist','fa-clock-rotate-left','ประวัติ']];
+  a.innerHTML=`<div class="pp"><style>${css}</style><nav class="pp-t" aria-label="เมนู PP">${T.map(t=>`<button type="button" class="pp-tb${S.tab===t[0]?' on':''}" onclick="ppTab('${t[0]}')"><i class="fa-solid ${t[1]}"></i>${t[2]}</button>`).join('')}</nav>${S.tab==='visit'?statH()+gbar()+visitH():S.tab==='guide'?guideH():S.tab==='people'?peopleH():histH()}</div>`;
+  if(S.tab==='visit'){
+    if(S.pid){const p=P.find(x=>x.id===S.pid);if(p){$('pp-q').value=lbl(p);ppPick(lbl(p))}}
+    const pv=$('pp-pv');if(pv)pv.addEventListener('change',()=>{try{localStorage.setItem('rpst_pp_prov',pv.value)}catch(e){}});
+    const f=$('pp-vf');if(f){f.addEventListener('input',ppLiveD);f.addEventListener('change',ppLiveD)}
+    if(!(window.SpeechRecognition||window.webkitSpeechRecognition))a.querySelectorAll('.pp-mic').forEach(b=>b.remove());
+    const gb=a.querySelector('.pp-gb'),on=gb&&gb.querySelector('.on');if(gb&&on)gb.scrollLeft=on.offsetLeft-gb.clientWidth/2+on.clientWidth/2;
+    ppStep(S.step||0,true)}}
+let ppRec=null,lvT=0;
+function ppLive(){const e=$('pp-rdy');if(!e)return;let c;try{c=calc()}catch(x){return}const w=c.warn.length+(S.pid?0:1);e.className='pp-rdy '+(w?'w':'ok');e.innerHTML=w?'<i class="fa-solid fa-circle-exclamation"></i> '+w+' ข้อควรตรวจ':'<i class="fa-solid fa-circle-check"></i> พร้อมบันทึก'}
+function ppLiveD(){clearTimeout(lvT);lvT=setTimeout(ppLive,250)}
+window.ppStep=function(n,quiet){const el=document.querySelectorAll('#pp-vf .pp-step');if(!el.length)return;n=Math.max(0,Math.min(el.length-1,+n||0));S.step=n;
+  el.forEach((e,i)=>e.classList.toggle('cur',i===n));
+  document.querySelectorAll('#pp-vf .pp-sd').forEach((e,i)=>{e.classList.toggle('cur',i===n);e.classList.toggle('done',i<n)});
+  const bar=$('pp-bar');if(bar){bar.dataset.first=n===0?'1':'0';bar.dataset.last=n===el.length-1?'1':'0'}
+  if(n===el.length-1){const s=$('pp-soap');if(s&&!s.value.trim()&&S.pid)ppGen()}
+  ppLive();
+  if(!quiet){const wide=window.matchMedia&&matchMedia('(min-width:900px)').matches,t=wide?el[n]:$('pp-vf');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}};
+window.ppNav=function(d){ppStep((S.step||0)+d)};
+window.ppNow=function(id){const e=$(id);if(!e)return;const t=new Date();e.value=pad(t.getHours())+':'+pad(t.getMinutes());ppLiveD()};
+window.ppNxq=function(d){const e=$('pp-nx');if(!e)return;e.value=d?plus(d,($('pp-dt')||{}).value||''):'';ppLiveD()};
+window.ppSg=function(v){const sg=$('pp-sg');if(!sg)return;v=(v||'').trim();
+  const cur=P.find(x=>x.id===S.pid);if(cur&&lbl(cur)!==v){S.pid='';const i=$('pp-info');if(i)i.innerHTML=''}
+  if(!v){sg.innerHTML='';ppLiveD();return}
+  const q=v.toLowerCase(),r=P.filter(p=>(p.name||'').toLowerCase().includes(q)||(p.hn||'').includes(v)||(p.cid||'').includes(v)).slice(0,6);
+  sg.innerHTML=r.length?r.map(p=>`<button type="button" onclick="ppSel('${p.id}')"><b>${E(p.name)}</b><small>HN ${E(p.hn||'-')} · ${E(p.age||'-')} ปี${p.addr?' · '+E(p.addr):''}</small></button>`).join(''):`<div class="pp-n pp-sg0">ไม่พบ “${E(v)}” — ลองพิมพ์ HN/CID หรือนำเข้าไฟล์ในแท็บรายชื่อ</div>`;ppLiveD()};
+window.ppSgFirst=function(){const b=document.querySelector('#pp-sg button');if(b)b.click()};
+window.ppSel=function(id){const p=P.find(x=>x.id===id);if(!p)return;const q=$('pp-q');if(q)q.value=lbl(p);const sg=$('pp-sg');if(sg)sg.innerHTML='';ppPick(lbl(p));ppLiveD()};
+window.ppVoice=function(id){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('เบราว์เซอร์นี้ไม่รองรับการพูดแทนการพิมพ์ (ใช้ Chrome บน Android ได้)');return}
+  if(ppRec){try{ppRec.stop()}catch(e){}return}
+  const r=new SR();r.lang='th-TH';r.interimResults=false;r.maxAlternatives=1;ppRec=r;const b=document.querySelector('[data-mic="'+id+'"]');if(b)b.classList.add('rec');
+  r.onresult=e=>{const t=(e.results[0]&&e.results[0][0]?e.results[0][0].transcript:'').trim(),el=$(id);if(!t||!el)return;
+    if(id==='pp-q'){el.value=t;ppSg(t)}else{el.value+=(el.value&&!/\s$/.test(el.value)?' ':'')+t;ppLiveD()}};
+  r.onend=r.onerror=()=>{ppRec=null;if(b)b.classList.remove('rec')};
+  try{r.start()}catch(e){ppRec=null;if(b)b.classList.remove('rec')}};
+window.ppGen=function(){const c=calc();$('pp-soap').value=c.soap;const G0=G[S.g],all=c.dx.concat(c.svc);
+  $('pp-codes').innerHTML=(c.warn.length||c.ck.length?'<div class="pp-chk">'+c.warn.map(w=>'<div class="w"><i class="fa-solid fa-triangle-exclamation"></i><span>'+E(w)+'</span></div>').join('')+c.ck.map(w=>'<div class="o"><i class="fa-solid fa-circle-check"></i><span>'+E(w)+'</span></div>').join('')+'</div>':'')
+   +'<h5 class="pp-ch">รหัสที่จะบันทึก ('+all.length+')</h5>'+(all.map(r=>'<div class="pp-cr"><b>'+E(r[1])+'</b><span>'+E(r[2])+'</span><em>แฟ้ม '+E(r[0])+'</em></div>').join('')||'<p class="pp-n">ยังไม่มีรหัส — เลือกกิจกรรมในขั้นก่อนหน้า</p>')
+   +'<p class="pp-n" style="margin-top:10px">แฟ้ม 43 แฟ้มที่เกี่ยวข้อง: <b>'+G0.files.join(', ')+'</b><br>ตรวจเทียบกับตารางรหัสของ JHCIS ที่ใช้จริงก่อนส่งเบิก</p>';ppLiveD()};
 function trackH(){const L=P.filter(p=>p.dlv);if(!L.length)return '';const t=today();
   return '<div class="pp-card"><h5>🤱 ติดตามเยี่ยมหลังคลอด 3 ครั้ง</h5><div style="overflow-x:auto"><table><tr><th>ชื่อ</th><th>วันคลอด</th>'+RD.map(r=>'<th>ครั้งที่ '+r[0]+'<br><small>'+r[4]+'</small></th>').join('')+'</tr>'+L.map(p=>'<tr><td>'+E(p.name)+'</td><td>'+thD(p.dlv)+'</td>'+RD.map(r=>{const v=V.find(x=>x.grp==='mch'&&x.pid===p.id&&+x.rd===r[0]),a=plus(r[1],p.dlv),b=plus(r[2],p.dlv);
    if(v)return '<td><span class="pp-bd" style="background:#d1fae5;color:#065f46">✓ '+thD(v.date)+'</span></td>';
@@ -5276,12 +5488,7 @@ function dhfSum(){const D=V.filter(v=>(v.grp||'ltc')==='dhf');if(!D.length)retur
   const hs={};D.forEach(v=>{const k=v.hid||v.addr||v.pid||v.id,h=hs[k]=hs[k]||{pos:false};if(v.lv==='พบลูกน้ำ')h.pos=true});
   const nh=Object.keys(hs).length,np=Object.values(hs).filter(h=>h.pos).length,cs=D.reduce((a,v)=>a+(+v.cs||0),0),cl=D.reduce((a,v)=>a+(+v.cl||0),0);
   return '<div class="pp-card"><h5>🦟 สรุป HI / CI (สำรวจลูกน้ำยุงลาย)</h5><div class="pp-k"><div style="border-left-color:#0d9488"><b>'+nh+'</b>หลังคาเรือนที่สำรวจ</div><div style="border-left-color:#e11d48"><b>'+np+'</b>หลังที่พบลูกน้ำ</div><div style="border-left-color:#0d9488"><b>'+(nh?(np/nh*100).toFixed(1):'-')+'%</b>HI</div><div style="border-left-color:#0d9488"><b>'+(cs?(cl/cs*100).toFixed(1):'-')+'%</b>CI ('+cl+'/'+cs+' ภาชนะ)</div></div><p class="pp-n">HI = บ้านที่พบลูกน้ำ ÷ บ้านที่สำรวจ × 100 · CI = ภาชนะที่พบลูกน้ำ ÷ ภาชนะที่สำรวจ × 100 · นับรวมทุกครั้งที่บันทึก บ้านเดียวกันนับ 1 หลัง (จับคู่ด้วย HID/ที่อยู่) ค่าที่ใช้รายงานให้ดูจากเมนูข้อมูลบ้านใน JHCIS</p></div>'}
-function histH(){const gk=v=>v.grp||'ltc',L=V.filter(v=>S.hf==='all'||gk(v)===S.hf);
-  return '<div class="pp-k">'+Object.keys(G).map(k=>'<div style="border-left-color:'+G[k].col+'"><b>'+V.filter(v=>gk(v)===k).length+'</b>'+G[k].ic+' '+G[k].n+'</div>').join('')+'</div>'+dhfSum()+trackH()
-  +'<div class="pp-card"><h5>ประวัติการเยี่ยม ('+L.length+' ครั้ง)</h5><div class="pp-r"><button type="button" class="pp-chip'+(S.hf==='all'?' on':'')+'" onclick="ppHf(\'all\')">ทุกกลุ่ม</button>'+Object.keys(G).map(k=>'<button type="button" class="pp-chip'+(S.hf===k?' on':'')+'" onclick="ppHf(\''+k+'\')">'+G[k].ic+' '+G[k].n+'</button>').join('')+'</div><div class="pp-r"><button type="button" class="pp-b pri" onclick="ppExp(\'codes\')">⬇ ส่งออกไฟล์รหัส (ICD-10 / ICD-9-CM / COMMUNITY_SERVICE)</button><button type="button" class="pp-b" onclick="ppExp(\'visit\')">⬇ ส่งออกสรุปการเยี่ยม + SOAP</button><button type="button" class="pp-b" onclick="ppBak()">💾 สำรองข้อมูล (JSON)</button><label class="pp-b">นำเข้าข้อมูลสำรอง <input type="file" accept=".json" style="display:none" onchange="ppRes(this)"></label></div><div style="overflow-x:auto"><table><tr><th>วันที่</th><th>กลุ่ม</th><th>HN</th><th>ชื่อ</th><th>ผู้ให้บริการ</th><th>รหัส</th><th>แฟ้ม</th><th></th></tr>'+L.map(v=>'<tr><td>'+thD(v.date)+(v.t1?'<br><small>'+v.t1+'–'+(v.t2||'')+'</small>':'')+'</td><td>'+G[gk(v)].ic+(v.rd?' ค.'+v.rd:'')+'</td><td>'+E(v.hn)+'</td><td>'+E(v.name)+(v.addr?'<br><small>'+E(v.addr)+'</small>':'')+(v.dis||v.dsb?'<br><small>'+E([v.dis,v.dsb&&'พิการ: '+v.dsb].filter(Boolean).join(' | '))+'</small>':'')+'</td><td>'+E(v.prov||'')+'</td><td>'+E(v.codes.map(c=>c[1]).join(', '))+'</td><td><small>'+E((v.files||[]).join(', '))+'</small></td><td><button type="button" class="pp-b red" onclick="ppDelV(\''+v.id+'\')">ลบ</button></td></tr>').join('')+'</table></div><p class="pp-n">ข้อมูลเก็บในเบราว์เซอร์ของเครื่องนี้ (ใช้ออฟไลน์ได้) — สำรองข้อมูลเป็นระยะ เพราะเป็นข้อมูลส่วนบุคคลจึงไม่ส่งขึ้นเซิร์ฟเวอร์</p></div>'}
-function render(){const a=$('pp-app');if(!a)return;const T=[['visit','📝 บันทึกเยี่ยมบ้าน'],['guide','📘 คู่มือ / เกณฑ์ / รหัส'],['people','👥 รายชื่อ / นำเข้าไฟล์'],['hist','📊 ประวัติ / ติดตาม / ส่งออก']];
-  a.innerHTML='<div class="pp"><style>'+css+'</style><div class="pp-t">'+T.map(t=>'<button type="button" class="pp-tb'+(S.tab===t[0]?' on':'')+'" onclick="ppTab(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div>'+(S.tab==='visit'?gbar()+visitH():S.tab==='guide'?guideH():S.tab==='people'?peopleH():histH())+'</div>';
-  if(S.tab==='visit'&&S.pid){const p=P.find(x=>x.id===S.pid);if(p){$('pp-q').value=lbl(p);ppPick(lbl(p))}}}
+
 window.ppInit=function(){P=ld(K1);V=ld(K2);S.tab='visit';render()};
 })();
 </script>
