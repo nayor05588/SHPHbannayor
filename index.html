@@ -5518,15 +5518,95 @@ function sumH(){
     +'<button type="button" class="pp-b pri" onclick="ppSumExp()"><i class="fa-solid fa-download"></i> ส่งออก CSV</button></div>';
   if(!R.length){return h+'<p class="pp-n">ยังไม่มีบันทึกการเยี่ยมในช่วงนี้</p></div>'}
   h+='<div style="overflow-x:auto"><table><tr><th>#</th><th>ผู้ให้บริการ</th><th>สาย</th><th>รวม (ครั้ง)</th><th>ผู้รับบริการ (คน)</th>'+ks.map(k=>'<th>'+G[k].ic+'<br><small>'+E(GS[k])+'</small></th>').join('')+'<th>เยี่ยมล่าสุด</th></tr>'
-    +R.map((o,i)=>'<tr><td>'+(i+1)+'</td><td>'+E(o.n)+'</td><td>'+rl(o.r)+'</td><td><b>'+o.t+'</b></td><td>'+Object.keys(o.pt).length+'</td>'+ks.map(k=>'<td>'+(o.g[k]||'-')+'</td>').join('')+'<td>'+thD(o.last)+'</td></tr>').join('')
+    +R.map((o,i)=>'<tr><td>'+(i+1)+'</td><td><a href="javascript:void(0)" onclick="ppSumRpt('+i+')" title="เปิดรายงานการเยี่ยมบ้านของ '+E(o.n)+'" style="font-weight:700;color:#1d4ed8;text-decoration:underline">'+E(o.n)+'</a></td><td>'+rl(o.r)+'</td><td><b>'+o.t+'</b></td><td>'+Object.keys(o.pt).length+'</td>'+ks.map(k=>'<td>'+(o.g[k]||'-')+'</td>').join('')+'<td>'+thD(o.last)+'</td></tr>').join('')
     +'</table></div>'
-    +'<p class="pp-n" style="margin-top:6px">นับ 1 ครั้งให้ผู้ให้บริการทุกคนที่ลงชื่อในการเยี่ยมนั้น · ผู้รับบริการนับไม่ซ้ำรายบุคคล</p></div>';
-  h+=R.map(o=>'<details class="pp-card"><summary style="cursor:pointer;font-weight:700">'+E(o.n)+' · '+o.t+' ครั้ง</summary><div style="overflow-x:auto;margin-top:8px"><table><tr><th>วันที่</th><th>ชื่อผู้รับบริการ</th><th>HN</th><th>กลุ่ม</th><th>ที่อยู่</th></tr>'
+    +'<p class="pp-n" style="margin-top:6px">นับ 1 ครั้งให้ผู้ให้บริการทุกคนที่ลงชื่อในการเยี่ยมนั้น · ผู้รับบริการนับไม่ซ้ำรายบุคคล · คลิกชื่อผู้ให้บริการเพื่อเปิดรายงานการเยี่ยมบ้าน</p></div>';
+  h+=R.map((o,oi)=>'<details class="pp-card"><summary style="cursor:pointer;font-weight:700">'+E(o.n)+' · '+o.t+' ครั้ง</summary><div class="pp-r"><button type="button" class="pp-b pri" onclick="ppSumRpt('+oi+')"><i class="fa-solid fa-file-lines"></i> เปิดรายงานการเยี่ยมบ้าน</button></div><div style="overflow-x:auto;margin-top:8px"><table><tr><th>วันที่</th><th>ชื่อผู้รับบริการ</th><th>HN</th><th>กลุ่ม</th><th>ที่อยู่</th></tr>'
     +o.vs.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(v=>'<tr><td>'+thD(v.date)+'</td><td>'+E(v.name)+'</td><td>'+E(v.hn||'-')+'</td><td>'+E(GS[v.grp||'ltc']||'')+'</td><td>'+E(v.addr||'')+'</td></tr>').join('')
     +'</table></div></details>').join('');
   return h;
 }
 window.ppSm=function(m){S.sm=m;render()};
+// ---------- รายงานผลการเยี่ยมบ้านรายบุคคล (แบบฟอร์มพิมพ์) ----------
+const SM_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const smFullLbl=m=>{const x=String(m||'').split('-');return x.length<2?m:SM_FULL[(+x[1]||1)-1]+' '+((+x[0]||0)+543)};
+const smTh=d=>{if(!d)return '-';const x=new Date(d+'T00:00');return x.getDate()+' '+SM_TH[x.getMonth()]+' '+(x.getFullYear()+543)};
+function smParse(v){
+  const soap=String(v.soap||''),o={prob:'',care:[],sym:''};
+  const A=(soap.match(/^A:\s*(.*)$/m)||[])[1]||'',m=A.match(/มีปัญหา:\s*(.*)$/);
+  if(m)o.prob=m[1].trim();
+  const S1=(soap.match(/^S:\s*(.*)$/m)||[])[1]||'',m2=S1.match(/(?:ระบุว่า|แจ้งว่า)\s*(.*)$/);
+  if(m2)o.sym=m2[1].trim();
+  const pi=soap.indexOf('\nP: ');
+  if(pi>=0)soap.slice(pi+1).split('\n').forEach(l=>{const q=l.match(/^\s*(?:P:\s*)?\d+\.\s*(.*)$/);if(q&&q[1]&&!/^นัดเยี่ยมซ้ำ/.test(q[1]))o.care.push(q[1].trim())});
+  return o;
+}
+function smVisitRows(v){
+  const g=v.grp||'ltc',R=[],ps=smParse(v);
+  let vit=[];
+  if(g==='dhf'){
+    if(v.cs)vit.push('สำรวจภาชนะ '+v.cs+' ใบ');if(v.cl!==''&&v.cl!=null)vit.push('พบลูกน้ำ '+v.cl+' ใบ');
+    if(+v.cs>0&&v.cl!==''&&v.cl!=null)vit.push('CI '+(v.cl/v.cs*100).toFixed(1)+'%');
+    if(v.lv)vit.push('ผลสำรวจ: '+v.lv);
+    if(vit.length)R.push(['ผลการสำรวจ',vit.join(' · ')]);
+  }else{
+    if(v.sys||v.dia)vit.push('BP '+(v.sys||'-')+'/'+(v.dia||'-'));
+    if(v.pr)vit.push('ชีพจร '+v.pr);if(v.tp)vit.push('T '+v.tp+'°C');if(v.dtx)vit.push('DTX '+v.dtx);
+    if(v.wt)vit.push('น้ำหนัก '+v.wt+' กก.');if(v.ht)vit.push('ส่วนสูง '+v.ht+' ซม.');if(v.wc)vit.push('รอบเอว '+v.wc+' ซม.');
+    if(vit.length)R.push(['สัญญาณชีพ',vit.join(' · ')]);
+  }
+  if(g==='ltc'){const a=ADL.find(x=>x[0]===v.adl);if(a||v.sc)R.push(['ADL',(a?a[1]:'')+(v.sc?(a?' · ':'')+'Barthel '+v.sc+' คะแนน':'')])}
+  if(g==='pal'&&v.sc)R.push(['Pain score',v.sc+'/10']);
+  if(g==='mch')R.push(['การเยี่ยม','หลังคลอด'+(v.rd?' ครั้งที่ '+v.rd:'')]);
+  if(ps.sym)R.push(['อาการที่แจ้ง',ps.sym]);
+  const pb=[ps.prob,v.oth].filter(Boolean).join(', ');
+  R.push(['ปัญหาที่พบ',pb||'ไม่พบปัญหาเพิ่มเติม']);
+  const care=ps.care.slice();if(v.adv)care.push(v.adv);
+  if(care.length)R.push(['การดูแลที่ให้',care.join(', ')]);
+  if(v.cg||v.cgt)R.push(['ผู้ดูแล/ญาติ',[v.cg,v.cgt&&'โทร '+v.cgt].filter(Boolean).join(' ')]);
+  if(v.env)R.push(['สภาพบ้าน',v.env]);
+  if(v.ref)R.push(['ส่งต่อ/ประสานงาน',v.ref]);
+  if(v.nx)R.push(['นัดเยี่ยมซ้ำ',smTh(v.nx)]);
+  if(v.note)R.push(['หมายเหตุ',v.note]);
+  return R;
+}
+window.ppSumRpt=function(i){
+  const {R}=smCalc(),o=R[i];if(!o)return;
+  const w=window.open('','_blank');
+  if(!w){alert('เบราว์เซอร์บล็อกหน้าต่างรายงาน กรุณาอนุญาต pop-up');return}
+  w.document.write('<!doctype html><meta charset="utf-8"><title>กำลังสร้างรายงาน...</title><body style="font-family:Tahoma,sans-serif;padding:40px;text-align:center;color:#475569">กำลังสร้างรายงาน กรุณารอสักครู่...</body>');
+  const vs=o.vs.slice().sort((a,b)=>((a.date||'')+(a.t1||'')).localeCompare((b.date||'')+(b.t1||'')));
+  Promise.all(vs.map(v=>v.nph?phGet(v.id).then(a=>a&&a[0]||'').catch(()=>''):Promise.resolve(''))).then(ph=>{
+    const pt={};vs.forEach(v=>{const k=v.pid||v.hn||v.name;(pt[k]=pt[k]||{n:v.name,addr:v.addr||'',g:{},d:[],c:0});const x=pt[k];x.c++;x.g[v.grp||'ltc']=1;if(v.date)x.d.push(v.date)});
+    const PL=Object.keys(pt).map(k=>pt[k]).sort((a,b)=>a.n.localeCompare(b.n,'th'));
+    const nph=ph.filter(Boolean).length;
+    const per=S.sm?'ประจำเดือน '+smFullLbl(S.sm):'ทุกเดือนที่บันทึก';
+    let me='ผู้ดูแลระบบ';try{const se=getSession();if(se&&se.user)me=se.user.name||se.user.u||me}catch(e){}
+    const pos=(PV_ALL.find(x=>x.n===o.n)||{}).p||'';
+    const now=new Date(),nowT=now.getDate()+' '+SM_TH[now.getMonth()]+' '+(now.getFullYear()+543);
+    const day=d=>d?(+d.slice(8,10)):'';
+    const css='body{margin:0;background:#e5e7eb;font-family:Sarabun,Tahoma,"Noto Sans Thai",sans-serif;color:#111;font-size:13.5px;line-height:1.5}.bar{position:sticky;top:0;background:#1e3a8a;color:#fff;padding:8px 14px;display:flex;gap:10px;align-items:center;z-index:5}.bar button{border:0;border-radius:8px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer;background:#fff;color:#1e3a8a}.pg{max-width:794px;margin:12px auto;background:#fff;padding:28px 34px;box-shadow:0 2px 10px rgba(0,0,0,.15)}h1{font-size:20px;text-align:center;margin:2px 0}.c{text-align:center}.sub{color:#444}.box{border:1px solid #bbb;padding:8px 12px;margin:10px 0;border-radius:3px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:4px 7px;vertical-align:top}th{text-align:left;background:#f3f4f6}.h2{font-weight:700;font-size:14.5px;border-bottom:2px solid #333;padding-bottom:3px;margin:16px 0 8px}.v{border:1px solid #aaa;border-radius:3px;margin-bottom:8px;padding:8px 10px;display:flex;gap:12px;page-break-inside:avoid}.v .t{flex:1}.v .p{width:210px;flex:none}.v img{width:210px;height:150px;object-fit:cover;border:1px solid #ccc}.nm{color:#166534;font-weight:700}.sig{display:flex;justify-content:space-around;gap:20px;margin-top:26px;text-align:center;page-break-inside:avoid}.sig div{flex:1}.ft{margin-top:18px;font-size:11.5px;color:#666}@media print{body{background:#fff}.bar{display:none}.pg{box-shadow:none;margin:0;max-width:none;padding:0}@page{size:A4;margin:12mm}}';
+    let h='<!doctype html><html lang="th"><head><meta charset="utf-8"><title>รายงานการเยี่ยมบ้าน '+E(o.n)+'</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap" rel="stylesheet"><style>'+css+'</style></head><body>';
+    h+='<div class="bar"><button onclick="window.print()">🖨 พิมพ์ / บันทึกเป็น PDF</button><span>รายงานการเยี่ยมบ้านรายบุคคล</span></div><div class="pg">';
+    h+='<div class="c sub">รพ.สต.บ้านนายอ อ.ภูพาน จ.สกลนคร</div><h1>ผลการเยี่ยมบ้านรายบุคคล</h1><div class="c sub">ผู้ให้บริการ: '+E(o.n)+(pos?' ('+E(pos)+')':'')+' · '+E(per)+'</div>';
+    h+='<div class="box">จำนวนครั้งที่เยี่ยม: <b>'+vs.length+' ครั้ง</b> &nbsp;&nbsp; ผู้รับบริการที่ได้รับการเยี่ยม: <b>'+PL.length+' ราย</b> &nbsp;&nbsp; มีภาพประกอบ: <b>'+nph+'/'+vs.length+' ครั้ง</b></div>';
+    h+='<table><tr><th style="width:30px">ที่</th><th>ผู้รับบริการ</th><th>ที่อยู่/หมู่</th><th>กลุ่มการเยี่ยม</th><th style="width:60px;text-align:center">เยี่ยม (ครั้ง)</th><th>วันที่เยี่ยม</th></tr>'
+      +PL.map((x,j)=>'<tr><td>'+(j+1)+'</td><td>'+E(x.n)+'</td><td>'+E(x.addr||'-')+'</td><td>'+E(Object.keys(x.g).map(k=>GS[k]).join(', '))+'</td><td style="text-align:center">'+x.c+'</td><td>'+E(x.d.sort().map(day).join(', '))+(S.sm?'':' <small>('+E([...new Set(x.d.map(d=>smLbl(d.slice(0,7))))].join(', '))+')</small>')+'</td></tr>').join('')+'</table>';
+    h+='<div class="h2">รายละเอียดการเยี่ยม'+(nph?' (พร้อมภาพประกอบ 1 ภาพต่อครั้ง)':'')+'</div>';
+    h+=vs.map((v,j)=>{
+      const rows=smVisitRows(v),img=ph[j];
+      return '<div class="v"><div class="t"><b>ครั้งที่ '+(j+1)+' · '+smTh(v.date)+(v.t1?' เวลา '+E(v.t1)+(v.t2?'-'+E(v.t2):'')+' น.':'')+' · '+E(GS[v.grp||'ltc']||'')+'</b><br><span class="nm">'+E(v.name)+(v.addr?' · '+E(v.addr):'')+'</span>'
+        +(v.dis||v.dsb?'<br><small>'+E([v.dis,v.dsb&&'พิการ: '+v.dsb].filter(Boolean).join(' | '))+'</small>':'')
+        +rows.map(r=>'<br><b>'+E(r[0])+':</b> '+E(r[1])).join('')
+        +'</div>'+(img?'<div class="p"><img src="'+img+'" alt=""></div>':'')+'</div>';
+    }).join('');
+    h+='<p style="margin-top:14px">ข้าพเจ้าขอรับรองว่าได้ออกเยี่ยมบ้านตามรายการข้างต้นจริง</p>';
+    h+='<div class="sig"><div>ลงชื่อ ........................................<br>('+E(o.n)+')<br>ผู้เยี่ยม / ผู้รายงาน<br>วันที่ ........................</div><div>ลงชื่อ ........................................<br>(นายตะวัน กุดวงค์แก้ว)<br>ผู้ตรวจสอบ / ผู้อำนวยการ รพ.สต.บ้านนายอ<br>วันที่ ........................</div></div>';
+    h+='<div class="ft">พิมพ์เมื่อ '+nowT+' โดย '+E(me)+'</div></div></body></html>';
+    w.document.open();w.document.write(h);w.document.close();
+  }).catch(e=>{try{w.close()}catch(x){}alert('สร้างรายงานไม่สำเร็จ: '+(e&&e.message||e))});
+};
+
 window.ppSumExp=function(){
   const {R,ks}=smCalc();
   if(!R.length){alert('ยังไม่มีบันทึก');return}
