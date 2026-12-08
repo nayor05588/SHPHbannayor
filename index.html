@@ -5233,7 +5233,7 @@ details.pp-gd[open]>summary::after{transform:rotate(180deg)}details.pp-gd>div{pa
 @media(min-width:900px){.pp-vf{max-width:820px;margin:0 auto}.pp-step{display:block}#pp-bk,#pp-go{display:none!important}#pp-sv{display:inline-flex!important}.pp-bar{border-radius:18px;bottom:8px;border:1px solid var(--ln);margin:0}}
 @media(prefers-reduced-motion:reduce){.pp-step.cur,.pp-mic.rec{animation:none}.pp *{transition:none!important}}
 `;
-let S={pvP:[],pvS:[],tab:'visit',g:'mch',pid:'',opt:{M:1,B:1},prob:{},act:{},adl:'',gps:null,hf:'all',sm:'',ph:[]},P=[],V=[];
+let S={pvP:[],pvS:[],tab:'visit',g:'mch',pid:'',opt:{M:1,B:1},prob:{},act:{},adl:'',gps:null,hf:'all',sm:'',hq:'',hp:'',hc:'',hm:today().slice(0,7),hx:{},ph:[]},P=[],V=[];
 function csv(t,sep){sep=sep||',';const r=[];let row=[],c='',q=false;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}else if(h=='"'&&c==='')q=true;else if(h==sep){row.push(c);c=''}else if(h=='\n'||h=='\r'){if(h=='\r'&&t[i+1]=='\n')i++;row.push(c);r.push(row);row=[];c=''}else c+=h}if(c||row.length){row.push(c);r.push(row)}return r.filter(x=>x.some(y=>y.trim()))}
 function csvSep(t){const l=String(t).replace(/^\uFEFF/,'').split(/\r?\n/,1)[0]||'',n=ch=>l.split(ch).length-1,c=[['|',n('|')],['\t',n('\t')],[';',n(';')],[',',n(',')]].sort((a,b)=>b[1]-a[1])[0];return c[1]>0?c[0]:','}
 const PRE={'001':'เด็กชาย','002':'เด็กหญิง','003':'นาย','004':'นางสาว','005':'นาง'};
@@ -5396,7 +5396,7 @@ function ppApplyHomes(){let H={},C={},D={};try{H=JSON.parse(localStorage.getItem
   P.forEach(p=>{if(p.hid&&H[p.hid])p.addr=H[p.hid];const k=p.pid||p.hn;if(k&&C[k])p.dis=C[k];if(k&&D[k])p.dsb=D[k]})}
 window.ppAddP=function(){const g=id=>$(id).value.trim(),name=g('pp-an');if(!name){alert('กรุณากรอกชื่อ');return}P.push({id:'p'+Date.now(),hn:g('pp-ah'),cid:g('pp-ac'),name,age:g('pp-aa'),right:g('pp-ar'),dis:g('pp-ad'),addr:g('pp-ap'),dlv:g('pp-al')});sv(K1,P);render()};
 window.ppDelP=function(id){if(confirm('ลบรายชื่อนี้?')){P=P.filter(x=>x.id!==id);sv(K1,P);render()}};
-window.ppDelV=function(id){if(confirm('ลบบันทึกการเยี่ยมนี้?')){V=V.filter(x=>x.id!==id);sv(K2,V);phDel(id).catch(()=>{});render()}};
+window.ppDelV=function(id){if(!ppAdm()){alert('ลบข้อมูลได้เฉพาะผู้ดูแลระบบ');return}if(confirm('ลบบันทึกการเยี่ยมนี้?')){V=V.filter(x=>x.id!==id);sv(K2,V);phDel(id).catch(()=>{});render()}};
 window.ppExp=function(m){const L=V.filter(v=>S.hf==='all'||(v.grp||'ltc')===S.hf);if(!L.length){alert('ยังไม่มีบันทึก');return}const gn=v=>G[v.grp||'ltc'].n;
   if(m==='visit')dl('pp_visits.csv',[['วันที่เยี่ยม','เวลาเริ่ม','เวลาสิ้นสุด','กลุ่ม','ครั้งที่(MCH)','สถานที่(1/2)','ผู้ให้บริการ','HN','CID','ชื่อ','ที่อยู่','โรคประจำตัว','ความพิการ','LATITUDE','LONGITUDE','SBP','DBP','PR','Temp','DTX','น้ำหนัก(กก.)','ส่วนสูง(ซม.)','รอบเอว(ซม.)','ภาชนะที่สำรวจ','ภาชนะพบลูกน้ำ','ผลสำรวจลูกน้ำ','ADL','Barthel/Pain','นัดซ้ำ','แฟ้มที่เกี่ยวข้อง','ผู้ดูแล/ญาติ','เบอร์โทรผู้ดูแล','สภาพบ้าน','ปัญหา/อาการอื่นที่พบ','คำแนะนำที่ให้','ส่งต่อ/ประสานงาน','หมายเหตุ','จำนวนรูปภาพ','SOAP','รหัสทั้งหมด']].concat(L.map(v=>[v.date,v.t1||'',v.t2||'',gn(v),v.rd||'',v.place||'2',v.prov||'',v.hn,v.cid,v.name,v.addr||'',v.dis||'',v.dsb||'',v.lat,v.lon,v.sys,v.dia,v.pr,v.tp,v.dtx,v.wt||'',v.ht||'',v.wc||'',v.cs||'',v.cl||'',v.lv||'',v.adl,v.sc,v.nx,(v.files||[]).join(';'),v.cg||'',v.cgt||'',v.env||'',v.oth||'',v.adv||'',v.ref||'',v.note||'',v.nph||0,v.soap,v.codes.map(c=>c[1]).join(';')])));
   else dl('pp_codes.csv',[['วันที่เยี่ยม','เวลา','กลุ่ม','ผู้ให้บริการ','สถานที่(1/2)','HN','CID','ชื่อ','แฟ้ม','รหัส','คำอธิบาย']].concat(L.flatMap(v=>v.codes.map(c=>[v.date,(v.t1||'')+'-'+(v.t2||''),gn(v),v.prov||'',v.place||'2',v.hn,v.cid,v.name,c[0],c[1],c[2]]))))};
@@ -5613,12 +5613,92 @@ window.ppSumExp=function(){
   dl('pp_home_visit_summary'+(S.sm?'_'+S.sm:'')+'.csv',[['ผู้ให้บริการ','สาย','รวม(ครั้ง)','ผู้รับบริการ(คน)'].concat(ks.map(k=>GS[k]),['เยี่ยมล่าสุด'])]
     .concat(R.map(o=>[o.n,o.r==='P'?'สายวิชาชีพ':o.r==='S'?'สายสนับสนุน':'',o.t,Object.keys(o.pt).length].concat(ks.map(k=>o.g[k]||0),[o.last]))));
 };
-function histH(){const gk=v=>v.grp||'ltc',L=V.filter(v=>S.hf==='all'||gk(v)===S.hf);
-  return '<div class="pp-k">'+Object.keys(G).map(k=>'<div style="border-left-color:'+G[k].col+'"><b>'+V.filter(v=>gk(v)===k).length+'</b>'+G[k].ic+' '+GS[k]+'</div>').join('')+'</div>'+dhfSum()+trackH()
-  +`<div class="pp-card"><h5>ประวัติการเยี่ยม (${L.length} ครั้ง)</h5><div class="pp-gb" style="margin-bottom:6px"><button type="button" class="${S.hf==='all'?'on':''}" style="--gc:#1F6FEB;min-width:70px" onclick="ppHf('all')">ทุกกลุ่ม</button>${Object.keys(G).map(k=>`<button type="button" class="${S.hf===k?'on':''}" style="--gc:${G[k].col}" onclick="ppHf('${k}')"><span class="pp-gi">${G[k].ic}</span><span>${GS[k]}</span></button>`).join('')}</div>
-<div class="pp-r"><button type="button" class="pp-b pri" onclick="ppExp('codes')"><i class="fa-solid fa-download"></i> ไฟล์รหัส (ICD-10 / 1Axxxx)</button><button type="button" class="pp-b" onclick="ppExp('visit')"><i class="fa-solid fa-download"></i> สรุปการเยี่ยม + SOAP</button><button type="button" class="pp-b" onclick="ppBak()"><i class="fa-solid fa-shield"></i> สำรองข้อมูล (JSON)</button><label class="pp-b" style="cursor:pointer"><i class="fa-solid fa-upload"></i> นำเข้าข้อมูลสำรอง<input type="file" accept=".json" style="display:none" onchange="ppRes(this)"></label></div>
-<div class="pp-vl">${L.map(v=>`<article class="pp-vc" style="--gc:${G[gk(v)].col}"><header><span class="pp-gi">${G[gk(v)].ic}</span><div><b>${E(v.name)}</b><small>HN ${E(v.hn||'-')}${v.addr?' · '+E(v.addr):''}${v.dis||v.dsb?'<br>'+E([v.dis,v.dsb&&'พิการ: '+v.dsb].filter(Boolean).join(' | ')):''}</small></div><time>${thD(v.date)}${v.t1?'<br>'+v.t1+'–'+(v.t2||''):''}</time></header><div class="pp-n" style="margin-top:4px">${v.rd?'ครั้งที่ '+v.rd+' · ':''}${E(v.prov||'')}</div><div>${v.codes.map(c=>'<code>'+E(c[1])+'</code>').join('')}</div>${v.soap?'<details><summary>ดู SOAP</summary><pre>'+E(v.soap)+'</pre></details>':''}${(v.cg||v.cgt||v.env||v.oth||v.adv||v.ref||v.note)?'<details><summary>บันทึกเพิ่มเติม</summary><pre>'+E(extraTxt(v))+'</pre></details>':''}${v.nph?'<div class="pp-hph"><button type="button" class="pp-b" onclick="ppHPh(\''+v.id+'\',this)"><i class="fa-solid fa-images"></i> ดู/ซ่อนรูปภาพ ('+v.nph+')</button><div class="pp-phl"></div></div>':''}<footer><small>${E((v.files||[]).join(', '))}</small><button type="button" class="pp-b red" onclick="ppDelV('${v.id}')">ลบ</button></footer></article>`).join('')||'<p class="pp-n">ยังไม่มีบันทึก</p>'}</div>
-<p class="pp-n" style="margin-top:10px">ข้อมูลและรูปภาพเก็บในเบราว์เซอร์ของเครื่องนี้ (ใช้ออฟไลน์ได้) — สำรองข้อมูลเป็นระยะ เพราะเป็นข้อมูลส่วนบุคคลจึงไม่ส่งขึ้นเซิร์ฟเวอร์</p></div>`}
+const ppAdm=()=>{try{return !!lvIsAdmin()}catch(e){return false}};
+const hMoo=a=>{const m=String(a||'').match(/(?:หมู่ที่|หมู่|ม\.)\s*0*(\d+)/);return m?m[1]:''};
+const hOk=v=>{const g=v.grp||'ltc';
+  if(S.hf&&S.hf!=='all'&&g!==S.hf)return false;
+  if(S.hm&&(v.date||'').slice(0,7)!==S.hm)return false;
+  const q=(S.hq||'').trim().toLowerCase();if(q&&[v.name,v.hn,v.cid].join(' ').toLowerCase().indexOf(q)<0)return false;
+  const st=smStaff(v),pq=(S.hp||'').trim().toLowerCase();if(pq&&st.map(x=>x[0]).join(' ').toLowerCase().indexOf(pq)<0)return false;
+  if(S.hc&&!st.some(x=>x[1]==='P'&&x[0]===S.hc))return false;
+  return true};
+function hAdl(v){const g=v.grp||'ltc';if(g!=='ltc')return '<span style="color:#94a3b8">-</span>';
+  const a=ADL.find(x=>x[0]===v.adl);
+  if(!a)return '<span class="pp-hbd" style="background:#e5e7eb;color:#475569">ไม่ระบุ</span>';
+  const c={'สังคม':['#dcfce7','#166534'],'บ้าน':['#fef3c7','#92400e'],'เตียง':['#fee2e2','#991b1b']}[a[0]]||['#e5e7eb','#475569'];
+  return '<span class="pp-hbd" style="background:'+c[0]+';color:'+c[1]+'">'+E(a[1].replace(/ \(.*\)/,''))+(v.sc?' · '+E(v.sc):'')+'</span>'}
+function histH(){const gk=v=>v.grp||'ltc',adm=ppAdm(),open=S.hx||{};
+  const L=V.slice().sort((a,b)=>((b.date||'')+(b.t1||'')).localeCompare((a.date||'')+(a.t1||'')));
+  const nOk=L.filter(hOk).length;
+  const cms=[...new Set(PV_P.map(x=>x.n).concat(V.reduce((a,v)=>a.concat(smStaff(v).filter(x=>x[1]==='P').map(x=>x[0])),[])))].sort((a,b)=>a.localeCompare(b,'th'));
+  const rows=L.map(v=>{
+    const g=G[gk(v)],ex=!!open[v.id],st=smStaff(v),pp=st.filter(x=>x[1]==='P').map(x=>x[0]),ps=st.filter(x=>x[1]==='S').map(x=>x[0]);
+    const det='<div style="display:grid;gap:6px"><div class="pp-n"><b>รหัส:</b> '+(v.codes||[]).map(c=>'<code>'+E(c[1])+'</code>').join(' ')+'</div>'
+      +(v.addr?'<div class="pp-n"><b>ที่อยู่:</b> '+E(v.addr)+'</div>':'')
+      +(v.dis||v.dsb?'<div class="pp-n"><b>โรคประจำตัว/ความพิการ:</b> '+E([v.dis,v.dsb&&'พิการ: '+v.dsb].filter(Boolean).join(' | '))+'</div>':'')
+      +(v.t1?'<div class="pp-n"><b>เวลา:</b> '+E(v.t1)+(v.t2?'–'+E(v.t2):'')+' น.</div>':'')
+      +(v.rd?'<div class="pp-n"><b>เยี่ยมครั้งที่:</b> '+v.rd+'</div>':'')
+      +(v.soap?'<details open><summary>SOAP</summary><pre>'+E(v.soap)+'</pre></details>':'')
+      +(extraTxt(v)?'<details open><summary>บันทึกเพิ่มเติม</summary><pre>'+E(extraTxt(v))+'</pre></details>':'')
+      +(v.nph?'<div class="pp-hph"><button type="button" class="pp-b" onclick="ppHPh(\''+v.id+'\',this)"><i class="fa-solid fa-images"></i> ดู/ซ่อนรูปภาพ ('+v.nph+')</button><div class="pp-phl"></div></div>':'')
+      +'<small class="pp-n">'+E((v.files||[]).join(', '))+'</small></div>';
+    const show=hOk(v);
+    return '<tr class="pp-hr" data-id="'+E(v.id)+'" style="'+(show?'':'display:none')+'"><td style="white-space:nowrap">'+smTh(v.date)+'</td>'
+      +'<td><b>'+E(v.name)+'</b><div class="pp-hs">HN '+E(v.hn||'-')+'</div></td><td>'+E(hMoo(v.addr)||'-')+'</td>'
+      +'<td style="white-space:nowrap"><span class="pp-gi">'+g.ic+'</span> '+E(GS[gk(v)])+'</td><td>'+hAdl(v)+'</td>'
+      +'<td style="white-space:nowrap">'+((v.sys||v.dia)?E((v.sys||'-')+'/'+(v.dia||'-')):'-')+'</td>'
+      +'<td>'+(pp.length?E(pp.join(', ')):'-')+(ps.length?'<div class="pp-hs">'+E(ps.join(', '))+'</div>':'')+'</td>'
+      +'<td style="white-space:nowrap;text-align:right"><button type="button" class="pp-hbtn" onclick="ppHx(\''+v.id+'\')">'+(ex?'ซ่อน':'ดู')+'</button> <button type="button" class="pp-hbtn" onclick="ppEditV(\''+v.id+'\')">แก้ไข</button>'+(adm?' <button type="button" class="pp-hbtn red" title="ลบ (เฉพาะผู้ดูแลระบบ)" onclick="ppDelV(\''+v.id+'\')">ลบ</button>':'')+'</td></tr>'
+      +'<tr class="pp-hd" data-for="'+E(v.id)+'" style="'+(ex&&show?'':'display:none')+'"><td colspan="8" style="background:#f8fafc">'+(ex?det:'')+'</td></tr>';
+  }).join('');
+  const css='<style>.pp-hf{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}.pp-hf input,.pp-hf select{border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;background:#fff;min-width:0}.pp-hf .q{flex:1;min-width:150px}.pp-h2{width:100%;border-collapse:collapse;font-size:14px}.pp-h2 th{background:#f1f5f9;text-align:left;padding:11px 8px;font-weight:700;color:#334155;border-bottom:1px solid #e2e8f0;white-space:nowrap}.pp-h2 td{padding:10px 8px;border-bottom:1px solid #eef2f7;vertical-align:middle}.pp-hs{font-size:12.5px;color:#64748b}.pp-hbd{display:inline-block;border-radius:999px;padding:2px 11px;font-size:13px;font-weight:600;white-space:nowrap}.pp-hbtn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer;color:#1e293b}.pp-hbtn:hover{background:#f1f5f9}.pp-hbtn.red{color:#dc2626;border-color:#fecaca}.pp-hbtn.red:hover{background:#fef2f2}</style>';
+  return css+'<div class="pp-k">'+Object.keys(G).map(k=>'<div style="border-left-color:'+G[k].col+'"><b>'+V.filter(v=>gk(v)===k).length+'</b>'+G[k].ic+' '+GS[k]+'</div>').join('')+'</div>'+dhfSum()+trackH()
+  +`<div class="pp-card"><h5>ประวัติการเยี่ยม (<span id="pp-hcnt">${nOk}</span> จาก ${V.length} ครั้ง)</h5>
+<div class="pp-hf"><input id="pp-hm" type="month" value="${E(S.hm||'')}" aria-label="เดือน" onchange="ppHset('hm',this.value)"><input class="q" type="search" value="${E(S.hq||'')}" placeholder="ค้นหาชื่อผู้รับบริการ / HN" oninput="ppHset('hq',this.value)"><input class="q" type="search" value="${E(S.hp||'')}" placeholder="ค้นหาชื่อผู้ให้บริการ" oninput="ppHset('hp',this.value)">
+<select aria-label="ผู้ให้บริการสายวิชาชีพ" onchange="ppHset('hc',this.value)"><option value="">ผู้ให้บริการสายวิชาชีพทั้งหมด</option>${cms.map(n=>'<option value="'+E(n)+'"'+(S.hc===n?' selected':'')+'>'+E(pvShort(n))+'</option>').join('')}</select>
+<select aria-label="ประเภท" onchange="ppHset('hf',this.value)"><option value="all">ทุกประเภท</option>${Object.keys(G).map(k=>'<option value="'+k+'"'+(S.hf===k?' selected':'')+'>'+GS[k]+'</option>').join('')}</select>
+<button type="button" class="pp-hbtn" onclick="ppHset('hm','')">ดูทุกเดือน</button><span style="flex:1"></span><button type="button" class="pp-b pri" onclick="ppTab('visit')">+ บันทึกการเยี่ยม</button></div>
+<div class="pp-r"><button type="button" class="pp-b" onclick="ppExp('codes')"><i class="fa-solid fa-download"></i> ไฟล์รหัส (ICD-10 / 1Axxxx)</button><button type="button" class="pp-b" onclick="ppExp('visit')"><i class="fa-solid fa-download"></i> สรุปการเยี่ยม + SOAP</button><button type="button" class="pp-b" onclick="ppBak()"><i class="fa-solid fa-shield"></i> สำรองข้อมูล (JSON)</button><label class="pp-b" style="cursor:pointer"><i class="fa-solid fa-upload"></i> นำเข้าข้อมูลสำรอง<input type="file" accept=".json" style="display:none" onchange="ppRes(this)"></label></div>
+<div style="overflow-x:auto"><table class="pp-h2" id="pp-ht"><thead><tr><th>วันที่</th><th>ผู้รับบริการ</th><th>หมู่</th><th>ประเภท</th><th>ADL</th><th>BP</th><th>ผู้ให้บริการ</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+<p id="pp-hnone" class="pp-n" style="${nOk?'display:none;':''}margin-top:8px">${V.length?'ไม่พบรายการที่ตรงกับตัวกรอง'+(S.hm?' — ลองกด “ดูทุกเดือน”':''):'ยังไม่มีบันทึก'}</p>
+<p class="pp-n" style="margin-top:10px">แก้ไขได้ทุกคนที่เข้าสู่ระบบ · ลบได้เฉพาะผู้ดูแลระบบ · ข้อมูลและรูปภาพเก็บในเบราว์เซอร์ของเครื่องนี้ (ใช้ออฟไลน์ได้) — สำรองข้อมูลเป็นระยะ เพราะเป็นข้อมูลส่วนบุคคลจึงไม่ส่งขึ้นเซิร์ฟเวอร์</p></div>`}
+window.ppHset=function(k,v){S[k]=v;if(k==='hm'){const e=$('pp-hm');if(e)e.value=v||''}
+  let n=0;document.querySelectorAll('#pp-ht tbody tr.pp-hr').forEach(r=>{const x=V.find(y=>y.id===r.dataset.id),ok=!!x&&hOk(x),d=document.querySelector('#pp-ht tr.pp-hd[data-for="'+r.dataset.id+'"]');r.style.display=ok?'':'none';if(d)d.style.display=(ok&&S.hx&&S.hx[r.dataset.id])?'':'none';if(ok)n++});
+  const c=$('pp-hcnt');if(c)c.textContent=n;const z=$('pp-hnone');if(z){z.style.display=n?'none':'';z.textContent=V.length?'ไม่พบรายการที่ตรงกับตัวกรอง'+(S.hm?' — ลองกด “ดูทุกเดือน”':''):'ยังไม่มีบันทึก'}};
+window.ppHx=function(id){S.hx=S.hx||{};if(S.hx[id])delete S.hx[id];else S.hx[id]=1;render()};
+window.ppEditV=function(id){
+  if(!ppCan()){try{showToast('เข้าสู่ระบบก่อนจึงจะแก้ไขได้')}catch(e){alert('เข้าสู่ระบบก่อนจึงจะแก้ไขได้')}return}
+  const v=V.find(x=>x.id===id);if(!v)return;const g=v.grp||'ltc';
+  const ov=document.createElement('div');ov.id='pp-ev';ov.setAttribute('role','dialog');
+  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto';
+  const f=(k,l,t,x)=>'<label class="pp-f" style="margin:0"><span>'+l+'</span><input id="ev-'+k+'" type="'+(t||'text')+'" value="'+E(v[k]==null?'':v[k])+'"'+(x||'')+'></label>';
+  const ta=(k,l,r)=>'<label class="pp-f" style="margin:0"><span>'+l+'</span><textarea id="ev-'+k+'" rows="'+(r||2)+'">'+E(v[k]||'')+'</textarea></label>';
+  const dl1='<datalist id="ev-dlp">'+PV_P.map(x=>'<option value="'+E(x.n)+'">').join('')+'</datalist><datalist id="ev-dls">'+PV_S.map(x=>'<option value="'+E(x.n)+'">').join('')+'</datalist>';
+  ov.innerHTML='<div style="background:#fff;border-radius:18px;max-width:720px;width:100%;padding:18px" class="pp">'+dl1
+    +'<div style="font-weight:800;color:#1e3a8a;font-size:16px;margin-bottom:2px">แก้ไขข้อมูลการเยี่ยม</div><div class="pp-n" style="margin-bottom:10px"><b>'+E(v.name)+'</b> · HN '+E(v.hn||'-')+' · '+E(GS[g])+'</div>'
+    +'<div class="pp-g2">'+f('date','วันที่เยี่ยม','date')+f('t1','เวลาเริ่ม','time')+f('t2','เวลาสิ้นสุด','time')
+    +'<label class="pp-f" style="margin:0"><span>สถานที่รับบริการ</span><select id="ev-place"><option value="2"'+((v.place||'2')==='2'?' selected':'')+'>2 นอกสถานบริการ</option><option value="1"'+(v.place==='1'?' selected':'')+'>1 ในสถานบริการ</option></select></label>'
+    +'<label class="pp-f" style="margin:0"><span>ผู้ให้บริการสายวิชาชีพ (คั่นด้วย ,)</span><input id="ev-pp" list="ev-dlp" value="'+E(smStaff(v).filter(r=>r[1]==='P').map(r=>r[0]).join(', '))+'"></label>'
+    +'<label class="pp-f" style="margin:0"><span>ผู้ให้บริการสายสนับสนุน (คั่นด้วย ,)</span><input id="ev-ps" list="ev-dls" value="'+E(smStaff(v).filter(r=>r[1]==='S').map(r=>r[0]).join(', '))+'"></label>'
+    +(g==='dhf'?f('cs','ภาชนะที่สำรวจ (ใบ)','number')+f('cl','ภาชนะพบลูกน้ำ (ใบ)','number')
+      +'<label class="pp-f" style="margin:0"><span>ผลสำรวจ</span><select id="ev-lv"><option value=""></option><option'+(v.lv==='พบลูกน้ำ'?' selected':'')+'>พบลูกน้ำ</option><option'+(v.lv==='ไม่พบลูกน้ำ'?' selected':'')+'>ไม่พบลูกน้ำ</option></select></label>'
+      :f('sys','SBP','number')+f('dia','DBP','number')+f('pr','ชีพจร (PR)','number')+f('tp','อุณหภูมิ (°C)','number',' step="0.1"')+f('dtx','DTX (mg/dL)','number')+f('wt','น้ำหนัก (กก.)','number',' step="0.1"')+f('ht','ส่วนสูง (ซม.)','number')+f('wc','รอบเอว (ซม.)','number'))
+    +(g==='ltc'||g==='pal'?f('sc',g==='ltc'?'คะแนน Barthel':'Pain score (0-10)','number'):'')
+    +f('nx','นัดเยี่ยมซ้ำ','date')+'</div>'
+    +'<div style="display:grid;gap:8px;margin-top:8px">'+ta('soap','SOAP',6)+ta('oth','ปัญหา/อาการอื่นที่พบ')+ta('adv','คำแนะนำที่ให้')+ta('cg','ผู้ดูแล/ญาติที่พบ',1)+f('cgt','เบอร์โทรผู้ดูแล')+ta('env','สภาพบ้าน/สิ่งแวดล้อม',1)+ta('ref','ส่งต่อ/ประสานงาน',1)+ta('note','หมายเหตุ',1)+'</div>'
+    +'<div class="pp-r" style="margin-top:12px;justify-content:flex-end"><button type="button" class="pp-b" onclick="document.getElementById(\'pp-ev\').remove()">ยกเลิก</button><button type="button" class="pp-b pri" onclick="ppSaveV(\''+E(id)+'\')"><i class="fa-solid fa-floppy-disk"></i> บันทึกการแก้ไข</button></div></div>';
+  ov.addEventListener('mousedown',e=>{if(e.target===ov&&!confirm('ปิดหน้าต่างโดยไม่บันทึก?'))return;if(e.target===ov)ov.remove()});
+  document.body.appendChild(ov)};
+window.ppSaveV=function(id){
+  const v=V.find(x=>x.id===id);if(!v)return;const g=k=>{const e=$('ev-'+k);return e?e.value.trim():null};
+  const sp=t=>String(t||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const date=g('date'),t1=g('t1'),t2=g('t2'),P1=sp(g('pp')),S1=sp(g('ps'));
+  if(!date){alert('กรุณาระบุวันที่เยี่ยม');return}
+  if(t1&&t2&&t2<=t1){alert('เวลาสิ้นสุดต้องหลังเวลาเริ่ม');return}
+  if(!P1.length){alert('ต้องมีผู้ให้บริการสายวิชาชีพอย่างน้อย 1 คน');return}
+  ['date','t1','t2','place','cs','cl','lv','sys','dia','pr','tp','dtx','wt','ht','wc','sc','nx','soap','oth','adv','cg','cgt','env','ref','note'].forEach(k=>{const x=g(k);if(x!==null)v[k]=x});
+  v.provP=P1;v.provS=S1;v.prov=(P1.length?'วิชาชีพ: '+P1.join(', '):'')+(P1.length&&S1.length?' | ':'')+(S1.length?'สนับสนุน: '+S1.join(', '):'');
+  if(sv(K2,V)){const o=$('pp-ev');if(o)o.remove();try{showToast('บันทึกการแก้ไขแล้ว')}catch(e){}render()}else alert('บันทึกไม่สำเร็จ')};
 const pvOpt=(k,list)=>{const cur=(k==='P'?S.pvP:S.pvS)[0]||'';return `<option value="">${k==='P'?'— เลือกผู้ให้บริการสายวิชาชีพ —':'— ไม่มี (ออกให้บริการคนเดียว) —'}</option>`+list.map(x=>`<option value="${E(x.n)}"${cur===x.n?' selected':''}>${E(pvShort(x.n))} (${E(x.p)})</option>`).join('')+`<option value="__o"${cur==='__o'?' selected':''}>อื่น ๆ</option>`};
 const pvBox=()=>{const o=pvLoad();if(!S.pvP.length&&!S.pvS.length&&(o.P||o.S)){S.pvP=(o.P||[]).slice(0,1).filter(x=>x==='__o'||PV_P.some(y=>y.n===x));S.pvS=(o.S||[]).slice(0,1).filter(x=>x==='__o'||PV_S.some(y=>y.n===x));if(!S.pvP.length)S.pvS=[]}
  return `<div class="pp-g2"><label class="pp-f"><span>1. ผู้ให้บริการสายวิชาชีพ</span><select id="pp-pv-ps" onchange="ppPv('P',this)">${pvOpt('P',PV_P)}</select></label>
