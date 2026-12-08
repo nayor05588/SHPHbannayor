@@ -5466,7 +5466,7 @@ ${num('pr','ชีพจร','ครั้ง/นาที')}${num('tp','อุ�
 <ol class="pp-sp">${ST.map((s,i)=>`<li><button type="button" class="pp-sd${i===S.step?' cur':''}${i<S.step?' done':''}" onclick="ppStep(${i})" aria-label="ขั้น ${i+1} ${s[0]}"><span class="pp-dot"><i class="fa-solid ${s[1]}"></i></span><em>${s[0]}</em></button></li>`).join('')}</ol>
 ${sec.join('')}
 <div class="pp-bar" id="pp-bar" data-first="1"><button type="button" class="pp-b" id="pp-bk" onclick="ppNav(-1)" aria-label="ย้อนกลับ"><i class="fa-solid fa-chevron-left"></i><span> ย้อน</span></button><button type="button" class="pp-rdy ok" id="pp-rdy" onclick="ppStep(${n-1})"></button><button type="button" class="pp-b pri" id="pp-go" onclick="ppNav(1)">ถัดไป <i class="fa-solid fa-chevron-right"></i></button><button type="button" class="pp-b pri" id="pp-sv" onclick="ppSave()"><i class="fa-solid fa-floppy-disk"></i> บันทึก</button></div></div>`}
-function guideH(){return Object.keys(G).filter(k=>k!=='oth').map(k=>{const g=G[k];return `<details class="pp-card pp-gd" style="--gc:${g.col}"><summary><span class="pp-gi">${g.ic}</span>${E(g.n)}</summary><div><p class="pp-n">${E(g.sub)}</p><b class="pp-n">กิจกรรมที่ทำ</b><ul class="pp-l">${g.act.map(a=>'<li><b>'+E(a[0])+':</b> '+a[1].map(x=>E(x[0])).join(' • ')+'</li>').join('')}</ul><b class="pp-n">การบันทึกใน JHCIS</b><ul class="pp-l">${g.jh.map(x=>'<li>'+E(x)+'</li>').join('')}</ul>${g.cx?'<b class="pp-n">ข้อควรระวัง</b><ul class="pp-l">'+g.cx.map(x=>'<li class="pp-wr">⚠ '+E(x)+'</li>').join('')+'</ul>':''}<b class="pp-n">รหัสที่ใช้</b><div style="overflow-x:auto"><table><tr><th>ชนิด</th><th>รหัส</th><th>คำอธิบาย</th></tr>${codeRows(k).map(r=>'<tr><td>'+E(r[0])+'</td><td><b>'+E(r[1])+'</b></td><td>'+E(r[2])+'</td></tr>').join('')}</table></div><p class="pp-n">แฟ้ม 43 แฟ้มที่เกี่ยวข้อง: <b>${g.files.join(', ')}</b></p></div></details>`}).join('')
+function guideH(){return Object.keys(G).map(k=>{const g=G[k];return `<details class="pp-card pp-gd" style="--gc:${g.col}"><summary><span class="pp-gi">${g.ic}</span>${E(g.n)}</summary><div><p class="pp-n">${E(g.sub)}</p><b class="pp-n">กิจกรรมที่ทำ</b><ul class="pp-l">${g.act.map(a=>'<li><b>'+E(a[0])+':</b> '+a[1].map(x=>E(x[0])).join(' • ')+'</li>').join('')}</ul><b class="pp-n">การบันทึกใน JHCIS</b><ul class="pp-l">${g.jh.map(x=>'<li>'+E(x)+'</li>').join('')}</ul>${g.cx?'<b class="pp-n">ข้อควรระวัง</b><ul class="pp-l">'+g.cx.map(x=>'<li class="pp-wr">⚠ '+E(x)+'</li>').join('')+'</ul>':''}<b class="pp-n">รหัสที่ใช้</b><div style="overflow-x:auto"><table><tr><th>ชนิด</th><th>รหัส</th><th>คำอธิบาย</th></tr>${codeRows(k).map(r=>'<tr><td>'+E(r[0])+'</td><td><b>'+E(r[1])+'</b></td><td>'+E(r[2])+'</td></tr>').join('')}</table></div><p class="pp-n">แฟ้ม 43 แฟ้มที่เกี่ยวข้อง: <b>${g.files.join(', ')}</b></p></div></details>`}).join('')
  +'<div class="pp-card"><h5>เกณฑ์วันเยี่ยมหลังคลอดมาตรฐาน (MCH)</h5><table><tr><th>ครั้งที่</th><th>ช่วงวัน</th><th>แนะนำลงวันที่</th></tr>'+RD.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[4]+' หลังคลอด</td><td>'+r[3]+'</td></tr>').join('')+'</table></div>'
  +'<div class="pp-card"><h5>จุดตรวจสอบใน JHCIS เพื่อไม่ให้ตกหล่นในการส่งออก 43 แฟ้ม</h5><div style="overflow-x:auto"><table><tr><th>จุดตรวจสอบ</th><th>ข้อควรระวังใน JHCIS</th></tr>'+CHK.map(r=>'<tr><td>'+E(r[0])+'</td><td>'+E(r[1])+'</td></tr>').join('')+'</table></div><p class="pp-n">ระบบเช็กรายการเหล่านี้ให้อัตโนมัติเมื่อกด "สร้าง SOAP + รหัส" และก่อนบันทึก</p></div>'}
 function codeRows(k){const g=G[k],r=[],s={};const a=(t,c)=>{if(!c[1]||s[c[1]])return;s[c[1]]=1;r.push([t,c[1],c[2]||c[3]||''])};g.opt.filter(o=>o[2]).forEach(o=>a('ICD-10',[0,o[2],o[3]]));if(k==='ltc')ADL.filter(x=>x[2]).forEach(x=>a('ICD-10',[0,x[2],ADLD[x[2]]]));g.act.forEach(x=>x[1].forEach(y=>y.slice(1).forEach(c=>a(c[0]==='PROCEDURE'?'ICD-9-CM':c[0]==='DIAGNOSIS'?'ICD-10':'COMMUNITY_SERVICE',c))));return r}
@@ -5657,7 +5657,7 @@ function histH(){const gk=v=>v.grp||'ltc',adm=ppAdm(),open=S.hx||{};
 <div class="pp-hf"><input id="pp-hm" type="month" value="${E(S.hm||'')}" aria-label="เดือน" onchange="ppHset('hm',this.value)"><input class="q" type="search" value="${E(S.hq||'')}" placeholder="ค้นหาชื่อผู้รับบริการ / HN" oninput="ppHset('hq',this.value)"><input class="q" type="search" value="${E(S.hp||'')}" placeholder="ค้นหาชื่อผู้ให้บริการ" oninput="ppHset('hp',this.value)">
 <select aria-label="ผู้ให้บริการสายวิชาชีพ" onchange="ppHset('hc',this.value)"><option value="">ผู้ให้บริการสายวิชาชีพทั้งหมด</option>${cms.map(n=>'<option value="'+E(n)+'"'+(S.hc===n?' selected':'')+'>'+E(pvShort(n))+'</option>').join('')}</select>
 <select aria-label="ประเภท" onchange="ppHset('hf',this.value)"><option value="all">ทุกประเภท</option>${Object.keys(G).map(k=>'<option value="'+k+'"'+(S.hf===k?' selected':'')+'>'+GS[k]+'</option>').join('')}</select>
-<button type="button" class="pp-hbtn" onclick="ppHset('hm','')">ดูทุกเดือน</button><span style="flex:1"></span><button type="button" class="pp-b pri" onclick="ppTab('visit')">+ นำเข้ารายงาน</button></div>
+<button type="button" class="pp-hbtn" onclick="ppHset('hm','')">ดูทุกเดือน</button><span style="flex:1"></span><button type="button" class="pp-b pri" onclick="ppTab('visit')">+ บันทึกการเยี่ยม</button></div>
 <div class="pp-r"><button type="button" class="pp-b" onclick="ppExp('codes')"><i class="fa-solid fa-download"></i> ไฟล์รหัส (ICD-10 / 1Axxxx)</button><button type="button" class="pp-b" onclick="ppExp('visit')"><i class="fa-solid fa-download"></i> สรุปการเยี่ยม + SOAP</button><button type="button" class="pp-b" onclick="ppBak()"><i class="fa-solid fa-shield"></i> สำรองข้อมูล (JSON)</button><label class="pp-b" style="cursor:pointer"><i class="fa-solid fa-upload"></i> นำเข้าข้อมูลสำรอง<input type="file" accept=".json" style="display:none" onchange="ppRes(this)"></label></div>
 <div style="overflow-x:auto"><table class="pp-h2" id="pp-ht"><thead><tr><th>วันที่</th><th>ผู้รับบริการ</th><th>หมู่</th><th>ประเภท</th><th>ADL</th><th>BP</th><th>ผู้ให้บริการ</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
 <p id="pp-hnone" class="pp-n" style="${nOk?'display:none;':''}margin-top:8px">${V.length?'ไม่พบรายการที่ตรงกับตัวกรอง'+(S.hm?' — ลองกด “ดูทุกเดือน”':''):'ยังไม่มีบันทึก'}</p>
@@ -5705,8 +5705,15 @@ const pvBox=()=>{const o=pvLoad();if(!S.pvP.length&&!S.pvS.length&&(o.P||o.S)){S
 <label class="pp-f"><span>2. ผู้ให้บริการสายสนับสนุน <small>(ไปพร้อมสายวิชาชีพ · ไม่ระบุก็ได้)</small></span><select id="pp-pv-ss" onchange="ppPv('S',this)"${S.pvP.length?'':' disabled'}>${pvOpt('S',PV_S)}</select></label></div>
 <div class="pp-g2"><input id="pp-pv-op" placeholder="ระบุชื่อ/ตำแหน่งสายวิชาชีพอื่น ๆ" style="display:${S.pvP[0]==='__o'?'block':'none'}"><input id="pp-pv-os" placeholder="ระบุชื่อ/ตำแหน่งสายสนับสนุนอื่น ๆ" style="display:${S.pvS[0]==='__o'?'block':'none'}"></div>`};
 window.ppPv=function(k,el){const v=el.value;if(k==='P')S.pvP=v?[v]:[];else S.pvS=v?[v]:[];const t=$(k==='P'?'pp-pv-op':'pp-pv-os');if(t){t.style.display=v==='__o'?'block':'none';if(v==='__o')t.focus()}if(k==='P'){const ss=$('pp-pv-ss');if(ss){ss.disabled=!S.pvP.length;if(!S.pvP.length){S.pvS=[];ss.value='';const t2=$('pp-pv-os');if(t2)t2.style.display='none'}}}pvSave();if(typeof ppLiveD==='function')ppLiveD()};
-function render(){const a=$('pp-app');if(!a)return;const T=[['visit','fa-file-import','นำเข้ารายงาน'],['guide','fa-book-medical','คู่มือ'],['people','fa-users','รายชื่อ'],['hist','fa-clock-rotate-left','ประวัติ'],['sum','fa-chart-column','สรุปผลงานการเยี่ยมบ้านรายบุคคล']];
-  a.innerHTML=`<div class="pp"><style>${css}</style><nav class="pp-t" aria-label="เมนู PP">${T.map(t=>`<button type="button" class="pp-tb${S.tab===t[0]?' on':''}" onclick="ppTab('${t[0]}')"><i class="fa-solid ${t[1]}"></i>${t[2]}</button>`).join('')}</nav>${S.tab==='visit'?statH()+importH():S.tab==='guide'?guideH():S.tab==='people'?peopleH():S.tab==='sum'?sumH():histH()}</div>`;}
+function render(){const a=$('pp-app');if(!a)return;const T=[['visit','fa-pen-to-square','บันทึกเยี่ยม'],['guide','fa-book-medical','คู่มือ'],['people','fa-users','รายชื่อ'],['hist','fa-clock-rotate-left','ประวัติ'],['sum','fa-chart-column','สรุปผลงานการเยี่ยมบ้านรายบุคคล']];
+  a.innerHTML=`<div class="pp"><style>${css}</style><nav class="pp-t" aria-label="เมนู PP">${T.map(t=>`<button type="button" class="pp-tb${S.tab===t[0]?' on':''}" onclick="ppTab('${t[0]}')"><i class="fa-solid ${t[1]}"></i>${t[2]}</button>`).join('')}</nav>${S.tab==='visit'?statH()+gbar()+visitH():S.tab==='guide'?guideH():S.tab==='people'?peopleH():S.tab==='sum'?sumH():histH()}</div>`;
+  if(S.tab==='visit'){
+    if(S.pid){const p=P.find(x=>x.id===S.pid);if(p){$('pp-q').value=lbl(p);ppPick(lbl(p))}}
+    
+    const f=$('pp-vf');if(f){f.addEventListener('input',ppLiveD);f.addEventListener('change',ppLiveD)}
+    if(!(window.SpeechRecognition||window.webkitSpeechRecognition))a.querySelectorAll('.pp-mic').forEach(b=>b.remove());
+    const gb=a.querySelector('.pp-gb'),on=gb&&gb.querySelector('.on');if(gb&&on)gb.scrollLeft=on.offsetLeft-gb.clientWidth/2+on.clientWidth/2;
+    ppStep(S.step||0,true)}}
 let ppRec=null,lvT=0;
 function ppLive(){const e=$('pp-rdy');if(!e)return;let c;try{c=calc()}catch(x){return}const w=c.warn.length+(S.pid?0:1);e.className='pp-rdy '+(w?'w':'ok');e.innerHTML=w?'<i class="fa-solid fa-circle-exclamation"></i> '+w+' ข้อควรตรวจ':'<i class="fa-solid fa-circle-check"></i> พร้อมบันทึก'}
 function ppLiveD(){clearTimeout(lvT);lvT=setTimeout(ppLive,250)}
@@ -5744,128 +5751,10 @@ function trackH(){const L=P.filter(p=>p.dlv);if(!L.length)return '';const t=toda
    if(t>b)return '<td><span class="pp-bd" style="background:#ffe4e6;color:#be123c">เลยกำหนด ('+thD(b)+')</span></td>';
    if(t>=a)return '<td><span class="pp-bd" style="background:#fef3c7;color:#92400e">ถึงกำหนด–'+thD(b)+'</span></td>';
    return '<td><span class="pp-bd" style="background:#e0e7ff;color:#3730a3">'+thD(a)+'–'+thD(b)+'</span></td>'}).join('')+'</tr>').join('')+'</table></div></div>'}
-function dhfSum(){const D=V.filter(v=>(v.grp||'ltc')==='dhf'&&(v.lv||v.cs));if(!D.length)return '';
+function dhfSum(){const D=V.filter(v=>(v.grp||'ltc')==='dhf');if(!D.length)return '';
   const hs={};D.forEach(v=>{const k=v.hid||v.addr||v.pid||v.id,h=hs[k]=hs[k]||{pos:false};if(v.lv==='พบลูกน้ำ')h.pos=true});
   const nh=Object.keys(hs).length,np=Object.values(hs).filter(h=>h.pos).length,cs=D.reduce((a,v)=>a+(+v.cs||0),0),cl=D.reduce((a,v)=>a+(+v.cl||0),0);
   return '<div class="pp-card"><h5>🦟 สรุป HI / CI (สำรวจลูกน้ำยุงลาย)</h5><div class="pp-k"><div style="border-left-color:#0d9488"><b>'+nh+'</b>หลังคาเรือนที่สำรวจ</div><div style="border-left-color:#e11d48"><b>'+np+'</b>หลังที่พบลูกน้ำ</div><div style="border-left-color:#0d9488"><b>'+(nh?(np/nh*100).toFixed(1):'-')+'%</b>HI</div><div style="border-left-color:#0d9488"><b>'+(cs?(cl/cs*100).toFixed(1):'-')+'%</b>CI ('+cl+'/'+cs+' ภาชนะ)</div></div><p class="pp-n">HI = บ้านที่พบลูกน้ำ ÷ บ้านที่สำรวจ × 100 · CI = ภาชนะที่พบลูกน้ำ ÷ ภาชนะที่สำรวจ × 100 · นับรวมทุกครั้งที่บันทึก บ้านเดียวกันนับ 1 หลัง (จับคู่ด้วย HID/ที่อยู่) ค่าที่ใช้รายงานให้ดูจากเมนูข้อมูลบ้านใน JHCIS</p></div>'}
-
-// ---------- นำเข้ารายงานการเยี่ยมบ้านจาก 43 แฟ้ม (JHCIS) ----------
-G.oth={n:'เยี่ยมบ้านอื่น ๆ',ic:'🏠',col:'#64748b',sub:'',files:[],jh:[],opt:[],act:[],ex:[]};GS.oth='เยี่ยมบ้านอื่น ๆ';
-const F43=['SERVICE','COMMUNITY_SERVICE','PERSON','HOME','PROVIDER','DIAGNOSIS_OPD','PROCEDURE_OPD','CHRONIC','DISABILITY','NCDSCREEN','SPECIALPP','POSTNATAL','NEWBORNCARE'];
-let IM=null;
-const imFrom=()=>{const n=new Date();return (n.getFullYear()-(n.getMonth()>=9?1:2))+'-10-01'};
-const imName=n=>{const b=n.split(/[\\/]/).pop().replace(/\.(txt|csv)$/i,'').toUpperCase();return F43.find(f=>b===f||(b.indexOf(f+'_')===0&&/^[\d_]+$/.test(b.slice(f.length+1))))};
-const imText=u=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(u)}catch(e){return new TextDecoder('windows-874').decode(u)}};
-function imRows(txt){txt=txt.replace(/^\uFEFF/,'');const sep=csvSep(txt),r=sep==='|'?txt.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split('|')):csv(txt,sep);
-  const h=(r.shift()||[]).map(x=>x.trim().toLowerCase());return r.map(c=>{const o={};h.forEach((k,i)=>o[k]=(c[i]||'').trim());return o})}
-const imDate=s=>{const m=String(s||'').match(/^(\d{4})-?(\d{2})-?(\d{2})/);if(!m)return '';let y=+m[1];if(y>2400)y-=543;return y+'-'+m[2]+'-'+m[3]};
-const imTime=s=>{const m=String(s||'').match(/^(\d{2}):?(\d{2})/);return m&&m[0]!=='0000'&&m[0]!=='00:00'?m[1]+':'+m[2]:''};
-const imNum=s=>+s>0?String(+s):'';
-async function imUnzip(file){
-  const u=new Uint8Array(await file.arrayBuffer()),d=new DataView(u.buffer);let e=u.length-22;
-  while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;
-  if(e<0)throw new Error('ไฟล์ ZIP เสียหรือไม่ถูกต้อง');
-  const n=d.getUint16(e+10,true),out=[];let p=d.getUint32(e+16,true);
-  for(let i=0;i<n;i++){
-    const flag=d.getUint16(p+8,true),method=d.getUint16(p+10,true),size=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),cl=d.getUint16(p+32,true),off=d.getUint32(p+42,true);
-    const name=new TextDecoder().decode(u.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
-    if(!imName(name))continue;
-    if(flag&1)throw new Error('ไฟล์ ZIP ตั้งรหัสผ่านไว้ กรุณาแตกไฟล์ก่อน แล้วเลือกไฟล์ .txt');
-    if(method!==0&&method!==8)throw new Error('ZIP ใช้วิธีบีบอัดที่ไม่รองรับ กรุณาแตกไฟล์ก่อน');
-    const s=off+30+d.getUint16(off+26,true)+d.getUint16(off+28,true);let data=u.subarray(s,s+size);
-    if(method===8){if(!window.DecompressionStream)throw new Error('เบราว์เซอร์นี้เปิด ZIP ไม่ได้ กรุณาแตกไฟล์ก่อน');
-      data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
-    out.push([name,data]);
-  }
-  return out;
-}
-window.ppIm43=async function(inp){
-  const fl=[...inp.files];inp.value='';if(!fl.length)return;
-  try{
-    const T={};
-    for(const f of fl){
-      const list=/\.zip$/i.test(f.name)?await imUnzip(f):[[f.name,new Uint8Array(await f.arrayBuffer())]];
-      list.forEach(x=>{const k=imName(x[0]);if(k)T[k]=(T[k]||[]).concat(imRows(imText(x[1])))});
-    }
-    if(!T.SERVICE&&!T.COMMUNITY_SERVICE)throw new Error('ไม่พบแฟ้ม SERVICE หรือ COMMUNITY_SERVICE ในไฟล์ที่เลือก');
-    IM={T,from:imFrom(),to:today(),only:false};imBuild();render();
-  }catch(e){alert('อ่านไฟล์ไม่สำเร็จ: '+e.message)}
-};
-function imBuild(){
-  const T=IM.T,R=k=>T[k]||[],key=r=>r.pid+'|'+(r.seq||imDate(r.date_serv));
-  const by=(k,f)=>{const m={};R(k).forEach(r=>{const x=f(r);(m[x]=m[x]||[]).push(r)});return m};
-  const one=(k,f)=>{const m={};R(k).forEach(r=>m[f(r)]=r);return m};
-  const com=by('COMMUNITY_SERVICE',key),dx=by('DIAGNOSIS_OPD',key),px=by('PROCEDURE_OPD',key),sp=by('SPECIALPP',key);
-  const ps=one('PERSON',r=>r.pid),hm=one('HOME',r=>r.hid),chr=by('CHRONIC',r=>r.pid),dsb=by('DISABILITY',r=>r.pid);
-  const ncd=one('NCDSCREEN',r=>r.pid+'|'+imDate(r.date_serv));
-  const pn=one('POSTNATAL',r=>r.pid+'|'+imDate(r.ppcare)),nb=one('NEWBORNCARE',r=>r.pid+'|'+imDate(r.bcare));
-  const norm=s=>pvShort(s).replace(/\s+/g,''),prov={};
-  R('PROVIDER').forEach(r=>{const full=((/^\d+$/.test(r.prename)?PRE[r.prename]||'':r.prename||'')+(r.name||'')+' '+(r.lname||'')).trim(),k=norm(full),m=PV_ALL.find(x=>norm(x.n)===k);if(k)prov[r.provider]={n:m?m.n:full,s:!!m&&PV_S.indexOf(m)>=0}});
-  const svc={};R('SERVICE').forEach(r=>{if(r.servplace==='2'||com[key(r)])svc[key(r)]=r});
-  const all=one('SERVICE',key);Object.keys(com).forEach(k=>{if(!svc[k])svc[k]=all[k]||com[k][0]});
-  const people={},visits=[];let noName=0;
-  Object.keys(svc).forEach(k=>{
-    const s=svc[k],pid=s.pid,date=imDate(s.date_serv),cm=com[k]||[];
-    if(!pid||!date||(IM.from&&date<IM.from)||(IM.to&&date>IM.to)||(IM.only&&!cm.length))return;
-    let p=people[pid];
-    if(!p){
-      const r=ps[pid],old=P.find(x=>(r&&r.cid&&x.cid===r.cid)||x.pid===pid),g=r&&hm[r.hid];
-      let pre=r?r.prename||'':'';if(/^\d+$/.test(pre))pre=PRE[pre]||'';
-      const o={pid,hn:r?r.hn||pid:'',cid:r?r.cid||'':'',name:r?(pre+(r.name||'')+' '+(r.lname||'')).trim():'',age:r?ageOf(r.birth):'',hid:r?r.hid||'':'',
-        addr:g?ppAddrOf({house:g.house,village:g.village,vname:g.villaname,soi:g.soisub||g.soimain,road:g.road,tambon:g.tambon,ampur:g.ampur,cw:g.changwat}):'',
-        dis:[...new Set((chr[pid]||[]).map(x=>ppDxLbl(x.chronic)).filter(Boolean))].join(', '),
-        dsb:[...new Set((dsb[pid]||[]).map(x=>DSB[String(+x.disabtype)]).filter(Boolean))].join(', ')};
-      p=Object.assign({id:'pj'+pid},old||{});Object.keys(o).forEach(a=>{if(o[a]!=='')p[a]=o[a]});
-      if(!p.name){p.name='PID '+pid+' (ไม่พบใน PERSON)';noName++}
-      people[pid]=p;
-    }
-    const D=(dx[k]||[]).map(x=>(x.diagcode||'').toUpperCase().replace('.','')).filter(Boolean),X=(px[k]||[]).map(x=>x.procedcode).filter(Boolean),SP=(sp[k]||[]).map(x=>(x.ppspecial||'').toUpperCase()).filter(Boolean);
-    const C=cm.map(x=>(x.comservice||'').toUpperCase()).filter(Boolean),has=re=>D.some(c=>re.test(c));
-    const mch=pn[pid+'|'+date]||nb[pid+'|'+date];
-    const adlC=SP.find(c=>/^1B128[012]$/.test(c)),adl=adlC?ADL[+adlC.slice(-1)][0]:'';
-    const grp=has(/^Z515/)?'pal':mch||has(/^(Z39|Z762)/)?'mch':adl==='บ้าน'||adl==='เตียง'||has(/^Z74/)||C.some(c=>/^1A3/.test(c))||p.dsb?'ltc':has(/^(E1[0-4]|I1[0-5]|N18)/)?'ncd':has(/^(R73|R030)/)?'risk':has(/^(Z718|Z298)/)?'dhf':/(^|, )(DM|HT|CKD)/.test(p.dis||'')?'ncd':'oth';
-    const codes=[].concat(D.map(c=>['DIAGNOSIS_OPD',c.length>3?c.slice(0,3)+'.'+c.slice(3):c,'']),X.map(c=>['PROCEDURE_OPD',c,'']),C.map(c=>['COMMUNITY_SERVICE',c,'']),SP.map(c=>['SPECIALPP',c,'']));
-    const pv=[...new Set(cm.concat(dx[k]||[],px[k]||[],[s]).map(x=>x.provider).filter(Boolean))].map(c=>prov[c]||{n:'รหัสผู้ให้บริการ '+c,s:false});
-    const provP=[...new Set(pv.filter(x=>!x.s).map(x=>x.n))],provS=[...new Set(pv.filter(x=>x.s).map(x=>x.n))];
-    const n=ncd[pid+'|'+date]||{},bd=mch?imDate(mch.bdate):'',rd=bd?rdOf(bd,date):null;
-    if(bd&&pn[pid+'|'+date])p.dlv=bd;
-    const soap=[s.chiefcomp?'S: แจ้งว่า '+s.chiefcomp.replace(/[\r\n]+/g,' '):'',D.length?'A: รหัสวินิจฉัย '+codes.filter(c=>c[0]==='DIAGNOSIS_OPD').map(c=>c[1]).join(', '):''].filter(Boolean).join('\n');
-    visits.push({id:'j'+(s.hospcode||'')+'_'+k.replace('|','_'),src:'43',grp,date,t1:imTime(s.time_serv),place:s.servplace||'2',pid:p.id,hn:p.hn||'',cid:p.cid||'',hid:p.hid||'',name:p.name,addr:p.addr||'',dis:p.dis||'',dsb:p.dsb||'',
-      provP,provS,prov:[provP.length?'วิชาชีพ: '+provP.join(', '):'',provS.length?'สนับสนุน: '+provS.join(', '):''].filter(Boolean).join(' | '),
-      sys:imNum(s.sbp||n.sbp_1),dia:imNum(s.dbp||n.dbp_1),pr:imNum(s.pr),tp:imNum(s.btemp),wt:imNum(n.weight),ht:imNum(n.height),wc:imNum(n.waist_cm),dtx:imNum(n.bslevel),
-      adl,rd:rd&&rd.r?rd.r:'',soap,codes,files:[...new Set((all[k]?['SERVICE']:[]).concat(codes.map(c=>c[0])))]});
-  });
-  visits.sort((a,b)=>(b.date+b.t1).localeCompare(a.date+a.t1));
-  IM.visits=visits;IM.people=Object.values(people);IM.noName=noName;
-}
-window.ppImSet=function(k,v){IM[k]=v;imBuild();render()};
-window.ppImCancel=function(){IM=null;render()};
-window.ppImSave=function(){
-  if(!IM||!IM.visits.length)return;
-  const np=P.slice(),nv=V.slice(),pi=new Map(np.map((x,i)=>[x.id,i])),vi=new Map(nv.map((x,i)=>[x.id,i]));let add=0,upd=0;
-  IM.people.forEach(p=>{if(pi.has(p.id))np[pi.get(p.id)]=p;else np.push(p)});
-  IM.visits.forEach(v=>{if(vi.has(v.id)){const o=Object.assign({},nv[vi.get(v.id)]);Object.keys(v).forEach(k=>{if(v[k]!==''&&!(Array.isArray(v[k])&&!v[k].length))o[k]=v[k]});nv[vi.get(v.id)]=o;upd++}else{nv.push(v);add++}});
-  nv.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  if(!sv(K2,nv))return;
-  if(!sv(K1,np)){sv(K2,V);return}
-  P=np;V=nv;IM=null;S.tab='hist';S.hm='';render();
-  alert('นำเข้ารายงานการเยี่ยมบ้านแล้ว\nเพิ่มใหม่ '+add+' ครั้ง · อัปเดต '+upd+' ครั้ง');
-};
-function importH(){
-  let h=`<div class="pp-card"><h5>นำเข้ารายงานการเยี่ยมบ้านจาก 43 แฟ้ม (JHCIS)</h5>
-<label class="pp-drop"><i class="fa-solid fa-file-zipper"></i><span>แตะเพื่อเลือกไฟล์ ZIP 43 แฟ้ม หรือไฟล์ .txt หลายแฟ้ม</span><small class="pp-n">ต้องมี SERVICE หรือ COMMUNITY_SERVICE · ควรมี PERSON, HOME, PROVIDER, DIAGNOSIS_OPD</small><input type="file" accept=".zip,.txt,.csv" multiple onchange="ppIm43(this)"></label>
-<p class="pp-n">ดึงรายการที่สถานที่รับบริการ = นอกสถานบริการ (SERVPLACE = 2) หรือมีรหัสใน COMMUNITY_SERVICE · นำเข้าซ้ำได้ ไม่สร้างรายการซ้ำ (ค่าจาก JHCIS จะทับค่าที่แก้ไว้) · ข้อมูลเก็บในเครื่องนี้เท่านั้น</p></div>`;
-  if(!IM)return h;
-  const L=IM.visits,cnt={};L.forEach(v=>cnt[v.grp]=(cnt[v.grp]||0)+1);
-  const miss=F43.filter(f=>!IM.T[f]);
-  h+=`<div class="pp-card"><h5>ตรวจสอบก่อนนำเข้า</h5><div class="pp-g2"><label class="pp-f"><span>ตั้งแต่วันที่</span><input type="date" value="${E(IM.from)}" onchange="ppImSet('from',this.value)"></label><label class="pp-f"><span>ถึงวันที่</span><input type="date" value="${E(IM.to)}" onchange="ppImSet('to',this.value)"></label></div>
-<label class="pp-n" style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:auto"${IM.only?' checked':''} onchange="ppImSet('only',this.checked)"> เฉพาะรายการที่มีรหัสใน COMMUNITY_SERVICE</label>
-<p class="pp-n">แฟ้มที่อ่านได้: ${E(F43.filter(f=>IM.T[f]).join(', '))}${miss.length?'<br>ไม่พบ: '+E(miss.join(', ')):''}${IM.noName?'<br><b>⚠ ไม่พบชื่อ '+IM.noName+' ราย — ตรวจสอบแฟ้ม PERSON</b>':''}</p>
-<div class="pp-k"><div style="border-left-color:#1F6FEB"><b>${L.length}</b>ครั้งที่เยี่ยม</div><div style="border-left-color:#059669"><b>${IM.people.length}</b>ผู้รับบริการ (คน)</div>${Object.keys(cnt).map(k=>'<div style="border-left-color:'+G[k].col+'"><b>'+cnt[k]+'</b>'+G[k].ic+' '+GS[k]+'</div>').join('')}</div>`;
-  if(!L.length)return h+'<p class="pp-n">ไม่พบการเยี่ยมบ้านในช่วงวันที่นี้</p></div>';
-  return h+`<div style="overflow-x:auto"><table><tr><th>วันที่</th><th>ผู้รับบริการ</th><th>กลุ่ม</th><th>BP</th><th>รหัส</th><th>ผู้ให้บริการ</th></tr>${L.slice(0,50).map(v=>'<tr><td>'+thD(v.date)+'</td><td>'+E(v.name)+'</td><td>'+E(GS[v.grp])+'</td><td>'+(v.sys||v.dia?E((v.sys||'-')+'/'+(v.dia||'-')):'-')+'</td><td>'+E(v.codes.map(c=>c[1]).join(', '))+'</td><td>'+E(v.provP.concat(v.provS).join(', ')||'-')+'</td></tr>').join('')}</table></div>${L.length>50?'<p class="pp-n">แสดง 50 รายการแรก จาก '+L.length+' รายการ</p>':''}
-<div class="pp-r" style="margin-top:12px"><button type="button" class="pp-b pri" onclick="ppImSave()"><i class="fa-solid fa-file-import"></i> ยืนยันนำเข้า ${L.length} รายการ</button><button type="button" class="pp-b" onclick="ppImCancel()">ยกเลิก</button></div></div>`;
-}
 
 window.ppInit=function(){P=ld(K1);V=ld(K2);S.tab='visit';render()};
 })();
