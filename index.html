@@ -5240,6 +5240,55 @@ details.pp-gd[open]>summary::after{transform:rotate(180deg)}details.pp-gd>div{pa
 @media(min-width:900px){.pp-vf{max-width:820px;margin:0 auto}.pp-step{display:block}#pp-bk,#pp-go{display:none!important}#pp-sv{display:inline-flex!important}.pp-bar{border-radius:18px;bottom:8px;border:1px solid var(--ln);margin:0}}
 @media(prefers-reduced-motion:reduce){.pp-step.cur,.pp-mic.rec{animation:none}.pp *{transition:none!important}}
 `;
+const css2=`
+.pp{--ink:#12332F;--mut:#58736F;--ln:#D6EAE5;--bl:#0F766E;--sky:#DDF3ED;--mist:#F3FAF8;--gc:#0F766E;--sh:0 1px 2px rgba(15,60,52,.05),0 10px 24px -16px rgba(15,60,52,.28);position:relative;padding:12px;border-radius:28px;background:linear-gradient(180deg,#EAF7F3 0,#F7FCFA 280px,#fff 100%)}
+.pp-hd0{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:18px 20px;margin:0 0 12px;border-radius:24px;color:#fff;background:linear-gradient(120deg,#0B5F59 0%,#0F766E 45%,#2BB5A0 100%);box-shadow:0 18px 30px -22px #0B5F59}
+.pp-hd0::before,.pp-hd0::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.09);pointer-events:none}
+.pp-hd0::before{width:190px;height:190px;right:-50px;top:-90px}.pp-hd0::after{width:120px;height:120px;right:90px;bottom:-70px}
+.pp-hd0-ic{position:relative;flex:none;width:52px;height:52px;border-radius:17px;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3)}
+.pp-hd0-tx{position:relative;flex:1;min-width:200px}
+.pp-hd0 h2{margin:0;font:700 22px/1.2 Anuphan,Sarabun,sans-serif;letter-spacing:.2px}
+.pp-hd0 h2 em{font-style:normal;font-weight:500;opacity:.85;font-size:15px;margin-left:6px}
+.pp-hd0 p{margin:3px 0 0;font-size:13.5px;line-height:1.5;opacity:.92}
+.pp-hd0-st{position:relative;display:flex;gap:8px;flex-wrap:wrap}
+.pp-hd0-st span{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.26);font-size:12.5px;white-space:nowrap}
+.pp-hd0-st b{font:700 15px Anuphan,Sarabun,sans-serif}
+.pp-t{padding:5px;border-radius:20px;background:rgba(255,255,255,.85);border-color:var(--ln);box-shadow:var(--sh);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pp-tb{min-height:44px;border-radius:15px;font-weight:600}
+.pp-tb:hover{background:var(--mist);color:var(--ink)}
+.pp-tb.on,.pp-tb.on:hover{background:linear-gradient(135deg,#0F766E,#19A593);color:#fff;box-shadow:0 10px 20px -12px #0F766E}
+.pp-card,.pp-step,.pp-hero div,.pp-k div{border-radius:22px;border-color:var(--ln);box-shadow:var(--sh)}
+.pp-k div{border-radius:18px;padding:12px 14px;color:var(--mut);position:relative}
+.pp-k b{color:var(--ink);font-size:26px}
+.pp-card h5{display:flex;align-items:center;gap:8px;font-size:16.5px;color:var(--ink)}
+.pp-card h5::before{content:"";width:5px;height:18px;border-radius:4px;background:linear-gradient(#0F766E,#2BB5A0);flex:none}
+.pp-b{border-color:#C6E0DA;border-radius:14px;color:var(--ink)}
+.pp-b:hover{background:var(--mist)}
+.pp-b.pri,.pp-b.pri:hover{background:linear-gradient(135deg,#0F766E,#19A593);color:#fff;box-shadow:0 12px 22px -14px #0F766E}
+.pp input,.pp select,.pp textarea{border-color:#C6E0DA;border-radius:14px}
+.pp input:focus,.pp select:focus,.pp textarea:focus{border-color:#0F766E;box-shadow:0 0 0 4px rgba(15,118,110,.16)}
+.pp-f>span{letter-spacing:.1px}
+.pp-chip,.pp-seg span,.pp-tm button{border-color:#C6E0DA}
+.pp-mic,.pp-q{color:#0F766E}
+.pp-drop{border-color:#7FCFC0;background:#F1FBF8;color:#0F766E;border-radius:20px}
+.pp-gb button{border-radius:20px}
+.pp-pt{border-radius:18px}
+.pp-bar{border-color:var(--ln);box-shadow:0 -14px 30px -22px rgba(15,60,52,.5)}
+.pp .pp-card table,.pp table{border-collapse:separate;border-spacing:0}
+.pp th{position:sticky;top:0;background:#EAF6F3;color:#3E5E59;font-size:12.5px;letter-spacing:.2px;white-space:nowrap;border-bottom:1px solid var(--ln)}
+.pp th:first-child{border-top-left-radius:12px}.pp th:last-child{border-top-right-radius:12px}
+.pp td{border-bottom:1px solid #EAF4F1;padding:9px 10px}
+.pp tbody tr:nth-child(even) td,.pp table tr:nth-child(even) td{background:#FAFDFC}
+.pp table tr:hover td{background:#F0FAF7}
+.pp a[style*="underline"]{color:#0F766E!important;text-decoration-color:#7FCFC0!important}
+.pp-hbtn{border-color:#C6E0DA!important;border-radius:10px!important}.pp-hbtn:hover{background:#F0FAF7!important}
+.pp-hf input,.pp-hf select{border-color:#C6E0DA!important}
+.pp-h2 th{background:#EAF6F3!important}
+.pp-hbd{box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}
+.pp-n{color:var(--mut)}
+@media(max-width:640px){.pp{padding:8px;border-radius:22px}.pp-hd0{padding:14px 16px;border-radius:20px}.pp-hd0 h2{font-size:19px}.pp-hd0-ic{width:44px;height:44px;font-size:20px;border-radius:14px}.pp-hd0-st{width:100%}}
+@media print{.pp-hd0{display:none}}
+`;
 let S={pvP:[],pvS:[],tab:'visit',g:'mch',pid:'',opt:{M:1,B:1},prob:{},act:{},adl:'',gps:null,hf:'all',sm:'',hq:'',hp:'',hc:'',hm:today().slice(0,7),hx:{},ph:[]},P=[],V=[];
 function csv(t,sep){sep=sep||',';const r=[];let row=[],c='',q=false;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}else if(h=='"'&&c==='')q=true;else if(h==sep){row.push(c);c=''}else if(h=='\n'||h=='\r'){if(h=='\r'&&t[i+1]=='\n')i++;row.push(c);r.push(row);row=[];c=''}else c+=h}if(c||row.length){row.push(c);r.push(row)}return r.filter(x=>x.some(y=>y.trim()))}
 function csvSep(t){const l=String(t).replace(/^\uFEFF/,'').split(/\r?\n/,1)[0]||'',n=ch=>l.split(ch).length-1,c=[['|',n('|')],['\t',n('\t')],[';',n(';')],[',',n(',')]].sort((a,b)=>b[1]-a[1])[0];return c[1]>0?c[0]:','}
@@ -5514,7 +5563,7 @@ function smCalc(){
   const R=Object.keys(M).map(k=>M[k]).sort((a,b)=>b.t-a.t||a.n.localeCompare(b.n,'th'));
   return {L,R,ks};
 }
-function sumH(){
+function sumH_old(){
   const {L,R,ks}=smCalc();
   const months=[...new Set(V.map(v=>(v.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
   const nPt=Object.keys(L.reduce((a,v)=>{a[v.pid||v.hn||v.name]=1;return a},{})).length;
@@ -5750,9 +5799,77 @@ JH.msg='ดึงจาก JHCIS '+j.rows.length+' รายการ ('+jhD(s)+
 catch(x){JH.busy=false;JH.err=x instanceof TypeError?'ดึงข้อมูลไม่สำเร็จ ตรวจว่าเปิดโปรแกรมตัวกลางอยู่ และอนุญาตให้เบราว์เซอร์เข้าถึงเครือข่ายในเครื่อง':x.message;render()}};
 window.ppJhCsv=function(){const K=['villno','villname','pid','name','visitdate','type'].concat(JHF.map(f=>f[0]));
 dl('homevisit_register_'+today()+'.csv',[['หมู่ที่','หมู่บ้าน','PID','ชื่อ-สกุล','วันที่เยี่ยม','ประเภท'].concat(JHF.map(f=>f[1]),'สถานะ')].concat(jhList().map(r=>K.map(k=>r[k]).concat(r.dead?'เสียชีวิต':'ยังมีชีวิต'))))};
-function render(){const a=$('pp-app');if(!a)return;const T=[['visit','fa-database','ดึงข้อมูลเยี่ยมบ้านจาก JHCIS'],['reg','fa-table-list','ทะเบียนเยี่ยมบ้าน'],['sum','fa-chart-column','สรุปผลงานการเยี่ยมบ้านรายบุคคล']];
-  a.innerHTML=`<div class="pp"><style>${css}</style><nav class="pp-t" aria-label="เมนู PP">${T.map(t=>`<button type="button" class="pp-tb${S.tab===t[0]?' on':''}" onclick="ppTab('${t[0]}')"><i class="fa-solid ${t[1]}"></i>${t[2]}</button>`).join('')}</nav>${S.tab==='visit'?jhH():S.tab==='reg'?regH():sumH()}</div>`;
+// ---------- สรุปผลงานการเยี่ยมบ้านรายบุคคล (ดึงจากทะเบียนเยี่ยมบ้าน JHCIS) ----------
+function jhSumCalc(){
+  const all=JH.all||[],ms=[...new Set(all.map(r=>String(r.visitdate||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)))].sort().reverse(),m=S.jm===undefined?(ms[0]||''):S.jm;
+  const pn=r=>String(r.provider||'').trim()||'(ไม่ระบุ)';
+  const inM=all.filter(r=>!m||String(r.visitdate||'').slice(0,7)===m);
+  const pv=[...new Set(inM.map(pn))].sort((a,b)=>a.localeCompare(b,'th'));
+  const fp=S.jp&&pv.indexOf(S.jp)>=0?S.jp:'';
+  const L=inM.filter(r=>!fp||pn(r)===fp),g={},ty={};
+  L.forEach(r=>{const n=pn(r);const o=g[n]||(g[n]={n,vs:[],pt:{},ph:0,last:''});o.vs.push(r);o.pt[r.pid]=1;if((r.photos||[]).length)o.ph++;if((r.visitdate||'')>o.last)o.last=r.visitdate;const t=r.type||'ไม่ระบุ';ty[t]=(ty[t]||0)+1});
+  const R=Object.values(g).sort((a,b)=>b.vs.length-a.vs.length||a.n.localeCompare(b.n,'th'));
+  return {ms,m,L,R,ty:Object.entries(ty).sort((a,b)=>b[1]-a[1]),pv,fp};
+}
+window.ppJm=function(v){S.jm=v;render()};
+window.ppJp=function(v){S.jp=v;render()};
+function sumH(){
+  if(JH.all===null)return '<div class="pp-card"><p class="pp-n" role="status">กำลังโหลดข้อมูลจากทะเบียนเยี่ยมบ้าน...</p></div>';
+  const {ms,m,L,R,ty,pv,fp}=jhSumCalc(),nPt=new Set(L.map(r=>r.pid)).size,nPh=L.filter(r=>(r.photos||[]).length).length;
+  let h='<div class="pp-k"><div style="border-left-color:#1F6FEB"><b>'+L.length+'</b>ครั้งที่เยี่ยม ('+(m?E(smLbl(m)):'ทุกเดือน')+')</div><div style="border-left-color:#059669"><b>'+nPt+'</b>ผู้ได้รับการเยี่ยม (ราย)</div><div style="border-left-color:#f59e0b"><b>'+R.length+'</b>ผู้ให้บริการ</div><div style="border-left-color:#8b5cf6"><b>'+nPh+'/'+L.length+'</b>ครั้งที่มีภาพประกอบ</div></div>';
+  h+='<div class="pp-card"><h5>สรุปผลงานการเยี่ยมบ้านรายบุคคล</h5><p class="pp-n">ข้อมูลดึงจากหน้าทะเบียนเยี่ยมบ้านโดยตรง (รวมรูปที่อัปโหลดและข้อมูลที่แก้ไขแล้ว) เลือกเดือนและผู้ให้บริการ แล้วกด “เปิดรายงาน” เพื่อได้รายงานตามแบบฟอร์มพร้อมพิมพ์ / บันทึกเป็น PDF</p>'
+   +'<div class="pp-r"><label class="pp-f" style="margin:0"><span>เดือนที่เยี่ยม</span><select onchange="ppJm(this.value)"><option value=""'+(m===''?' selected':'')+'>ทุกเดือน</option>'+ms.map(x=>'<option value="'+E(x)+'"'+(m===x?' selected':'')+'>'+E(smLbl(x))+'</option>').join('')+'</select></label>'
+   +'<label class="pp-f" style="margin:0"><span>ผู้ให้บริการ</span><select onchange="ppJp(this.value)"><option value="">ทุกคน</option>'+pv.map(x=>'<option value="'+E(x)+'"'+(fp===x?' selected':'')+'>'+E(x)+'</option>').join('')+'</select></label>'
+   +'<button type="button" class="pp-b pri" onclick="ppSumExp()"><i class="fa-solid fa-download"></i> ส่งออก CSV</button></div>';
+  if(!R.length)return h+'<p class="pp-n">ยังไม่มีรายการเยี่ยมบ้านในช่วงนี้ ไปที่หน้า "ดึงข้อมูลเยี่ยมบ้านจาก JHCIS" ก่อน</p></div>';
+  h+='<div style="overflow-x:auto"><table><tr><th>#</th><th>ผู้ให้บริการ</th><th>รวม (ครั้ง)</th><th>ผู้รับบริการ (ราย)</th><th>มีภาพประกอบ (ครั้ง)</th><th>เยี่ยมล่าสุด</th><th>รายงาน</th></tr>'
+   +R.map((o,i)=>'<tr><td>'+(i+1)+'</td><td><a href="javascript:void(0)" onclick="ppSumRpt('+i+')" style="font-weight:700;color:#1d4ed8;text-decoration:underline">'+E(o.n)+'</a></td><td><b>'+o.vs.length+'</b></td><td>'+Object.keys(o.pt).length+'</td><td>'+o.ph+'/'+o.vs.length+'</td><td>'+thD(o.last)+'</td><td><button type="button" class="pp-b" onclick="ppSumRpt('+i+')"><i class="fa-solid fa-file-lines"></i> เปิดรายงาน</button></td></tr>').join('')+'</table></div>';
+  h+='<h5 style="margin-top:14px">สรุปตามประเภทการเยี่ยม</h5><div style="overflow-x:auto"><table><tr><th>ประเภทการเยี่ยม</th><th>ครั้ง</th></tr>'+ty.map(t=>'<tr><td>'+E(t[0])+'</td><td>'+t[1]+'</td></tr>').join('')+'</table></div>';
+  return h+'<p class="pp-n" style="margin-top:6px">นับ 1 รายการต่อ 1 ครั้งการเยี่ยมของผู้ให้บริการที่ลงชื่อ · ผู้รับบริการนับไม่ซ้ำรายบุคคล</p></div>';
+}
+window.ppSumExp=function(){
+  const {m,R}=jhSumCalc();
+  dl('homevisit_summary_'+(m||'all')+'_'+today()+'.csv',[['ผู้ให้บริการ','เดือน','รวม (ครั้ง)','ผู้รับบริการ (ราย)','ครั้งที่มีภาพ','เยี่ยมล่าสุด']].concat(R.map(o=>[o.n,m?smLbl(m):'ทุกเดือน',o.vs.length,Object.keys(o.pt).length,o.ph,o.last])));
+};
+// รายงานตามแบบฟอร์ม "ผลการเยี่ยมของ CG รายบุคคล" ปรับเนื้อหาให้ตรงกับฟิลด์ของทะเบียนเยี่ยมบ้าน
+window.ppSumRpt=function(i){
+  const {m,R}=jhSumCalc(),o=R[i];if(!o)return;
+  const w=window.open('','_blank');if(!w){alert('เบราว์เซอร์บล็อกหน้าต่างรายงาน กรุณาอนุญาต pop-up');return}
+  const vs=o.vs.slice().sort((a,b)=>(a.visitdate||'').localeCompare(b.visitdate||'')||(a.name||'').localeCompare(b.name||'','th')),multi=new Set(vs.map(v=>String(v.visitdate).slice(0,7))).size>1;
+  const pt={};vs.forEach(v=>{const k=v.pid||v.name,x=pt[k]||(pt[k]={n:v.name,vil:v.villno,t:{},c:0,d:[],ap:'',dead:v.dead});x.c++;x.t[v.type||'ไม่ระบุ']=1;if(v.visitdate)x.d.push(v.visitdate);if(v.appoint&&v.appoint>x.ap)x.ap=v.appoint});
+  const PL=Object.values(pt).sort((a,b)=>String(a.n).localeCompare(String(b.n),'th')),nph=vs.filter(v=>(v.photos||[]).length).length;
+  const dd=d=>multi?(+d.slice(8,10))+'/'+(+d.slice(5,7)):String(+d.slice(8,10));
+  const per=m?'ประจำเดือน '+smFullLbl(m):'ทุกเดือนที่บันทึก';
+  let me='ผู้ดูแลระบบ';try{const se=getSession();if(se&&se.user)me=se.user.name||se.user.u||me}catch(e){}
+  const now=new Date(),nowT=now.getDate()+' '+SM_TH[now.getMonth()]+' '+(now.getFullYear()+543);
+  const css='*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;background:#e5e7eb;font-family:Sarabun,Tahoma,"Noto Sans Thai",sans-serif;color:#111;font-size:13px;line-height:1.55}.bar{position:sticky;top:0;background:#1e3a8a;color:#fff;padding:8px 14px;display:flex;gap:10px;align-items:center;z-index:5}.bar button{border:0;border-radius:8px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer;background:#fff;color:#1e3a8a}.pg{max-width:794px;margin:12px auto;background:#fff;padding:26px 32px;box-sizing:border-box}.c{text-align:center}.sub{color:#444}h1{font-size:20px;margin:3px 0;text-align:center}.box{border:1px solid #bbb;padding:10px 14px;margin:12px 0}table{width:100%;border-collapse:collapse}th,td{border:1.5px solid #999;padding:5px 8px;text-align:left;vertical-align:top}th{background:#f3f4f6}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}.ct{text-align:center}h3{font-size:14.5px;margin:18px 0 8px;border-bottom:2.5px solid #222;padding-bottom:4px}.it{border:1px solid #999;padding:8px 10px;margin:0 0 8px;display:flex;gap:14px;justify-content:space-between;break-inside:avoid;page-break-inside:avoid}.it .tx{flex:1;min-width:0;overflow-wrap:anywhere}.it .ph{width:230px;flex:none}.it .ph img{width:230px;height:172px;object-fit:cover;display:block;border:1px solid #ccc}.nm{color:#166534;font-weight:700}.sg{display:flex;justify-content:space-around;gap:16px;margin-top:26px;text-align:center;break-inside:avoid;page-break-inside:avoid}.sg div{flex:1}.ft{margin-top:18px;color:#666;font-size:11px}@media print{body{background:#fff}.bar{display:none}.pg{margin:0;max-width:none;padding:0}@page{size:A4;margin:12mm}}';
+  const ln=(l,t)=>t&&String(t).trim()?'<div><b>'+l+':</b> '+E(String(t).trim()).replace(/\n/g,'<br>')+'</div>':'';
+  let h='<!doctype html><html lang="th"><head><meta charset="utf-8"><title>ผลการเยี่ยมบ้านรายบุคคล '+E(o.n)+'</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap" rel="stylesheet"><style>'+css+'</style></head><body>';
+  h+='<div class="bar"><button onclick="window.print()">🖨 พิมพ์ / บันทึกเป็น PDF</button><span>ผลการเยี่ยมบ้านรายบุคคล</span></div><div class="pg">';
+  h+='<div class="c sub">รพ.สต.บ้านนายอ อ.ภูพาน จ.สกลนคร</div><h1>ผลการเยี่ยมบ้านของผู้ให้บริการรายบุคคล</h1><div class="c sub">ผู้ให้บริการ: '+E(o.n)+' · '+E(per)+'</div>';
+  h+='<div class="box">จำนวนครั้งที่เยี่ยม: <b>'+vs.length+' ครั้ง</b> &nbsp;&nbsp;&nbsp; ผู้ได้รับการเยี่ยม: <b>'+PL.length+' ราย</b> &nbsp;&nbsp;&nbsp; มีภาพประกอบ: <b>'+nph+'/'+vs.length+' ครั้ง</b></div>';
+  h+='<table><thead><tr><th class="ct" style="width:30px">ที่</th><th>ผู้รับบริการ</th><th class="ct" style="width:40px">หมู่</th><th>ประเภทการเยี่ยม</th><th class="ct" style="width:62px">เยี่ยม (ครั้ง)</th><th>วันที่เยี่ยม</th><th>นัดครั้งต่อไป</th></tr></thead><tbody>'
+   +PL.map((x,j)=>'<tr><td class="ct">'+(j+1)+'</td><td>'+E(x.n)+(x.dead?' (เสียชีวิต)':'')+'</td><td class="ct">'+E(x.vil)+'</td><td>'+E(Object.keys(x.t).join(', '))+'</td><td class="ct">'+x.c+'</td><td>'+E(x.d.sort().map(dd).join(', '))+'</td><td>'+(x.ap?E(smTh(x.ap)):'-')+'</td></tr>').join('')+'</tbody></table>';
+  h+='<h3>รายละเอียดการเยี่ยม'+(nph?' (พร้อมภาพประกอบ 1 ภาพต่อครั้ง)':'')+'</h3>';
+  h+=vs.map((v,k)=>{const ph=v.photos||[];
+    const body=ln('สภาพ / อาการ',v.sign)+ln('การให้บริการ',v.detail)+ln('ผลการประเมิน',v.result)+ln('แผนการดูแล',v.plan)+(v.appoint?'<div><b>วันนัดครั้งต่อไป:</b> '+E(smTh(v.appoint))+'</div>':'');
+    return '<div class="it"><div class="tx"><div><b>ครั้งที่ '+(k+1)+' · '+E(smTh(v.visitdate))+' · '+E(v.type||'ไม่ระบุ')+'</b></div>'
+      +'<div class="nm">'+E(v.name)+' · หมู่ '+E(v.villno)+(v.villname?' '+E(v.villname):'')+(v.dead?' (เสียชีวิต)':'')+'</div>'
+      +(body||'<div style="color:#777">ไม่มีการบันทึกรายละเอียดในทะเบียน</div>')+'</div>'
+      +(ph.length?'<div class="ph"><img src="'+E(ph[0])+'" alt="ภาพการเยี่ยม"></div>':'')+'</div>'}).join('');
+  h+='<p style="margin-top:14px">ข้าพเจ้าขอรับรองว่าได้ออกเยี่ยมบ้านตามรายการข้างต้นจริง</p>';
+  h+='<div class="sg"><div>ลงชื่อ ........................................<br>('+E(o.n)+')<br>ผู้เยี่ยม / ผู้รายงาน<br>วันที่ ........................</div><div>ลงชื่อ ........................................<br>(นายตะวัน กุดวงค์แก้ว)<br>ผู้ตรวจสอบ (Care Manager)<br>วันที่ ........................</div><div>ลงชื่อ ........................................<br>(........................................)<br>ผู้อำนวยการ รพ.สต.บ้านนายอ<br>วันที่ ........................</div></div>';
+  h+='<div class="ft">พิมพ์เมื่อ '+nowT+' โดย '+E(me)+'</div></div></body></html>';
+  w.document.open();w.document.write(h);w.document.close();
+};
+function hdrH(){
+  const all=JH.all,ok=Array.isArray(all),ym=today().slice(0,7);
+  const chips=ok?'<span><i class="fa-solid fa-clipboard-list"></i><b>'+all.length+'</b> รายการในทะเบียน</span><span><i class="fa-solid fa-calendar-check"></i><b>'+all.filter(r=>String(r.visitdate||'').slice(0,7)===ym).length+'</b> เดือนนี้</span><span><i class="fa-solid fa-camera"></i><b>'+all.filter(r=>(r.photos||[]).length).length+'</b> มีภาพ</span>':'';
+  return '<header class="pp-hd0"><div class="pp-hd0-ic"><i class="fa-solid fa-house-medical"></i></div><div class="pp-hd0-tx"><h2>PP-HomeCare<em>Minimalist</em></h2><p>ระบบบันทึกการเยี่ยมบ้าน รพ.สต.บ้านนายอ · ดูแลใกล้บ้าน ใส่ใจทุกครัวเรือน</p></div>'+(chips?'<div class="pp-hd0-st">'+chips+'</div>':'')+'</header>'}
+function render(){const a=$('pp-app');if(!a)return;const T=[['visit','fa-cloud-arrow-down','ดึงข้อมูลเยี่ยมบ้านจาก JHCIS'],['reg','fa-clipboard-list','ทะเบียนเยี่ยมบ้าน'],['sum','fa-chart-column','สรุปผลงานการเยี่ยมบ้านรายบุคคล']];
+  a.innerHTML=`<div class="pp"><style>${css}${css2}</style>${hdrH()}<nav class="pp-t" aria-label="เมนู PP">${T.map(t=>`<button type="button" class="pp-tb${S.tab===t[0]?' on':''}" onclick="ppTab('${t[0]}')"><i class="fa-solid ${t[1]}"></i>${t[2]}</button>`).join('')}</nav>${S.tab==='visit'?jhH():S.tab==='reg'?regH():sumH()}</div>`;
   if(S.tab==='reg'){if(JH.all===null)jhReload();else jhDraw()}
+  if(S.tab==='sum'&&JH.all===null)jhReload();
 if(S.tab==='form'){
     if(S.pid){const p=P.find(x=>x.id===S.pid);if(p){$('pp-q').value=lbl(p);ppPick(lbl(p))}}
     
