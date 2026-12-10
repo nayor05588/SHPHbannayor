@@ -5033,7 +5033,7 @@ const phPut=(id,arr)=>idb().then(db=>new Promise((ok,no)=>{const x=db.transactio
 const phGet=id=>idb().then(db=>new Promise((ok,no)=>{const q=db.transaction('photos','readonly').objectStore('photos').get(id);q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>no(q.error)}));
 const phDel=id=>idb().then(db=>new Promise((ok,no)=>{const x=db.transaction('photos','readwrite');x.objectStore('photos').delete(id);x.oncomplete=()=>{window.ppCloud&&ppCloud.deleted('photos',id);ok()};x.onerror=()=>no(x.error)}));
 const phAll=()=>idb().then(db=>new Promise((ok,no)=>{const o={},q=db.transaction('photos','readonly').objectStore('photos').openCursor();q.onsuccess=()=>{const c=q.result;if(c){o[c.key]=c.value;c.continue()}else ok(o)};q.onerror=()=>no(q.error)}));
-function ppImgPack(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{try{const M=1280,r=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*r)),h=Math.max(1,Math.round(im.naturalHeight*r)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.78))}catch(e){URL.revokeObjectURL(u);no(e)}};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('เปิดรูป '+(f.name||'')+' ไม่ได้ (รองรับ JPG / PNG / WebP)'))};im.src=u})}
+function ppImgPack(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{try{const M=960,r=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*r)),h=Math.max(1,Math.round(im.naturalHeight*r)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.78))}catch(e){URL.revokeObjectURL(u);no(e)}};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('เปิดรูป '+(f.name||'')+' ไม่ได้ (รองรับ JPG / PNG / WebP)'))};im.src=u})}
 function phThumbs(L,del){return L.map((x,i)=>'<figure class="pp-ph"><img src="'+x.d+'" alt="รูปการเยี่ยมที่ '+(i+1)+'" onclick="ppImgView(this.src)">'+(del?'<button type="button" aria-label="ลบรูปที่ '+(i+1)+'" onclick="ppPhDel(\''+x.id+'\')"><i class="fa-solid fa-xmark"></i></button>':'')+'</figure>').join('')}
 // ---------- ข้อมูลอ้างอิงตามเอกสารแนวทางเยี่ยมบ้าน PP / JHCIS ----------
 const RD=[[1,1,7,'5','วันที่ 1–7'],[2,8,15,'10–12','วันที่ 8–15'],[3,16,42,'30–35','วันที่ 16–42']];
@@ -5784,8 +5784,8 @@ o.innerHTML=`<p><b>${n(r=>r.pid)}</b> คน, <b>${n(r=>r.pid+'|'+r.visitdate)}<
 window.ppJhSet=function(k,v){JH[k]=v.trim();jhDraw()};
 window.ppJhOpen=function(id,ed){JH.open=id;JH.edit=!!ed;const r=(JH.all||[]).find(x=>x.id===id);if(r&&ed){JH.draft={photos:(r.photos||[]).slice()};JHF.forEach(([k])=>JH.draft[k]=r[k]||'')}render();const p=$('jh-panel');if(p)p.scrollIntoView({block:'start'})};
 window.ppJhDraft=function(k,v){JH.draft[k]=v};
-window.ppJhPh=async function(files){const d=JH.draft;for(const f of files){try{const im=await createImageBitmap(f),k=Math.min(1,1280/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);d.photos.push(cv.toDataURL('image/jpeg',.75))}catch(e){alert('เปิดรูปนี้ไม่ได้: '+f.name)}}render()};
-window.ppJhQuick=async function(id,files){const add=[];for(const f of Array.from(files||[])){try{const im=await createImageBitmap(f),k=Math.min(1,1280/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);add.push(cv.toDataURL('image/jpeg',.75))}catch(e){alert('เปิดรูปนี้ไม่ได้: '+f.name)}}if(!add.length)return;try{await jhTx('readwrite',st=>{const g=st.get(id);g.onsuccess=()=>{const r=g.result;if(r&&!r.deleted){r.photos=(r.photos||[]).concat(add);st.put(r)}}});JH.msg='อัปโหลดรูปภาพแล้ว '+add.length+' รูป';await jhReload()}catch(e){alert('อัปโหลดไม่สำเร็จ')}};
+window.ppJhPh=async function(files){const d=JH.draft;for(const f of files){try{const im=await createImageBitmap(f),k=Math.min(1,960/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);d.photos.push(cv.toDataURL('image/jpeg',.7))}catch(e){alert('เปิดรูปนี้ไม่ได้: '+f.name)}}render()};
+window.ppJhQuick=async function(id,files){const add=[];for(const f of Array.from(files||[])){try{const im=await createImageBitmap(f),k=Math.min(1,960/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);add.push(cv.toDataURL('image/jpeg',.7))}catch(e){alert('เปิดรูปนี้ไม่ได้: '+f.name)}}if(!add.length)return;try{await jhTx('readwrite',st=>{const g=st.get(id);g.onsuccess=()=>{const r=g.result;if(r&&!r.deleted){r.photos=(r.photos||[]).concat(add);st.put(r)}}});JH.msg='อัปโหลดรูปภาพแล้ว '+add.length+' รูป';await jhReload()}catch(e){alert('อัปโหลดไม่สำเร็จ')}};
 window.ppJhPhDel=function(i){if(jhAdmin()&&confirm('ลบรูปนี้?')){JH.draft.photos.splice(i,1);render()}};
 window.ppJhSave=async function(){const {photos,...edit}=JH.draft,id=JH.open;try{await jhTx('readwrite',s=>{const g=s.get(id);g.onsuccess=()=>{const r=g.result;if(r&&!r.deleted)s.put(Object.assign(r,{edit,photos}))}});JH.edit=false;JH.msg='บันทึกแล้ว';await jhReload()}catch(e){alert('บันทึกไม่สำเร็จ')}};
 window.ppJhDel=async function(id){if(!jhAdmin()){alert('ลบได้เฉพาะผู้ดูแลระบบ');return}if(!confirm('ลบรายการนี้และรูปภาพออกจากทะเบียน? กู้คืนไม่ได้'))return;await jhTx('readwrite',s=>s.put({id,deleted:true}));if(JH.open===id)JH.open=null;await jhReload()};
@@ -5989,13 +5989,15 @@ async function idb(name,store,opt,mode,fn){const db=await open(name,store,opt);r
 const photos=(m,f)=>idb('rpst_pp_db','photos',undefined,m,f), hv=(m,f)=>idb('rpst_hv','rows',{keyPath:'id'},m,f);
 
 // อ่านข้อมูลในเครื่องเป็น {คอลเลกชัน:{คีย์:JSON}}
-async function readLocal(){
+async function readLocal(cols,base){
   const o={};
-  for(const c in ARR){o[c]={};rd(ARR[c],[]).forEach(r=>{if(r&&r.id)o[c][r.id]=JSON.stringify(r)})}
-  for(const c in MAP){o[c]={};const m=rd(MAP[c],{});for(const k in m)o[c][k]=JSON.stringify(m[k])}
-  o.hv={};(await hv('readonly',s=>s.getAll())).forEach(r=>o.hv[r.id]=JSON.stringify(r));
-  o.photos={};const ks=await photos('readonly',s=>s.getAllKeys());
-  for(const k of ks)o.photos[k]=JSON.stringify(await photos('readonly',s=>s.get(k)));
+  for(const c of cols){o[c]={};
+    if(ARR[c])rd(ARR[c],[]).forEach(r=>{if(r&&r.id)o[c][r.id]=JSON.stringify(r)});
+    else if(MAP[c]){const m=rd(MAP[c],{});for(const k in m)o[c][k]=JSON.stringify(m[k])}
+    else if(c==='hv')(await hv('readonly',s=>s.getAll())).forEach(r=>{const {photos:p,...text}=r;o.hv[r.id]=JSON.stringify(text)});
+    else if(c==='hvimg')(await hv('readonly',s=>s.getAll())).forEach(r=>{const p=r.photos||[];if(p.length||((base||{}).hvimg||{})[r.id])o.hvimg[r.id]=JSON.stringify(p)});
+    else{const ks=await photos('readonly',s=>s.getAllKeys());for(const k of ks)o.photos[k]=JSON.stringify(await photos('readonly',s=>s.get(k)))}
+  }
   return o;
 }
 // เขียนรายการที่ได้จากฐานกลางลงเครื่อง (null = ลบ)
@@ -6003,20 +6005,31 @@ async function writeLocal(c,ch){
   if(ARR[c]){const m=new Map(rd(ARR[c],[]).map(r=>[r.id,r]));for(const k in ch)ch[k]===null?m.delete(k):m.set(k,JSON.parse(ch[k]));
     const a=[...m.values()];if(c==='visits')a.sort((x,y)=>(y.date||'').localeCompare(x.date||''));wr(ARR[c],a)}
   else if(MAP[c]){const m=rd(MAP[c],{});for(const k in ch){if(ch[k]===null)delete m[k];else m[k]=JSON.parse(ch[k])}wr(MAP[c],m)}
-  else{const run=c==='hv'?hv:photos;await run('readwrite',s=>{for(const k in ch){if(ch[k]===null)s.delete(k);else if(c==='hv')s.put(JSON.parse(ch[k]));else s.put(JSON.parse(ch[k]),k)}})}
+  else if(c==='hv'||c==='hvimg')await hv('readwrite',s=>{for(const k in ch){if(ch[k]===null){s.delete(k);continue}
+      const g=s.get(k);g.onsuccess=()=>{const old=g.result,v=JSON.parse(ch[k]);
+        if(c==='hv')s.put(Object.assign({photos:old&&old.photos||[]},v));else if(old)s.put(Object.assign(old,{photos:v}))}}})
+  else await photos('readwrite',s=>{for(const k in ch){if(ch[k]===null)s.delete(k);else s.put(JSON.parse(ch[k]),k)}})
 }
 // ซิงค์ครั้งแรกของทะเบียน JHCIS: รวมการแก้ไขและรูปของทั้งสองฝั่ง
 function mergeHv(l,r){const a=JSON.parse(l),b=JSON.parse(r);if(a.deleted||b.deleted)return JSON.stringify({id:a.id,deleted:true});
-  return JSON.stringify(Object.assign({},a,b,{edit:Object.assign({},a.edit,b.edit),photos:[...new Set([...(b.photos||[]),...(a.photos||[])])]}))}
-
-async function syncOnce(ref,ask){
-  const local=await readLocal(), base=rd(BASE,{}), del=rd(DEL,{});
+  return JSON.stringify(Object.assign({},a,b,{edit:Object.assign({},a.edit,b.edit)}))}
+const mergeImg=(l,r)=>JSON.stringify([...new Set([...JSON.parse(r),...JSON.parse(l)])]);
+const TEXT=['people','visits','homes','chr','dsb','hv'], IMG=['hvimg','photos'];
+// รอบแรกตัวหนังสือ รอบสองรูปภาพ
+async function syncOnce(ref,ask,prog,onText){
+  const a=await syncPart(ref,TEXT,ask,prog&&((d,n)=>prog('ข้อมูล',d,n)));
+  if(onText)await onText(a);
+  const b=await syncPart(ref,IMG,ask,prog&&((d,n)=>prog('รูปภาพ',d,n)));
+  return {pulled:a.pulled+b.pulled,pushed:a.pushed+b.pushed};
+}
+async function syncPart(ref,cols,ask,prog){
+  const base=rd(BASE,{}), was=rd(BASE,{}), local=await readLocal(cols,was), del=rd(DEL,{});
   const idx=(await ref.child('idx').once('value')).val()||{};
   const plan=[];let removals=0,pulled=0,pushed=0;
   for(const c of Object.keys(local)){
     const L=local[c], B=base[c]=base[c]||{}, R={};
     for(const k in idx[c]||{})R[dec(k)]=idx[c][k];
-    const keepOnLoss=c==='hv'||c==='photos';
+    const keepOnLoss=c==='hv'||c==='hvimg'||c==='photos';
     for(const k of new Set([...Object.keys(L),...Object.keys(R),...Object.keys(B)])){
       const l=L[k], lh=l===undefined?undefined:hash(l), rh=R[k], bh=B[k], gone=(del[c]||[]).includes(k)&&l===undefined;
       let act;
@@ -6024,30 +6037,46 @@ async function syncOnce(ref,ask){
       if(gone)act=rh===undefined?'forget':'delRemote';
       else if(l===undefined)act=(bh===undefined||bh!==rh||keepOnLoss)?(rh===undefined?'forget':'pull'):'delRemote';
       else if(rh===undefined)act=(bh===lh&&!keepOnLoss)?'delLocal':'push';
-      else if(bh===undefined)act=c==='hv'?'merge':'pull';
+      else if(bh===undefined)act=c==='hv'||c==='hvimg'?'merge':'pull';
       else act=bh===lh?'pull':'push';
       if(act==='delRemote'||act==='delLocal')removals++;
       plan.push({c,k,act,l,lh});
     }
   }
   if(removals>20&&!ask('การซิงค์ครั้งนี้จะลบข้อมูล '+removals+' รายการ ยืนยันหรือไม่?'))throw new Error('ยกเลิกการซิงค์');
-  const changes={};
-  const push=async(c,k,json)=>{const h=hash(json);await ref.update({['data/'+c+'/'+enc(k)]:json,['idx/'+c+'/'+enc(k)]:h});base[c][k]=h;pushed++};
+  const changes={};let batch={},marks=[],size=0,done=0;
+  const step=()=>{done++;if(prog)prog(done,plan.length)};
+  // ส่งเป็นชุด (ไม่เกิน 100 รายการ หรือประมาณ 2 ล้านตัวอักษร) แทนการส่งทีละรายการ
+  const flush=async save=>{if(!marks.length)return;const u=batch,m=marks;batch={};marks=[];size=0;
+    await ref.update(u);m.forEach(([c,k,h])=>{base[c][k]=h;pushed++;step()});if(save)wr(BASE,base)};
+  const push=async(c,k,json,save)=>{const h=hash(json);batch['data/'+c+'/'+enc(k)]=json;batch['idx/'+c+'/'+enc(k)]=h;
+    marks.push([c,k,h]);size+=json.length;if(marks.length>=100||size>2e6)await flush(save)};
   const get=async(c,k)=>(await ref.child('data/'+c+'/'+enc(k)).once('value')).val();
-  for(const p of plan){const {c,k,act}=p;
-    if(act==='push')await push(c,k,p.l);
-    else if(act==='pull'||act==='merge'){const j=await get(c,k);if(j===null)continue;
-      const v=act==='merge'?mergeHv(p.l,j):j;(changes[c]=changes[c]||{})[k]=v;
-      if(v!==j)await push(c,k,v);else{base[c][k]=hash(v);pulled++}}
-    else if(act==='delRemote'){await ref.update({['data/'+c+'/'+enc(k)]:null,['idx/'+c+'/'+enc(k)]:null});delete base[c][k];pushed++}
+  // 1) ส่งขึ้นก่อน และจำความคืบหน้าไว้ ถ้าหลุดกลางทางจะไม่ต้องส่งซ้ำ
+  for(const p of plan)if(p.act==='push')await push(p.c,p.k,p.l,true);
+  await flush(true);
+  // 2) รับลงมาพร้อมกันครั้งละ 8 รายการ
+  const pulls=plan.filter(p=>p.act==='pull'||p.act==='merge');
+  for(let n=0;n<pulls.length;n+=8){
+    const part=pulls.slice(n,n+8), got=await Promise.all(part.map(p=>get(p.c,p.k)));
+    for(let x=0;x<part.length;x++){const {c,k,act,l}=part[x],j=got[x];if(j===null){step();continue}
+      const v=act==='merge'?(c==='hv'?mergeHv:mergeImg)(l,j):j;
+      // แถวที่เพิ่งได้มาใหม่ยังไม่มีรูปในเครื่อง ห้ามถือว่ารูปถูกลบ
+      if(c==='hv'&&l===undefined&&base.hvimg)delete base.hvimg[k];(changes[c]=changes[c]||{})[k]=v;
+      if(v!==j)await push(c,k,v,false);else{base[c][k]=hash(v);pulled++;step()}}
+  }
+  await flush(false);
+  // 3) รายการที่ลบ
+  for(const {c,k,act} of plan){
+    if(act==='delRemote'){await ref.update({['data/'+c+'/'+enc(k)]:null,['idx/'+c+'/'+enc(k)]:null});delete base[c][k];pushed++}
     else if(act==='delLocal'){(changes[c]=changes[c]||{})[k]=null;delete base[c][k];pulled++}
-    else delete base[c][k];
+    else if(act==='forget')delete base[c][k];
   }
   // ตรวจว่าระหว่างซิงค์ไม่มีการแก้ไขในเครื่อง ก่อนเขียนทับ
-  const now=await readLocal();
+  const now=await readLocal(cols,was);
   for(const c in changes){for(const k in changes[c])if(now[c][k]!==local[c][k]){delete changes[c][k];if(local[c][k]===undefined)delete base[c][k];else base[c][k]=hash(local[c][k])}
     await writeLocal(c,changes[c])}
-  wr(BASE,base);const nd=rd(DEL,{});for(const c in nd)nd[c]=nd[c].filter(k=>!(del[c]||[]).includes(k));wr(DEL,nd);
+  wr(BASE,base);const nd=rd(DEL,{});for(const c of cols)if(nd[c])nd[c]=nd[c].filter(k=>!(del[c]||[]).includes(k));wr(DEL,nd);
   return {pulled,pushed};
 }
 
@@ -6067,7 +6096,8 @@ async function run(){
   busy=true;say('กำลังซิงค์…');
   try{
     if(!await rulesAreSafe())throw new Error('ยังไม่ซิงค์: ฐานข้อมูลเปิดให้คนทั่วไปอ่านได้ กรุณาตั้ง Firebase Rules ก่อน');
-    const r=await syncOnce(rtdb.ref(ROOT),m=>confirm(m));
+    const r=await syncOnce(rtdb.ref(ROOT),m=>confirm(m),(w,d,n)=>say('กำลังซิงค์'+w+' '+d+'/'+n+' อย่าเพิ่งปิดหน้านี้'),
+      async a=>{if(a.pulled&&window.ppReload)stale=!(await window.ppReload());say('ข้อมูลตัวหนังสือซิงค์แล้ว กำลังตรวจรูปภาพ…');draw()});
     if(r.pulled&&window.ppReload)stale=!(await window.ppReload());
     say('ซิงค์แล้ว '+new Date().toLocaleTimeString('th-TH')+' (ส่ง '+r.pushed+', รับ '+r.pulled+')');
     if(!watching){watching=true;rtdb.ref(ROOT+'/idx').on('value',()=>changed(),()=>{watching=false})}
