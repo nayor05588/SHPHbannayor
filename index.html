@@ -2910,6 +2910,7 @@ function hashPw(user,pw){
     </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script>
     // ===== Firebase Realtime Database (project: website05588) =====
     const FB_CFG={apiKey:"AIzaSyDRftp85X5__md1-NR1nLqK3Kxp5pHMOrQ",authDomain:"website05588.firebaseapp.com",databaseURL:"https://website05588-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"website05588",storageBucket:"website05588.firebasestorage.app",messagingSenderId:"628232531451",appId:"1:628232531451:web:527e280b80f284be696f5e"};
@@ -5016,7 +5017,7 @@ function fnPrint(){const w=window.open('','_blank');if(!w)return;let h=$lv('fn-b
 (function(){
 const K1='rpst_pp_people',K2='rpst_pp_visits',K3='rpst_pp_homes',K4='rpst_pp_chr',K5='rpst_pp_dsb';
 const ld=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}};
-const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){alert('บันทึกในเครื่องไม่สำเร็จ (พื้นที่เต็ม/ถูกบล็อก)');return false}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));window.ppCloud&&ppCloud.changed();return true}catch(e){alert('บันทึกในเครื่องไม่สำเร็จ (พื้นที่เต็ม/ถูกบล็อก)');return false}};
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
@@ -5028,9 +5029,9 @@ const dd=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
 // ---------- รูปภาพการเยี่ยม (เก็บใน IndexedDB แยกจากรายการเยี่ยม) ----------
 const PH_MAX=6;
 const idb=()=>new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error('เบราว์เซอร์นี้ไม่รองรับการเก็บรูปภาพ'));const r=indexedDB.open('rpst_pp_db',1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('photos')}catch(e){}};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error||new Error('เปิดที่เก็บรูปภาพไม่สำเร็จ'))});
-const phPut=(id,arr)=>idb().then(db=>new Promise((ok,no)=>{const x=db.transaction('photos','readwrite');x.objectStore('photos').put(arr,id);x.oncomplete=()=>ok();x.onerror=x.onabort=()=>no(x.error||new Error('พื้นที่เก็บรูปภาพเต็ม'))}));
+const phPut=(id,arr)=>idb().then(db=>new Promise((ok,no)=>{const x=db.transaction('photos','readwrite');x.objectStore('photos').put(arr,id);x.oncomplete=()=>{window.ppCloud&&ppCloud.changed();ok()};x.onerror=x.onabort=()=>no(x.error||new Error('พื้นที่เก็บรูปภาพเต็ม'))}));
 const phGet=id=>idb().then(db=>new Promise((ok,no)=>{const q=db.transaction('photos','readonly').objectStore('photos').get(id);q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>no(q.error)}));
-const phDel=id=>idb().then(db=>new Promise((ok,no)=>{const x=db.transaction('photos','readwrite');x.objectStore('photos').delete(id);x.oncomplete=()=>ok();x.onerror=()=>no(x.error)}));
+const phDel=id=>idb().then(db=>new Promise((ok,no)=>{const x=db.transaction('photos','readwrite');x.objectStore('photos').delete(id);x.oncomplete=()=>{window.ppCloud&&ppCloud.deleted('photos',id);ok()};x.onerror=()=>no(x.error)}));
 const phAll=()=>idb().then(db=>new Promise((ok,no)=>{const o={},q=db.transaction('photos','readonly').objectStore('photos').openCursor();q.onsuccess=()=>{const c=q.result;if(c){o[c.key]=c.value;c.continue()}else ok(o)};q.onerror=()=>no(q.error)}));
 function ppImgPack(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{try{const M=1280,r=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*r)),h=Math.max(1,Math.round(im.naturalHeight*r)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.78))}catch(e){URL.revokeObjectURL(u);no(e)}};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('เปิดรูป '+(f.name||'')+' ไม่ได้ (รองรับ JPG / PNG / WebP)'))};im.src=u})}
 function phThumbs(L,del){return L.map((x,i)=>'<figure class="pp-ph"><img src="'+x.d+'" alt="รูปการเยี่ยมที่ '+(i+1)+'" onclick="ppImgView(this.src)">'+(del?'<button type="button" aria-label="ลบรูปที่ '+(i+1)+'" onclick="ppPhDel(\''+x.id+'\')"><i class="fa-solid fa-xmark"></i></button>':'')+'</figure>').join('')}
@@ -5385,7 +5386,7 @@ window.ppSave=function(){if(!S.pid){alert('กรุณาเลือกผู�
   if(c.warn.length&&!confirm('พบข้อควรตรวจสอบก่อนบันทึก:\n• '+c.warn.join('\n• ')+'\n\nต้องการบันทึกต่อหรือไม่?'))return;
   if(S.g==='mch'&&g('pp-dlv')){p.dlv=g('pp-dlv');sv(K1,P)}
   const vid='v'+Date.now(),phs=S.ph.map(x=>x.d);V.unshift({id:vid,grp:S.g,date:g('pp-dt'),t1:g('pp-t1'),t2:g('pp-t2'),prov:pvJoin().txt,provP:pvJoin().P,provS:pvJoin().S,place:g('pp-pl'),rd:c.rd,pid:p.id,hn:p.hn,cid:p.cid,name:p.name,addr:p.addr||'',dis:p.dis||'',dsb:p.dsb||'',lat:S.gps?S.gps.lat:'',lon:S.gps?S.gps.lon:'',sys:g('pp-sys'),dia:g('pp-dia'),pr:g('pp-pr'),tp:g('pp-tp'),dtx:g('pp-dtx'),wt:g('pp-wt'),ht:g('pp-ht'),wc:g('pp-wc'),cs:g('pp-cs'),cl:g('pp-cl'),lv:g('pp-lv'),hid:p.hid||'',adl:c.adl,sc:g('pp-sc')||g('pp-pn'),nx:g('pp-nx'),soap:g('pp-soap')||c.soap,cg:g('pp-cg').trim(),cgt:g('pp-cgt').trim(),env:g('pp-env').trim(),oth:g('pp-oth').trim(),adv:g('pp-adv').trim(),ref:g('pp-ref').trim(),note:g('pp-note').trim(),nph:phs.length,codes:c.dx.concat(c.svc),files:G[S.g].files});
-  if(sv(K2,V)){if(phs.length)phPut(vid,phs).catch(e=>{alert('บันทึกการเยี่ยมแล้ว แต่เก็บรูปภาพไม่สำเร็จ: '+e.message)});S.pid='';S.gps=null;if(typeof showToast==='function')showToast('บันทึกการเยี่ยมบ้านแล้ว');else alert('บันทึกการเยี่ยมบ้านแล้ว (เก็บในเครื่องนี้)');ppG(S.g);const f=$('pp-vf');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})}};
+  if(sv(K2,V)){if(phs.length)phPut(vid,phs).catch(e=>{alert('บันทึกการเยี่ยมแล้ว แต่เก็บรูปภาพไม่สำเร็จ: '+e.message)});S.pid='';S.gps=null;if(typeof showToast==='function')showToast('บันทึกการเยี่ยมบ้านแล้ว');else alert('บันทึกการเยี่ยมบ้านแล้ว');ppG(S.g);const f=$('pp-vf');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})}};
 window.ppPhRender=function(){const e=$('pp-phl');if(e)e.innerHTML=S.ph.length?phThumbs(S.ph,1):'<p class="pp-n">ยังไม่มีรูปภาพ — แตะ “ถ่ายภาพ” หรือ “เลือกจากเครื่อง”</p>';const c=$('pp-phc');if(c)c.textContent=S.ph.length+'/'+PH_MAX;ppLiveD()};
 window.ppPhAdd=function(inp){const fl=[...inp.files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name));inp.value='';if(!fl.length)return;const room=PH_MAX-S.ph.length;if(room<=0){alert('แนบรูปได้ไม่เกิน '+PH_MAX+' รูปต่อการเยี่ยม');return}if(fl.length>room)alert('แนบได้อีก '+room+' รูป — ระบบจะใช้ '+room+' รูปแรกที่เลือก');
   Promise.all(fl.slice(0,room).map(f=>ppImgPack(f).catch(e=>{alert(e.message);return null}))).then(a=>{a.filter(Boolean).forEach(d=>{if(S.ph.length<PH_MAX)S.ph.push({id:'i'+Date.now()+Math.random().toString(36).slice(2,6),d})});ppPhRender()})};
@@ -5765,7 +5766,7 @@ const JH={all:null,v:'',q:'',m:'',p:'',busy:false,err:'',msg:'',open:null,edit:f
 const jhD=d=>d?new Date(d+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):'-';
 const jhAdmin=()=>{try{return getSession().user.role==='admin'}catch(e){return false}};
 const JHF=[['sign','สภาพ / อาการ'],['detail','การให้บริการ'],['result','ผลประเมิน'],['plan','แผนการดูแล'],['appoint','วันนัดครั้งต่อไป'],['provider','ผู้ให้บริการ']];
-const jhTx=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('rpst_hv',1);o.onupgradeneeded=()=>o.result.createObjectStore('rows',{keyPath:'id'});o.onerror=()=>no(o.error);o.onsuccess=()=>{const db=o.result,t=db.transaction('rows',mode),r=fn(t.objectStore('rows'));t.oncomplete=()=>{db.close();ok(r&&r.result)};t.onabort=()=>{db.close();no(t.error)}}});
+const jhTx=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('rpst_hv',1);o.onupgradeneeded=()=>o.result.createObjectStore('rows',{keyPath:'id'});o.onerror=()=>no(o.error);o.onsuccess=()=>{const db=o.result,t=db.transaction('rows',mode),r=fn(t.objectStore('rows'));t.oncomplete=()=>{db.close();if(mode==='readwrite'&&window.ppCloud)ppCloud.changed();ok(r&&r.result)};t.onabort=()=>{db.close();no(t.error)}}});
 async function jhReload(){try{const a=await jhTx('readonly',s=>s.getAll());JH.all=a.filter(r=>!r.deleted).map(r=>Object.assign({},r,r.edit)).sort((a,b)=>b.visitdate.localeCompare(a.visitdate)||a.name.localeCompare(b.name,'th'))}catch(e){JH.all=[];JH.msg='เปิดที่เก็บข้อมูลในเบราว์เซอร์ไม่ได้'}render()}
 const jhList=()=>(JH.all||[]).filter(r=>(!JH.v||String(r.villno)===JH.v)&&(!JH.q||r.name.includes(JH.q))&&(!JH.m||String(r.visitdate||'').slice(0,7)===JH.m)&&(!JH.p||(JH.p==='__none__'?!String(r.provider||'').trim():String(r.provider||'').trim()===JH.p)));
 const JH_MT=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
@@ -5919,7 +5920,137 @@ function dhfSum(){const D=V.filter(v=>(v.grp||'ltc')==='dhf');if(!D.length)retur
   const nh=Object.keys(hs).length,np=Object.values(hs).filter(h=>h.pos).length,cs=D.reduce((a,v)=>a+(+v.cs||0),0),cl=D.reduce((a,v)=>a+(+v.cl||0),0);
   return '<div class="pp-card"><h5>🦟 สรุป HI / CI (สำรวจลูกน้ำยุงลาย)</h5><div class="pp-k"><div style="border-left-color:#0d9488"><b>'+nh+'</b>หลังคาเรือนที่สำรวจ</div><div style="border-left-color:#e11d48"><b>'+np+'</b>หลังที่พบลูกน้ำ</div><div style="border-left-color:#0d9488"><b>'+(nh?(np/nh*100).toFixed(1):'-')+'%</b>HI</div><div style="border-left-color:#0d9488"><b>'+(cs?(cl/cs*100).toFixed(1):'-')+'%</b>CI ('+cl+'/'+cs+' ภาชนะ)</div></div><p class="pp-n">HI = บ้านที่พบลูกน้ำ ÷ บ้านที่สำรวจ × 100 · CI = ภาชนะที่พบลูกน้ำ ÷ ภาชนะที่สำรวจ × 100 · นับรวมทุกครั้งที่บันทึก บ้านเดียวกันนับ 1 หลัง (จับคู่ด้วย HID/ที่อยู่) ค่าที่ใช้รายงานให้ดูจากเมนูข้อมูลบ้านใน JHCIS</p></div>'}
 
-window.ppInit=function(){P=ld(K1);V=ld(K2);S.tab='visit';render()};
+window.ppInit=function(){P=ld(K1);V=ld(K2);S.tab='visit';render();window.ppCloud&&ppCloud.mount()};
+// โหลดข้อมูลที่ซิงค์มาใหม่ โดยไม่ล้างฟอร์มที่กำลังกรอก
+window.ppReload=async function(force){P=ld(K1);V=ld(K2);if(!$('pp-app'))return true;const a=document.activeElement;
+  if(!force&&(S.pid||JH.edit||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))))return false;
+  JH.all=null;await jhReload();return true};
+})();
+</script>
+<script>
+// ===== PP-HomeCare: ซิงค์ข้อมูลทุกเครื่องผ่าน Firebase (ต้องเข้าสู่ระบบ) =====
+(function(){
+const ROOT='ppSecure', BASE='ppc_base', DEL='ppc_del';
+const ARR={people:'rpst_pp_people',visits:'rpst_pp_visits'}, MAP={homes:'rpst_pp_homes',chr:'rpst_pp_chr',dsb:'rpst_pp_dsb'};
+const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const wr=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const enc=k=>encodeURIComponent(k).replace(/\./g,'%2E'), dec=decodeURIComponent;
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+'-'+s.length};
+const open=(name,store,opt)=>new Promise((ok,no)=>{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>r.result.createObjectStore(store,opt);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function idb(name,store,opt,mode,fn){const db=await open(name,store,opt);return new Promise((ok,no)=>{const t=db.transaction(store,mode),r=fn(t.objectStore(store));t.oncomplete=()=>{db.close();ok(r&&r.result)};t.onabort=t.onerror=()=>{db.close();no(t.error)}})}
+const photos=(m,f)=>idb('rpst_pp_db','photos',undefined,m,f), hv=(m,f)=>idb('rpst_hv','rows',{keyPath:'id'},m,f);
+
+// อ่านข้อมูลในเครื่องเป็น {คอลเลกชัน:{คีย์:JSON}}
+async function readLocal(){
+  const o={};
+  for(const c in ARR){o[c]={};rd(ARR[c],[]).forEach(r=>{if(r&&r.id)o[c][r.id]=JSON.stringify(r)})}
+  for(const c in MAP){o[c]={};const m=rd(MAP[c],{});for(const k in m)o[c][k]=JSON.stringify(m[k])}
+  o.hv={};(await hv('readonly',s=>s.getAll())).forEach(r=>o.hv[r.id]=JSON.stringify(r));
+  o.photos={};const ks=await photos('readonly',s=>s.getAllKeys());
+  for(const k of ks)o.photos[k]=JSON.stringify(await photos('readonly',s=>s.get(k)));
+  return o;
+}
+// เขียนรายการที่ได้จากฐานกลางลงเครื่อง (null = ลบ)
+async function writeLocal(c,ch){
+  if(ARR[c]){const m=new Map(rd(ARR[c],[]).map(r=>[r.id,r]));for(const k in ch)ch[k]===null?m.delete(k):m.set(k,JSON.parse(ch[k]));
+    const a=[...m.values()];if(c==='visits')a.sort((x,y)=>(y.date||'').localeCompare(x.date||''));wr(ARR[c],a)}
+  else if(MAP[c]){const m=rd(MAP[c],{});for(const k in ch){if(ch[k]===null)delete m[k];else m[k]=JSON.parse(ch[k])}wr(MAP[c],m)}
+  else{const run=c==='hv'?hv:photos;await run('readwrite',s=>{for(const k in ch){if(ch[k]===null)s.delete(k);else if(c==='hv')s.put(JSON.parse(ch[k]));else s.put(JSON.parse(ch[k]),k)}})}
+}
+// ซิงค์ครั้งแรกของทะเบียน JHCIS: รวมการแก้ไขและรูปของทั้งสองฝั่ง
+function mergeHv(l,r){const a=JSON.parse(l),b=JSON.parse(r);if(a.deleted||b.deleted)return JSON.stringify({id:a.id,deleted:true});
+  return JSON.stringify(Object.assign({},a,b,{edit:Object.assign({},a.edit,b.edit),photos:[...new Set([...(b.photos||[]),...(a.photos||[])])]}))}
+
+async function syncOnce(ref,ask){
+  const local=await readLocal(), base=rd(BASE,{}), del=rd(DEL,{});
+  const idx=(await ref.child('idx').once('value')).val()||{};
+  const plan=[];let removals=0,pulled=0,pushed=0;
+  for(const c of Object.keys(local)){
+    const L=local[c], B=base[c]=base[c]||{}, R={};
+    for(const k in idx[c]||{})R[dec(k)]=idx[c][k];
+    const keepOnLoss=c==='hv'||c==='photos';
+    for(const k of new Set([...Object.keys(L),...Object.keys(R),...Object.keys(B)])){
+      const l=L[k], lh=l===undefined?undefined:hash(l), rh=R[k], bh=B[k], gone=(del[c]||[]).includes(k)&&l===undefined;
+      let act;
+      if(lh===rh){if(lh===undefined)delete B[k];else B[k]=lh;continue}
+      if(gone)act=rh===undefined?'forget':'delRemote';
+      else if(l===undefined)act=(bh===undefined||bh!==rh||keepOnLoss)?(rh===undefined?'forget':'pull'):'delRemote';
+      else if(rh===undefined)act=(bh===lh&&!keepOnLoss)?'delLocal':'push';
+      else if(bh===undefined)act=c==='hv'?'merge':'pull';
+      else act=bh===lh?'pull':'push';
+      if(act==='delRemote'||act==='delLocal')removals++;
+      plan.push({c,k,act,l,lh});
+    }
+  }
+  if(removals>20&&!ask('การซิงค์ครั้งนี้จะลบข้อมูล '+removals+' รายการ ยืนยันหรือไม่?'))throw new Error('ยกเลิกการซิงค์');
+  const changes={};
+  const push=async(c,k,json)=>{const h=hash(json);await ref.update({['data/'+c+'/'+enc(k)]:json,['idx/'+c+'/'+enc(k)]:h});base[c][k]=h;pushed++};
+  const get=async(c,k)=>(await ref.child('data/'+c+'/'+enc(k)).once('value')).val();
+  for(const p of plan){const {c,k,act}=p;
+    if(act==='push')await push(c,k,p.l);
+    else if(act==='pull'||act==='merge'){const j=await get(c,k);if(j===null)continue;
+      const v=act==='merge'?mergeHv(p.l,j):j;(changes[c]=changes[c]||{})[k]=v;
+      if(v!==j)await push(c,k,v);else{base[c][k]=hash(v);pulled++}}
+    else if(act==='delRemote'){await ref.update({['data/'+c+'/'+enc(k)]:null,['idx/'+c+'/'+enc(k)]:null});delete base[c][k];pushed++}
+    else if(act==='delLocal'){(changes[c]=changes[c]||{})[k]=null;delete base[c][k];pulled++}
+    else delete base[c][k];
+  }
+  // ตรวจว่าระหว่างซิงค์ไม่มีการแก้ไขในเครื่อง ก่อนเขียนทับ
+  const now=await readLocal();
+  for(const c in changes){for(const k in changes[c])if(now[c][k]!==local[c][k]){delete changes[c][k];if(local[c][k]===undefined)delete base[c][k];else base[c][k]=hash(local[c][k])}
+    await writeLocal(c,changes[c])}
+  wr(BASE,base);const nd=rd(DEL,{});for(const c in nd)nd[c]=nd[c].filter(k=>!(del[c]||[]).includes(k));wr(DEL,nd);
+  return {pulled,pushed};
+}
+
+if(typeof module!=='undefined'){module.exports={syncOnce};return}
+
+let busy=false,again=false,timer=null,msg='ยังไม่ได้เข้าสู่ระบบ ข้อมูลอยู่เฉพาะเครื่องนี้',stale=false,watching=false,safe=false;
+const auth=()=>firebase.auth();
+const say=m=>{msg=m;draw()};
+async function rulesAreSafe(){
+  if(safe)return true;
+  const r=await fetch(FB_CFG.databaseURL+'/'+ROOT+'.json?shallow=true',{cache:'no-store'});
+  safe=r.status===401||r.status===403;return safe;
+}
+async function run(){
+  if(!auth().currentUser)return;
+  if(busy){again=true;return}
+  busy=true;say('กำลังซิงค์…');
+  try{
+    if(!await rulesAreSafe())throw new Error('ยังไม่ซิงค์: ฐานข้อมูลเปิดให้คนทั่วไปอ่านได้ กรุณาตั้ง Firebase Rules ก่อน');
+    const r=await syncOnce(rtdb.ref(ROOT),m=>confirm(m));
+    if(r.pulled&&window.ppReload)stale=!(await window.ppReload());
+    say('ซิงค์แล้ว '+new Date().toLocaleTimeString('th-TH')+' (ส่ง '+r.pushed+', รับ '+r.pulled+')');
+    if(!watching){watching=true;rtdb.ref(ROOT+'/idx').on('value',()=>changed(),()=>{watching=false})}
+  }catch(e){console.error(e);
+    say(/permission/i.test(e.message)?'บัญชีนี้ยังไม่ได้รับสิทธิ์ ให้ผู้ดูแลเพิ่ม UID: '+auth().currentUser.uid:e.message)}
+  busy=false;if(again){again=false;changed()}
+}
+function changed(){clearTimeout(timer);timer=setTimeout(run,1500)}
+function deleted(c,k){const d=rd(DEL,{});(d[c]=d[c]||[]).push(k);wr(DEL,d);changed()}
+function draw(){
+  const box=document.getElementById('pp-cloud');if(!box)return;
+  const u=window.firebase&&firebase.auth&&auth().currentUser;
+  const i='style="padding:8px 10px;border:1px solid #D6E4F7;border-radius:8px;min-width:0;flex:1 1 160px;color:#0A2540;background:#fff"';
+  const b='style="padding:8px 14px;border:0;border-radius:8px;background:#1F6FEB;color:#fff;cursor:pointer"';
+  const mail=(document.getElementById('ppc-m')||{}).value||'', pw=(document.getElementById('ppc-p')||{}).value||'';
+  box.innerHTML='<div style="border:1px solid #D6E4F7;background:#F4F8FF;color:#0A2540;border-radius:12px;padding:12px;margin-bottom:12px"><b>☁️ ข้อมูลกลาง</b> <span role="status" id="ppc-s"></span><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'
+   +(u?'<button type="button" id="ppc-sync" '+b+'>ซิงค์ตอนนี้</button>'+(stale?'<button type="button" id="ppc-show" '+b+'>แสดงข้อมูลใหม่</button>':'')+'<button type="button" id="ppc-out" '+b+'>ออกจากระบบ</button>'
+      :'<input id="ppc-m" type="email" autocomplete="username" placeholder="อีเมล" '+i+'><input id="ppc-p" type="password" autocomplete="current-password" placeholder="รหัสผ่าน" '+i+'><button type="button" id="ppc-in" '+b+'>เข้าสู่ระบบ</button>')+'</div></div>';
+  document.getElementById('ppc-s').textContent=msg;
+  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+  if(!u){const m=document.getElementById('ppc-m'),p=document.getElementById('ppc-p');m.value=mail;p.value=pw;p.onkeydown=e=>{if(e.key==='Enter')document.getElementById('ppc-in').click()}}
+  on('ppc-in',()=>auth().signInWithEmailAndPassword(document.getElementById('ppc-m').value.trim(),document.getElementById('ppc-p').value).catch(e=>say('เข้าสู่ระบบไม่สำเร็จ: '+e.code)));
+  on('ppc-sync',run);
+  on('ppc-show',()=>{stale=false;window.ppReload(true);draw()});
+  on('ppc-out',()=>{if(watching){rtdb.ref(ROOT+'/idx').off();watching=false}auth().signOut()});
+}
+window.ppCloud={changed,deleted,mount(){const a=document.getElementById('pp-app');if(a&&!document.getElementById('pp-cloud'))a.insertAdjacentHTML('beforebegin','<div id="pp-cloud"></div>');draw()}};
+if(window.firebase&&firebase.auth&&typeof rtdb!=='undefined'&&rtdb){
+  auth().onAuthStateChanged(u=>{say(u?'เข้าสู่ระบบแล้ว: '+u.email:'ยังไม่ได้เข้าสู่ระบบ ข้อมูลอยู่เฉพาะเครื่องนี้');if(u)run()});
+  window.addEventListener('online',changed);
+}
 })();
 </script>
 </body>
