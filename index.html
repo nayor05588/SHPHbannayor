@@ -6205,7 +6205,7 @@ if(window.firebase&&firebase.auth&&typeof rtdb!=='undefined'&&rtdb){
 /* ===== 2.13 คีย์ข้อมูล Fee Schedule (เก็บที่ Firebase: /feeSchedule/<รายการ>/<id>) ===== */
 (function(){
 const ITEMS=[
- {k:'fl',t:'ทาฟลูออไรด์วานิชกลุ่ม 25-59ปี',ic:'fa-tooth',rate:100,unit:'บาท/ครั้ง',age:[25,59],lim:2,code:'61101 หรือ 2387020 หรือ 2387021',icd:'K06.0'},
+ {k:'fl',t:'ทาฟลูออไรด์วานิชกลุ่ม 25-59ปี',ic:'fa-tooth',rate:100,unit:'บาท/ครั้ง',age:[25,59],lim:2,code:'15001 PPFS · หัตถการ 2387020 / 2387021',icd:'K02.0'},
  {k:'hep',t:'ตรวจคัดกรองไวรัสตับอักเสบบีและซี',ic:'fa-vial-virus',rate:50,unit:'บาท/การตรวจ (บี 1 + ซี 1)',lim:1,code:'HBsAg 36318 · HCV-Ab 351425',icd:'Z11.5'},
  {k:'fe',t:'บริการยาเม็ดเสริมธาตุเหล็ก Ferrofolic (หญิงไทยอายุ 13-45 ปี)',ic:'fa-capsules',rate:80,unit:'บาท/ครั้ง',age:[13,45],lim:1,code:'TMT Ferrofolic',icd:'Z13.0'},
  {k:'prt',t:'การทดสอบการตั้งครรภ์ (PRT)',ic:'fa-baby',rate:75,unit:'บาท/ครั้ง',lim:4,code:'30014 หรือ 31101',icd:'Z32.0 ไม่ตั้งครรภ์ · Z32.1 ตั้งครรภ์'},
@@ -6299,8 +6299,8 @@ function renderList(){
   const all=rows(tab).filter(r=>inPeriod(r,mon)),rs=all.filter(r=>!ql||((r.hn||'')+' '+(r.nm||'')).toLowerCase().indexOf(ql)>=0);
   const mAll=all.reduce((a,r)=>a+money(r),0),cumFY=rows(tab).filter(r=>inPeriod(r,0)).reduce((a,r)=>a+money(r),0);
   const adm=isAdm(),mine=me();
-  const det=r=>it.k==='hep'?(r.b?'<span class="fs-badge">HBsAg</span>':'')+(r.c?'<span class="fs-badge g">HCV-Ab</span>':''):it.k==='prt'?'<span class="fs-badge '+(r.res==='Z32.1'?'o':'g')+'">'+(r.res==='Z32.1'?'ตั้งครรภ์':'ไม่ตั้งครรภ์')+'</span>':'';
-  L.innerHTML='<section class="fs-tiles"><div class="fs-tile"><i class="fa-solid fa-list-check"></i><div><small>จำนวนรายการ'+(mon?' เดือน '+MN[mon-1]:' ทั้งปีงบ')+'</small><b>'+F(all.length)+'</b><em>รวม '+F(all.reduce((a,r)=>a+qtyOf(r),0))+' '+(it.k==='pill'?'แผง':it.k==='hep'?'การตรวจ':'ครั้ง')+'</em></div></div>'
+  const det=r=>it.k==='hep'?(r.b?'<span class="fs-badge">HBsAg</span>':'')+(r.c?'<span class="fs-badge g">HCV-Ab</span>':''):it.k==='prt'?'<span class="fs-badge '+(r.res==='Z32.1'?'o':'g')+'">'+(r.res==='Z32.1'?'ตั้งครรภ์':'ไม่ตั้งครรภ์')+'</span>':(r.jh?'<span class="fs-badge g">JHCIS #'+E(r.jh.v)+'</span>':'');
+  L.innerHTML=(tab==='fl'?tgPanel()+jhPanel():'')+'<section class="fs-tiles"><div class="fs-tile"><i class="fa-solid fa-list-check"></i><div><small>จำนวนรายการ'+(mon?' เดือน '+MN[mon-1]:' ทั้งปีงบ')+'</small><b>'+F(all.length)+'</b><em>รวม '+F(all.reduce((a,r)=>a+qtyOf(r),0))+' '+(it.k==='pill'?'แผง':it.k==='hep'?'การตรวจ':'ครั้ง')+'</em></div></div>'
    +'<div class="fs-tile g"><i class="fa-solid fa-sack-dollar"></i><div><small>เป็นเงิน'+(mon?' เดือน '+MN[mon-1]:'ที่เลือก')+'</small><b>'+F(mAll)+'</b><em>บาท</em></div></div>'
    +'<div class="fs-tile v"><i class="fa-solid fa-coins"></i><div><small>เป็นเงินสะสมทั้งปีงบ '+fy+'</small><b>'+F(cumFY)+'</b><em>บาท</em></div></div></section>'
    +'<div class="fs-tw"><table class="fs-tb"><thead><tr><th>วันที่</th><th>HN / เลขบัตร</th><th>ชื่อ-สกุล</th><th class="num">อายุ</th><th>รายละเอียด</th><th class="num">จำนวน</th><th class="num">เป็นเงิน (บาท)</th><th>ผู้ให้บริการ</th><th>บันทึกโดย</th><th></th></tr></thead><tbody>'
@@ -6335,7 +6335,7 @@ async function save(){
   try{
     const ref=rtdb.ref('feeSchedule/'+tab);
     const id=eid||ref.push().key;
-    if(eid){const o=(D[tab]||{})[eid]||{};if(o.by)rec.by=o.by;rec.t=o.t||rec.t;rec.edt=Date.now();rec.eby=me();}
+    if(eid){const o=(D[tab]||{})[eid]||{};if(o.by)rec.by=o.by;if(o.jh)rec.jh=o.jh;rec.t=o.t||rec.t;rec.edt=Date.now();rec.eby=me();}
     await ref.child(id).set(rec);
     fsLast.d=d;fsLast.who=who;edit=null;
     renderForm();renderList();
@@ -6358,6 +6358,71 @@ function exportCsv(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
   a.download='FeeSchedule_'+(tab==='all'?'สรุป':BY[tab].t.slice(0,20))+'_ปีงบ'+fy+(mon?'_'+MN[mon-1]:'')+'.csv';document.body.appendChild(a);a.click();a.remove();
 }
+/* ---- ส่งเข้า JHCIS อัตโนมัติ (ผ่าน jhcis_bridge.py v3 --allow-write) : เฉพาะรายการ ทาฟลูออไรด์วานิช ---- */
+let jhHtml='';
+const jhPending=()=>rows('fl').filter(r=>inPeriod(r,mon)&&!r.jh);
+const jhBase=()=>{try{return kpBridgeUrl()}catch(e){return 'http://127.0.0.1:8765'}};
+async function jhCall(path,items){const r=await fetch(jhBase()+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:items.map(x=>({key:x._id,cid:x.hn,date:x.d}))}),cache:'no-store'});const j=await r.json();if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j.results}
+function jhPanel(){const n=jhPending().length;return '<section class="fs-panel"><div class="fs-ph"><i class="fa-solid fa-plug"></i> ส่งเข้า JHCIS อัตโนมัติ <small>ยังไม่ส่ง '+n+' รายการ ('+(mon?MN[mon-1]+' ':'ทั้งปีงบ ')+'ปีงบ '+fy+')</small></div><div class="fs-info"><span>ต้องเปิด <b>run_jhcis_bridge.bat</b> ที่ใส่ <b>--allow-write</b></span><span>สร้างครั้งบริการใหม่ตามต้นแบบรายที่คีย์ด้วยมือ (15001 · K02.0)</span><span>สัญญาณชีพ/ผู้ให้บริการ ให้ตรวจใน JHCIS ภายหลัง</span></div><div class="fs-actions" style="justify-content:flex-start;margin-top:0"><button type="button" class="fs-btn ln" onclick="fsJh(0)"><i class="fa-solid fa-magnifying-glass"></i> ตรวจสอบก่อนส่ง (ไม่เขียนข้อมูล)</button><button type="button" class="fs-btn" onclick="fsJh(1)"><i class="fa-solid fa-paper-plane"></i> ส่งเข้า JHCIS</button></div><div id="fs-jh" style="margin-top:.7rem;font-size:.85rem">'+jhHtml+'</div></section>'}
+function jhShow(h){jhHtml=h;const e=$('fs-jh');if(e)e.innerHTML=h}
+window.fsJh=async function(commit){
+  const p=jhPending(),by={};p.forEach(r=>by[r._id]=r);
+  if(!p.length){toast('ไม่มีรายการที่ยังไม่ส่ง');return}
+  jhShow('กำลังตรวจสอบกับ JHCIS ...');
+  try{
+    const pv=await jhCall('/fl/preview',p),ok=pv.filter(x=>x.ok),bad=pv.filter(x=>!x.ok);
+    const li=x=>'<li>'+(x.ok?'✅ ':'❌ ')+E((by[x.key]||{}).hn)+' · เว็บ: '+E((by[x.key]||{}).nm)+(x.ok?' → JHCIS: <b>'+E(x.name)+'</b> อายุ '+x.age+' ปี':' — <span style="color:#B3261E">'+E(x.error)+'</span>')+'</li>';
+    let h='<b>พร้อมส่ง '+ok.length+' · ส่งไม่ได้ '+bad.length+'</b> (เทียบชื่อให้ตรงกันก่อนส่ง)<ul style="margin:.4rem 0 0 1.1rem;list-style:disc">'+pv.map(li).join('')+'</ul>'
+      +(ok[0]?'<p style="color:#4B6283;margin-top:.4rem">ต้นแบบ visit '+E(ok[0].template)+' · ตารางที่จะเขียนต่อราย: '+Object.entries(ok[0].tables).map(([t,n])=>E(t)+'×'+n).join(', ')+'</p>':'');
+    jhShow(h);
+    if(!commit||!ok.length)return;
+    if(!confirm('จะเขียนข้อมูลจริงลงฐานข้อมูล JHCIS จำนวน '+ok.length+' ราย\nแนะนำให้สำรองฐานข้อมูลก่อน และห้ามมีผู้คีย์ JHCIS พร้อมกัน\nยืนยันหรือไม่?'))return;
+    jhShow(h+'<p>กำลังเขียนลง JHCIS ...</p>');
+    const rs=await jhCall('/fl/commit',ok.map(x=>by[x.key]));let n=0,f=[];
+    for(const x of rs){if(x.ok&&x.visitno){try{await rtdb.ref('feeSchedule/fl/'+x.key+'/jh').set({v:x.visitno,t:Date.now(),by:me()});n++}catch(e){f.push('บันทึกสถานะ '+x.key+' ไม่ได้: '+e.message)}}else f.push((by[x.key]||{}).hn+': '+x.error)}
+    jhShow('<b>ส่งสำเร็จ '+n+' ราย</b>'+(f.length?'<ul style="margin:.4rem 0 0 1.1rem;list-style:disc;color:#B3261E">'+f.map(s=>'<li>'+E(s)+'</li>').join('')+'</ul>':'')+'<p>ตรวจรายการใน JHCIS แล้วกด "ปิดสิทธิ" ตามขั้นตอนปกติ</p>');
+  }catch(e){jhShow('<span style="color:#B3261E">เชื่อมต่อโปรแกรมตัวกลางไม่ได้/ผิดพลาด: '+E(e.message)+'</span>')}
+};
+/* ---- 1) กลุ่มเป้าหมายจาก JHCIS 2) แบบประเมินความเสี่ยง 4) ปริ้นแบบประเมิน ---- */
+const RQ=['มีโรคประจำตัวหรือความบกพร่องที่ทำให้การทำความสะอาดช่องปากมีประสิทธิภาพลดลง เช่น ได้รับการรักษามะเร็งทางเคมี ร่วมกับการฉายแสงบริเวณใบหน้า และลำคอ เป็นต้น','มีคราบจุลินทรีย์ที่ชัดเจน','มีรอยโรคขุ่นขาวชนิดที่มีการดำเนินของโรคบนผิวเคลือบฟัน (Active white spot lesions) หรือฟันผุในช่องปาก','มีฟันผุในชั้นเคลือบฟันหรือลึกกว่าจากภาพรังสี','สูญเสียฟันเนื่องจากฟันผุภายใน ๓๖ เดือนที่ผ่านมา','มีความผิดปกติของผิวฟันและหลุมร่องฟันลึกในฟันกรามแท้','แปรงฟันโดยใช้ยาสีฟันผสมฟลูออไรด์ อย่างน้อย ๒ ครั้ง/วัน','รับประทานอาหารว่างและ/หรือ ขนม เครื่องดื่มที่มีน้ำตาลระหว่างมื้อ >๒ ครั้งต่อวัน','ใส่เครื่องมือ อุปกรณ์ หรือฟันปลอม ในช่องปาก','ติดบุหรี่ หรือติดแอลกอฮอล์ หรือสารเสพติด'];
+const RS=[['ส่วนที่ ๑ ภาวะสุขภาพ',[0]],['ส่วนที่ ๒ การตรวจช่องปาก และการตรวจทางภาพรังสี',[1,2,3,4,5]],['ส่วนที่ ๓ ปัจจัยเสี่ยงและการป้องกันฟันผุ',[6,7,8,9]]];
+let TG=[],tgSel=new Set(),tgMsg='',RK=[];
+function tgHtml(){if(tgMsg)return '<p style="font-size:.85rem">'+tgMsg+'</p>';if(!TG.length)return '<p style="font-size:.85rem;color:#4B6283">กดปุ่มดึงกลุ่มเป้าหมาย (ต้องเปิดโปรแกรมตัวกลาง jhcis_bridge.py รุ่น 3.0)</p>';
+ return '<p class="fs-info">พบ <b>'+TG.length+'</b> คน · เลือกแล้ว <b id="tg-c">'+tgSel.size+'</b> คน</p><div class="fs-tw" style="max-height:22rem;overflow:auto"><table class="fs-tb"><thead><tr><th></th><th>HN</th><th>ชื่อ-สกุล</th><th class="num">อายุ</th><th>หมู่</th></tr></thead><tbody>'+TG.map((x,i)=>'<tr><td><input type="checkbox" '+(tgSel.has(i)?'checked ':'')+'onchange="fsTgSel('+i+',this.checked)"></td><td>'+E(x.pid)+'</td><td>'+E(x.name)+'</td><td class="num">'+x.age+'</td><td>'+E(x.villno)+'</td></tr>').join('')+'</tbody></table></div>'}
+function tgPanel(){return '<section class="fs-panel"><div class="fs-ph"><i class="fa-solid fa-users"></i> 1) กลุ่มเป้าหมายจาก JHCIS <small>อายุ 25-59 ปี ยังไม่ทาฟลูออไรด์วานิชใน 6 เดือน</small></div><div class="fs-actions" style="justify-content:flex-start;margin:0 0 .6rem"><button type="button" class="fs-btn ln" onclick="fsTg()"><i class="fa-solid fa-download"></i> ดึงกลุ่มเป้าหมายจาก JHCIS</button><button type="button" class="fs-btn" onclick="fsRk()"><i class="fa-solid fa-clipboard-list"></i> 2) ทำแบบประเมินความเสี่ยงคนที่เลือก</button></div><div id="fs-tg">'+tgHtml()+'</div></section>'}
+function tgShow(){const e=$('fs-tg');if(e)e.innerHTML=tgHtml()}
+window.fsTgSel=function(i,on){on?tgSel.add(i):tgSel.delete(i);const c=$('tg-c');if(c)c.textContent=tgSel.size};
+window.fsTg=async function(){tgMsg='กำลังดึงข้อมูลจาก JHCIS ...';tgShow();
+  try{const r=await fetch(jhBase()+'/fl/targets?months=6',{cache:'no-store'}),j=await r.json();if(!r.ok)throw new Error(j.error||('HTTP '+r.status));TG=j.rows;tgSel=new Set();tgMsg=''}
+  catch(e){tgMsg='<span style="color:#B3261E">ดึงข้อมูลไม่ได้: '+E(e.message)+' (ตรวจว่าเปิด jhcis_bridge.py รุ่น 3.0 และตั้ง --origin ถูกต้อง)</span>'}
+  tgShow()};
+window.fsRk=function(){
+  RK=[...tgSel].sort((a,b)=>a-b).map(i=>TG[i]);if(!RK.length){toast('กรุณาเลือกกลุ่มเป้าหมายก่อน');return}
+  let m=$('rk-modal');if(!m){m=document.createElement('div');m.id='rk-modal';m.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(6,16,40,.8);display:grid;place-items:center;padding:1rem';document.body.appendChild(m)}
+  m.style.display='grid';
+  m.innerHTML='<div style="background:#fff;border-radius:1.2rem;max-width:96vw;max-height:92vh;overflow:auto;padding:1.1rem;font-family:Sarabun,sans-serif;color:#0A2540"><h3 style="font-family:Anuphan,sans-serif;font-weight:700;margin:0 0 .5rem">2) แบบประเมินความเสี่ยงต่อการเกิดโรคฟันผุ (ติ๊กช่อง = "ใช่") · ตอบ "ใช่" ตั้งแต่ 1 ข้อ = เข้าเกณฑ์</h3><ol style="font-size:.8rem;margin:0 0 .6rem 1.2rem;color:#38506F">'+RQ.map(s=>'<li>'+E(s)+'</li>').join('')+'</ol><div class="fs-tw"><table class="fs-tb"><thead><tr><th>ชื่อ-สกุล</th>'+RQ.map((s,i)=>'<th class="num">'+(i+1)+'</th>').join('')+'<th>ผล</th><th></th></tr></thead><tbody>'
+   +RK.map((x,i)=>'<tr><td>'+E(x.name)+' <small>('+x.age+' ปี)</small></td>'+RQ.map((s,j)=>'<td class="num"><input type="checkbox" id="rk-'+i+'-'+j+'" onchange="fsRkUp('+i+')"></td>').join('')+'<td id="rk-r'+i+'">ไม่เข้าเกณฑ์</td><td><button type="button" class="fs-btn ln sm" onclick="fsRkPrint('+i+')"><i class="fa-solid fa-print"></i> ปริ้น</button></td></tr>').join('')
+   +'</tbody></table></div><div class="fs-grid" style="margin-top:.8rem"><label>วันที่รับบริการ<input type="date" id="rk-d" value="'+today()+'"></label><label>ผู้ให้บริการ<input type="text" id="rk-w" value="'+E(fsLast.who||me())+'"></label></div><div class="fs-actions"><button type="button" class="fs-btn ln" onclick="fsRkPrint(-1)"><i class="fa-solid fa-print"></i> ปริ้นทั้งหมด</button><button type="button" class="fs-btn ln" onclick="document.getElementById(\'rk-modal\').style.display=\'none\'">ปิด</button><button type="button" class="fs-btn" onclick="fsRkSave()"><i class="fa-solid fa-floppy-disk"></i> 3) บันทึกผู้เข้าเกณฑ์ (ส่งเข้า JHCIS ได้ที่กล่องด้านล่าง)</button></div></div>'};
+const rkBits=i=>RQ.map((s,j)=>$('rk-'+i+'-'+j).checked?'1':'0').join('');
+window.fsRkUp=function(i){$('rk-r'+i).innerHTML=rkBits(i).indexOf('1')>=0?'<b style="color:#0B6B5E">เข้าเกณฑ์</b>':'ไม่เข้าเกณฑ์'};
+window.fsRkSave=async function(){
+  if(typeof rtdb==='undefined'||!rtdb){toast('ยังเชื่อมต่อฐานข้อมูลไม่ได้');return}
+  const d=$('rk-d').value,who=$('rk-w').value.trim();if(!d||!who){toast('กรุณาระบุวันที่และผู้ให้บริการ');return}
+  let n=0,skip=0;
+  try{for(let i=0;i<RK.length;i++){const bits=rkBits(i),x=RK[i],hn=x.idcard||x.pid;if(bits.indexOf('1')<0)continue;
+    if(rows('fl').some(r=>r.hn===hn&&r.d===d)){skip++;continue}
+    const ref=rtdb.ref('feeSchedule/fl'),id=ref.push().key;await ref.child(id).set({d:d,hn:hn,nm:x.name,age:x.age,who:who,by:me(),t:Date.now(),rk:bits});n++}
+    fsLast.d=d;fsLast.who=who;$('rk-modal').style.display='none';toast('บันทึกผู้เข้าเกณฑ์ '+n+' ราย'+(skip?' (ข้ามซ้ำ '+skip+')':'')+' → กด "ส่งเข้า JHCIS" ที่กล่องด้านล่าง');
+  }catch(e){toast('บันทึกไม่สำเร็จ: '+e.message)}};
+window.fsRkPrint=function(k){
+  const ids=k<0?RK.map((x,i)=>i):[k],th=s=>s?thDate(s):'',dt=$('rk-d')?$('rk-d').value:today();
+  const form=i=>{const x=RK[i],bits=rkBits(i);
+    const body=RS.map(([t,ix])=>'<tr class="h"><td colspan="3">'+t+'</td></tr>'+ix.map(j=>'<tr><td>'+E(RQ[j])+'</td><td class="c">'+(bits[j]==='1'?'✓':'')+'</td><td class="c">'+(bits[j]==='1'?'':'✓')+'</td></tr>').join('')).join('');
+    const up=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],lo=[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
+    return '<div class="pg"><h2>การประเมินความเสี่ยงต่อการเกิดโรคฟันผุ (Caries risk assessment) สำหรับประชาชนทั่วไป</h2><p class="c"><b>หน่วยบริการ โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านนายอ ต.สร้างค้อ อ.ภูพาน จ.สกลนคร</b></p><p>ชื่อ-สกุล <b>'+E(x.name)+'</b> &nbsp; เลขบัตรประชาชน/HN <b>'+E(x.idcard||x.pid)+'</b> &nbsp; หมู่ที่ <b>'+E(x.villno)+'</b> &nbsp; อายุ <b>'+x.age+'</b> ปี &nbsp; วันที่รับบริการ <b>'+th(dt)+'</b></p><table><thead><tr><th>ประเด็นคำถาม</th><th style="width:3rem">ใช่</th><th style="width:3rem">ไม่ใช่</th></tr></thead><tbody>'+body+'</tbody></table><p><b>ให้ <span style="color:#d00">X</span> ในตำแหน่งรอยโรคที่พบ ตามซี่ฟันที่มีปัญหา <u>สำหรับส่วนที่ 2</u></b></p><table class="t"><tr><td>บน</td>'+up.map(n=>'<td>'+n+'</td>').join('')+'</tr><tr><td>ล่าง</td>'+lo.map(n=>'<td>'+n+'</td>').join('')+'</tr></table><p>***** หากประเมินแล้วพบว่า ตอบว่า "ใช่" ตั้งแต่ 1 ข้อขึ้นไป สามารถได้รับบริการทาฟลูออไรด์ได้ ฟรี ปีละ 2 ครั้ง</p><div class="sg"><div>ลงชื่อ.................................................ผู้รับบริการ<br>(................................................)</div><div>ลงชื่อ.................................................ผู้ให้บริการ<br>(................................................)<br>ตำแหน่ง................................................</div></div><p class="n"><b>หมายเหตุ</b> * การมีโรคประจำตัวหรือความบกพร่องทางการพัฒนาการของร่างกาย และ จิตใจ ที่ทำให้การทำความสะอาด ช่องปาก มีประสิทธิภาพลดลง และผู้เลี้ยงดูไม่สามารถช่วยทาความสะอาดช่องปากได้ ** ผู้ป่วยที่มีภาวะน้ำลายไหลน้อยหรือได้รับยาซางลดอัตราการไหลของน้ำลายอย่างต่อเนื่อง เช่น ยาแก้แพ้ ยาแอนติฮิสตามีน ยาคลายกังวล ยารักษาโรคพาคินสัน *** พฤติกรรมการกินผิดปกติ เช่น bulimia nervosa, anorexia nervosa<br><b>อ้างอิง</b> แบบประเมินระดับความเสี่ยงต่อการเกิดฟันผุทันตแพทย์สมาคมแห่งประเทศไทยฯ การประเมินความเสี่ยงต่อการเกิดโรคฟันผุ 2561</p></div>'};
+  const w=window.open('','_blank');if(!w){toast('เบราว์เซอร์บล็อกหน้าต่างปริ้น กรุณาอนุญาต pop-up');return}
+  w.document.write('<!doctype html><meta charset="utf-8"><title>แบบประเมินความเสี่ยงฟันผุ</title><style>@page{size:A4;margin:12mm}body{font:13px/1.45 "TH Sarabun New",Sarabun,Tahoma,sans-serif;margin:0}.pg{page-break-after:always}.pg:last-child{page-break-after:auto}h2{font-size:16px;text-align:center;margin:0 0 4px}p{margin:4px 0}.c{text-align:center}table{width:100%;border-collapse:collapse;margin:6px 0}td,th{border:1px solid #000;padding:3px 6px}.h td{background:#fdeeb8;font-weight:700}td.c{text-align:center}.t td{text-align:center;padding:4px 0}.sg{display:flex;justify-content:space-between;margin:16px 0;line-height:2}.n{font-size:11px}</style>'+ids.map(form).join('')+'<script>onload=function(){setTimeout(function(){print()},300)}<\/script>');
+  w.document.close()};
 window.fsOpen=function(){shell();tab='all';edit=null;q='';fy=fyOf(today());mon=0;$('fs-modal').classList.add('on');document.body.style.overflow='hidden';renderTabs();renderBody();};
 window.fsClose=function(){const m=$('fs-modal');if(m)m.classList.remove('on');document.body.style.overflow='';};
 window.fsTab=function(k){tab=k;edit=null;q='';renderTabs();renderBody();const b=$('fs-body');if(b)b.scrollTop=0;};
