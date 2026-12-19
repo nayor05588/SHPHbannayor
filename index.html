@@ -6210,7 +6210,7 @@ const ITEMS=[
  {k:'fe',t:'บริการยาเม็ดเสริมธาตุเหล็ก Ferrofolic (หญิงไทยอายุ 13-45 ปี)',ic:'fa-capsules',rate:80,unit:'บาท/ครั้ง',age:[13,45],lim:1,code:'TMT Ferrofolic',icd:'Z13.0'},
  {k:'prt',t:'การทดสอบการตั้งครรภ์ (PRT)',ic:'fa-baby',rate:75,unit:'บาท/ครั้ง',lim:4,code:'30014 หรือ 31101',icd:'Z32.0 ไม่ตั้งครรภ์ · Z32.1 ตั้งครรภ์'},
  {k:'pill',t:'ค่าบริการยาเม็ดคุมกำเนิดชนิดฮอร์โมนรวม 40 บาท/แผง',ic:'fa-circle-dot',rate:40,unit:'บาท/แผง',lim:5,code:'TMT ฮอร์โมนรวม',icd:'Z30.4 + Z30.0'},
- {k:'ncd',t:'การคัดกรอง NCD Screen',ic:'fa-heart-pulse',rate:0,unit:'บาท/ราย (นับผลงานเป็นจำนวนราย)',age:[35,120],lim:1,code:'NCDSCREEN · คัดกรองความดันโลหิตสูง/เบาหวาน',icd:'Z13.1 · Z13.6'}
+ {k:'ncd',t:'การคัดกรอง NCD Screen',ic:'fa-heart-pulse',rate:0,unit:'บาท/ราย (นับผลงานเป็นจำนวนราย)',age:[35,120],lim:1,code:'NCDSCREEN · 12002 คัดกรองฯ 35-59 ปี (+12003/12004 เมื่อส่งตรวจจริง)',icd:'Z13.1 · Z13.3 · Z13.6'}
 ];
 const BY={};ITEMS.forEach(i=>BY[i.k]=i);
 const MN=['ต.ค.','พ.ย.','ธ.ค.','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.'];
@@ -6284,13 +6284,21 @@ const fsLast={d:'',who:''};
 function ncdHt(s,d){if(!(s>0)||!(d>0))return '';if(s>=140||d>=90)return 'สงสัยป่วย';if(s>=130||d>=85)return 'เสี่ยง';return 'ปกติ'}
 function ncdDm(b){if(!(b>0))return '';if(b>=126)return 'สงสัยป่วย';if(b>=100)return 'เสี่ยง';return 'ปกติ'}
 const ncdCls=v=>v==='ปกติ'?'g':v==='เสี่ยง'?'o':'';
-function ncdBadges(r){const h=ncdHt(+r.sbp,+r.dbp),m=ncdDm(+r.bs);return (h?'<span class="fs-badge '+ncdCls(h)+'">ความดัน '+r.sbp+'/'+r.dbp+' · '+h+'</span>':'')+(m?'<span class="fs-badge '+ncdCls(m)+'">น้ำตาล '+r.bs+' · '+m+'</span>':'')}
-function ncdForm(r){return '<label>ความดันตัวบน SBP (mmHg)<input type="number" id="fs-sbp" min="50" max="300" step="1" value="'+E(r.sbp!=null?r.sbp:'')+'" oninput="fsNcd()"></label>'
- +'<label>ความดันตัวล่าง DBP (mmHg)<input type="number" id="fs-dbp" min="30" max="200" step="1" value="'+E(r.dbp!=null?r.dbp:'')+'" oninput="fsNcd()"></label>'
- +'<label>ระดับน้ำตาลในเลือด (mg/dL)<input type="number" id="fs-bs" min="20" max="800" step="1" value="'+E(r.bs!=null?r.bs:'')+'" oninput="fsNcd()"></label>'
- +'<label>ชนิดการตรวจน้ำตาล<select id="fs-bst"><option value="1"'+(r.bst==='2'?'':' selected')+'>FBS (งดอาหาร)</option><option value="2"'+(r.bst==='2'?' selected':'')+'>DTX/ไม่งดอาหาร</option></select></label>'
+const ncdBmi=(w,h)=>(w>0&&h>0)?+(w/Math.pow(h/100,2)).toFixed(1):0;
+function ncdBadges(r){const h=ncdHt(+r.sbp,+r.dbp),m=ncdDm(+r.bs),bm=ncdBmi(+r.wt,+r.ht);return (h?'<span class="fs-badge '+ncdCls(h)+'">ความดัน '+r.sbp+'/'+r.dbp+' · '+h+'</span>':'')+(m?'<span class="fs-badge '+ncdCls(m)+'">น้ำตาล '+r.bs+' · '+m+'</span>':'')+(bm?'<span class="fs-badge">BMI '+bm+'</span>':'')+(r.wc?'<span class="fs-badge">รอบเอว '+r.wc+'</span>':'')}
+const NCD_BST=[['3','DTX (อดอาหาร)'],['4','DTX (ไม่อดอาหาร)'],['2','FBS (เจาะหลอดเลือดดำ)']];
+const NCD_ALC=[['','ไม่ระบุ'],['1B600','ไม่ดื่มตลอดชีวิต'],['1B601','เคยดื่ม เลิกแล้ว ≥1 ปี'],['1B602','ดื่มเสี่ยงต่ำ (0-10)'],['1B603','ดื่มเสี่ยงปานกลาง (11-26)'],['1B604','ดื่มเสี่ยงสูง (≥27)'],['1B609','ไม่ระบุรายละเอียด']];
+const NCD_SMK=[['','ไม่ระบุ'],['1B52','ไม่เคยสูบบุหรี่'],['1B51','เคยสูบ เลิกแล้ว'],['1B501','สูบบุหรี่']];
+const ncdOpt=(L,v)=>L.map(o=>'<option value="'+o[0]+'"'+(String(v||'')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('');
+function ncdForm(r){const n=(id,lb,mn,mx,st,v)=>'<label>'+lb+'<input type="number" id="'+id+'" min="'+mn+'" max="'+mx+'" step="'+st+'" value="'+E(v!=null?v:'')+'" oninput="fsNcd()"></label>';
+ return n('fs-sbp','ความดันตัวบน SBP (mmHg)',50,300,1,r.sbp)+n('fs-dbp','ความดันตัวล่าง DBP (mmHg)',30,200,1,r.dbp)
+ +n('fs-wt','น้ำหนัก (กก.)',10,300,0.1,r.wt)+n('fs-ht','ส่วนสูง (ซม.)',50,250,0.1,r.ht)+n('fs-wc','รอบเอว (ซม.)',30,250,0.1,r.wc)
+ +n('fs-bs','ผลน้ำตาลในเลือด (mg/dL)',20,800,1,r.bs)
+ +'<label>วิธีตรวจระดับน้ำตาล<select id="fs-bst">'+ncdOpt(NCD_BST,r.bst||'3')+'</select></label>'
+ +'<label>พฤติกรรมการดื่มแอลกอฮอล์<select id="fs-alc">'+ncdOpt(NCD_ALC,r.alc)+'</select></label>'
+ +'<label>พฤติกรรมการสูบบุหรี่<select id="fs-smk">'+ncdOpt(NCD_SMK,r.smk)+'</select></label>'
  +'<div class="wide"><div class="fs-info" id="fs-ncdres" style="margin:.2rem 0 0"></div></div>'}
-window.fsNcd=function(){const e=$('fs-ncdres');if(!e)return;const h=ncdHt(+$('fs-sbp').value,+$('fs-dbp').value),m=ncdDm(+$('fs-bs').value);e.innerHTML='<span>ผลประเมินความดัน <b>'+(h||'-')+'</b></span><span>ผลประเมินน้ำตาล <b>'+(m||'-')+'</b></span>'};
+window.fsNcd=function(){const e=$('fs-ncdres');if(!e)return;const h=ncdHt(+$('fs-sbp').value,+$('fs-dbp').value),m=ncdDm(+$('fs-bs').value),bm=ncdBmi(+$('fs-wt').value,+$('fs-ht').value);e.innerHTML='<span>ผลประเมินความดัน <b>'+(h||'-')+'</b></span><span>ผลประเมินน้ำตาล <b>'+(m||'-')+'</b></span><span>BMI <b>'+(bm||'-')+'</b></span>'};
 function fsPv(){
   const e=$('fs-pv');if(!e)return;const it=BY[tab];let m=it.rate;
   if(it.k==='hep')m=it.rate*(($('fs-b')&&$('fs-b').checked?1:0)+($('fs-c')&&$('fs-c').checked?1:0));
@@ -6335,12 +6343,14 @@ async function save(){
     if(+ageV<it.age[0]||+ageV>it.age[1]){toast('อายุอยู่นอกเกณฑ์ '+it.age[0]+'-'+it.age[1]+' ปี ของรายการนี้');return;}
   }
   if(it.k==='hep'){rec.b=$('fs-b').checked?1:0;rec.c=$('fs-c').checked?1:0;if(!rec.b&&!rec.c){toast('กรุณาเลือกอย่างน้อย 1 รายการตรวจ');return;}}
-  if(it.k==='ncd'){const sb=$('fs-sbp').value,db=$('fs-dbp').value,bs=$('fs-bs').value;
+  if(it.k==='ncd'){const sb=$('fs-sbp').value,db=$('fs-dbp').value,bs=$('fs-bs').value,wt=$('fs-wt').value,ht=$('fs-ht').value,wc=$('fs-wc').value;
     if(sb===''||db===''){toast('กรุณากรอกค่าความดันโลหิต (ตัวบน/ตัวล่าง)');return;}
     if(!(+sb>=50&&+sb<=300)||!(+db>=30&&+db<=200)||+db>=+sb){toast('ค่าความดันโลหิตไม่ถูกต้อง');return;}
-    if(bs===''){toast('กรุณากรอกระดับน้ำตาลในเลือด');return;}
+    if(bs===''){toast('กรุณากรอกผลน้ำตาลในเลือด');return;}
     if(!(+bs>=20&&+bs<=800)){toast('ค่าระดับน้ำตาลไม่ถูกต้อง');return;}
-    rec.sbp=+sb;rec.dbp=+db;rec.bs=+bs;rec.bst=$('fs-bst').value;}
+    if((wt!==''&&!(+wt>=10&&+wt<=300))||(ht!==''&&!(+ht>=50&&+ht<=250))||(wc!==''&&!(+wc>=30&&+wc<=250))){toast('ค่าน้ำหนัก/ส่วนสูง/รอบเอวไม่ถูกต้อง');return;}
+    rec.sbp=+sb;rec.dbp=+db;rec.bs=+bs;rec.bst=$('fs-bst').value;
+    rec.wt=wt===''?null:+wt;rec.ht=ht===''?null:+ht;rec.wc=wc===''?null:+wc;rec.alc=$('fs-alc').value;rec.smk=$('fs-smk').value;}
   if(it.k==='prt')rec.res=$('fs-res').value;
   if(it.k==='pill'){const n=+$('fs-qty').value;if(!(n>=1)||Math.round(n)!==n){toast('จำนวนแผงต้องเป็นจำนวนเต็มตั้งแต่ 1');return;}rec.qty=n;}
   const eid=edit&&edit.k===tab?edit.id:null,f=fyOf(d);
@@ -6370,7 +6380,7 @@ function exportCsv(){
     const it=BY[tab],ql=q.trim().toLowerCase();
     lines.push(['วันที่','HN/เลขบัตร','ชื่อ-สกุล','อายุ','รายละเอียด','จำนวน','เป็นเงิน (บาท)','ผู้ให้บริการ','บันทึกโดย','หมายเหตุ'].map(Q).join(','));
     rows(tab).filter(r=>inPeriod(r,mon)&&(!ql||((r.hn||'')+' '+(r.nm||'')).toLowerCase().indexOf(ql)>=0)).forEach(r=>{
-      const dt=it.k==='ncd'?(r.sbp!=null?'BP '+r.sbp+'/'+r.dbp+' ('+ncdHt(+r.sbp,+r.dbp)+') น้ำตาล '+r.bs+' ('+ncdDm(+r.bs)+')':''):it.k==='hep'?[r.b?'HBsAg':'',r.c?'HCV-Ab':''].filter(Boolean).join(' + '):it.k==='prt'?(r.res==='Z32.1'?'ตั้งครรภ์':'ไม่ตั้งครรภ์'):'';
+      const dt=it.k==='ncd'?(r.sbp!=null?'BP '+r.sbp+'/'+r.dbp+' ('+ncdHt(+r.sbp,+r.dbp)+') น้ำตาล '+r.bs+' ('+ncdDm(+r.bs)+')'+(r.wc?' รอบเอว '+r.wc:'')+(r.bst?' วิธี '+r.bst:''):''):it.k==='hep'?[r.b?'HBsAg':'',r.c?'HCV-Ab':''].filter(Boolean).join(' + '):it.k==='prt'?(r.res==='Z32.1'?'ตั้งครรภ์':'ไม่ตั้งครรภ์'):'';
       lines.push([Q(thDate(r.d)),Q(r.hn),Q(r.nm),r.age!=null?r.age:'',Q(dt),Q(qtyLbl(r)),money(r),Q(r.who),Q(r.by),Q(r.note)].join(','));});
   }
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
