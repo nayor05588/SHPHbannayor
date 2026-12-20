@@ -6210,7 +6210,7 @@ const ITEMS=[
  {k:'fe',t:'บริการยาเม็ดเสริมธาตุเหล็ก Ferrofolic (หญิงไทยอายุ 13-45 ปี)',ic:'fa-capsules',rate:80,unit:'บาท/ครั้ง',age:[13,45],lim:1,code:'TMT Ferrofolic',icd:'Z13.0'},
  {k:'prt',t:'การทดสอบการตั้งครรภ์ (PRT)',ic:'fa-baby',rate:75,unit:'บาท/ครั้ง',lim:4,code:'30014 หรือ 31101',icd:'Z32.0 ไม่ตั้งครรภ์ · Z32.1 ตั้งครรภ์'},
  {k:'pill',t:'ค่าบริการยาเม็ดคุมกำเนิดชนิดฮอร์โมนรวม 40 บาท/แผง',ic:'fa-circle-dot',rate:40,unit:'บาท/แผง',lim:5,code:'TMT ฮอร์โมนรวม',icd:'Z30.4 + Z30.0'},
- {k:'ncd',t:'การคัดกรอง NCD Screen',ic:'fa-heart-pulse',rate:0,unit:'บาท/ราย (นับผลงานเป็นจำนวนราย)',age:[35,120],lim:1,code:'NCDSCREEN · 12002 คัดกรองฯ 35-59 ปี (+12003/12004 เมื่อส่งตรวจจริง)',icd:'Z13.1 · Z13.3 · Z13.6'}
+ {k:'ncd',t:'การคัดกรอง NCD Screen',ic:'fa-heart-pulse',rate:0,unit:'บาท/ราย (นับผลงานเป็นจำนวนราย)',age:[35,120],lim:1,code:'NCDSCREEN · 12002 คัดกรองฯ 35-59 ปี (+12003/12004 เมื่อส่งตรวจจริง) · คัดกรองซึมเศร้า 2Q/9Q',icd:'Z13.1 · Z13.3 · Z13.6'}
 ];
 const BY={};ITEMS.forEach(i=>BY[i.k]=i);
 const MN=['ต.ค.','พ.ย.','ธ.ค.','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.'];
@@ -6260,7 +6260,7 @@ function renderBody(){
   renderList();
 }
 function renderForm(){
-  const it=BY[tab],r=edit&&edit.k===tab?(D[tab]||{})[edit.id]||{}:(tab==='ncd'&&NQ[nqi]?{hn:NQ[nqi].idcard||NQ[nqi].pid,nm:NQ[nqi].name,age:NQ[nqi].age}:{});
+  const it=BY[tab],r=edit&&edit.k===tab?(D[tab]||{})[edit.id]||{}:(tab==='ncd'&&NQ[nqi]?{hn:NQ[nqi].idcard||NQ[nqi].pid,nm:NQ[nqi].name,age:NQ[nqi].age,q1:'0',q2:'0',q3:'0'}:{});
   const sp=it.k==='ncd'?ncdForm(r):it.k==='hep'?'<div class="wide"><label>รายการที่ตรวจ</label><div class="fs-chk"><label><input type="checkbox" id="fs-b"'+(r.b!=null?(r.b?' checked':''):' checked')+' onchange="fsPv()"> ตรวจไวรัสตับอักเสบบี (HBsAg)</label><label><input type="checkbox" id="fs-c"'+(r.c!=null?(r.c?' checked':''):' checked')+' onchange="fsPv()"> ตรวจไวรัสตับอักเสบซี (HCV-Ab)</label></div></div>'
    :it.k==='prt'?'<label>ผลการทดสอบ<select id="fs-res"><option value="Z32.0"'+(r.res==='Z32.0'?' selected':'')+'>ไม่ตั้งครรภ์ (Z32.0)</option><option value="Z32.1"'+(r.res==='Z32.1'?' selected':'')+'>ตั้งครรภ์ (Z32.1)</option></select></label>'
    :it.k==='pill'?'<label>จำนวนที่จ่าย (แผง)<input type="number" id="fs-qty" min="1" step="1" value="'+(r.qty||3)+'" oninput="fsPv()"></label>':'';
@@ -6285,8 +6285,11 @@ const fsLast={d:'',who:''};
 function ncdHt(s,d){if(!(s>0)||!(d>0))return '';if(s>=140||d>=90)return 'สงสัยป่วย';if(s>=130||d>=85)return 'เสี่ยง';return 'ปกติ'}
 function ncdDm(b){if(!(b>0))return '';if(b>=126)return 'สงสัยป่วย';if(b>=100)return 'เสี่ยง';return 'ปกติ'}
 const ncdCls=v=>v==='ปกติ'?'g':v==='เสี่ยง'?'o':'';
+/* ---- คัดกรองซึมเศร้า (หน้าจอ 2-9 Q ใน JHCIS): 2Q = 3 ข้อ ใช่/ไม่ใช่ · ตอบ "มี" ข้อใดข้อหนึ่ง = เสี่ยง → ทำ 9Q ต่อ ---- */
+function depRes(a,b,c){const x=[a,b,c];if(x.every(v=>v===''))return '';if(x.some(v=>v===''))return '?';return x.some(v=>v==='1')?'เสี่ยง':'ปกติ'}
+function q9Lv(n){if(n==null||n==='')return '';n=+n;return n<7?'ไม่มี/น้อยมาก':n<=12?'น้อย':n<=18?'ปานกลาง':'รุนแรง'}
 const ncdBmi=(w,h)=>(w>0&&h>0)?+(w/Math.pow(h/100,2)).toFixed(1):0;
-function ncdBadges(r){const h=ncdHt(+r.sbp,+r.dbp),m=ncdDm(+r.bs),bm=ncdBmi(+r.wt,+r.ht);return (h?'<span class="fs-badge '+ncdCls(h)+'">ความดัน '+r.sbp+'/'+r.dbp+' · '+h+'</span>':'')+(m?'<span class="fs-badge '+ncdCls(m)+'">น้ำตาล '+r.bs+' · '+m+'</span>':'')+(bm?'<span class="fs-badge">BMI '+bm+'</span>':'')+(r.wc?'<span class="fs-badge">รอบเอว '+r.wc+'</span>':'')}
+function ncdBadges(r){const h=ncdHt(+r.sbp,+r.dbp),m=ncdDm(+r.bs),bm=ncdBmi(+r.wt,+r.ht);return (h?'<span class="fs-badge '+ncdCls(h)+'">ความดัน '+r.sbp+'/'+r.dbp+' · '+h+'</span>':'')+(m?'<span class="fs-badge '+ncdCls(m)+'">น้ำตาล '+r.bs+' · '+m+'</span>':'')+(bm?'<span class="fs-badge">BMI '+bm+'</span>':'')+(r.wc?'<span class="fs-badge">รอบเอว '+r.wc+'</span>':'')+(r.dep?'<span class="fs-badge '+(r.dep==='ปกติ'?'g':'o')+'">ซึมเศร้า 2Q '+r.dep+(r.q9!=null?' · 9Q '+r.q9+' ('+q9Lv(r.q9)+')':'')+'</span>':'')}
 const NCD_BST=[['3','DTX (อดอาหาร)'],['4','DTX (ไม่อดอาหาร)'],['2','FBS (เจาะหลอดเลือดดำ)']];
 const NCD_USE=(a,b,c,d)=>[['','เลือก'],['1',a],['2',b],['3',c],['4',d],['9','ไม่ทราบ']];
 const NCD_SMK=NCD_USE('ไม่สูบ','สูบนานๆ ครั้ง','สูบเป็นครั้งคราว','สูบเป็นประจำ');
@@ -6294,7 +6297,8 @@ const NCD_ALC=NCD_USE('ไม่ดื่ม','ดื่มนานๆ คร�
 const NCD_FAM=[['','เลือก'],['1','มี'],['2','ไม่มี'],['9','ไม่ทราบ']];
 const ncdOpt=(L,v)=>L.map(o=>'<option value="'+o[0]+'"'+(String(v||'')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('');
 function ncdForm(r){const n=(id,lb,mn,mx,st,v)=>'<label>'+lb+'<input type="number" id="'+id+'" min="'+mn+'" max="'+mx+'" step="'+st+'" value="'+E(v!=null?v:'')+'" oninput="fsNcd()"></label>',
- sl=(id,lb,L,v)=>'<label>'+lb+'<select id="'+id+'">'+ncdOpt(L,v)+'</select></label>';
+ sl=(id,lb,L,v)=>'<label>'+lb+'<select id="'+id+'">'+ncdOpt(L,v)+'</select></label>',
+ qs=(id,lb,v)=>'<label>'+lb+'<select id="'+id+'" onchange="fsNcd()">'+ncdOpt([['','ไม่ได้คัดกรอง'],['0','ไม่มี'],['1','มี']],v)+'</select></label>';
  return n('fs-sbp','ความดันครั้งที่ 1 ตัวบน SBP_1',50,300,1,r.sbp)+n('fs-dbp','ความดันครั้งที่ 1 ตัวล่าง DBP_1',30,200,1,r.dbp)
  +n('fs-sbp2','ความดันครั้งที่ 2 ตัวบน SBP_2',50,300,1,r.sbp2)+n('fs-dbp2','ความดันครั้งที่ 2 ตัวล่าง DBP_2',30,200,1,r.dbp2)
  +n('fs-wt','น้ำหนัก (กก.)',20,300,0.1,r.wt)+n('fs-ht','ส่วนสูง (ซม.)',100,250,0.1,r.ht)+n('fs-wc','รอบเอว (ซม.)',40,200,0.1,r.wc)
@@ -6302,8 +6306,13 @@ function ncdForm(r){const n=(id,lb,mn,mx,st,v)=>'<label>'+lb+'<input type="numbe
  +sl('fs-bst','วิธีตรวจน้ำตาล BSTEST',NCD_BST,r.bst||'3')
  +sl('fs-smk','การสูบบุหรี่ SMOKE',NCD_SMK,r.smk)+sl('fs-alc','การดื่มแอลกอฮอล์ ALCOHOL',NCD_ALC,r.alc)
  +sl('fs-dmf','ญาติสายตรงเป็นเบาหวาน DMFAMILY',NCD_FAM,r.dmf)+sl('fs-htf','ญาติสายตรงเป็นความดันสูง HTFAMILY',NCD_FAM,r.htf)
+ +'<div class="wide" style="font-weight:700;color:#1F6FEB;margin-top:.4rem"><i class="fa-solid fa-brain"></i> คัดกรองโรคซึมเศร้า (2Q / 9Q) <small style="font-weight:400;color:#6B7A90">เว้นว่างทั้ง 3 ข้อ = ไม่ได้คัดกรอง</small></div>'
+ +qs('fs-q1','2Q ข้อ 1: ใน 2 สัปดาห์ที่ผ่านมา คุณรู้สึกหดหู่ เศร้า ท้อแท้ สิ้นหวัง บ้างหรือไม่',r.q1)
+ +qs('fs-q2','2Q ข้อ 2: ใน 2 สัปดาห์ที่ผ่านมา คุณรู้สึกเบื่อ ทำอะไรไม่เพลิดเพลินใจ บ้างหรือไม่',r.q2)
+ +qs('fs-q3','ข้อ 3: ใน 1 เดือนที่ผ่านมา รวมวันนี้ รู้สึกทุกข์ใจจนไม่อยากมีชีวิตอยู่หรือไม่',r.q3)
+ +n('fs-q9','คะแนน 9Q รวม (0-27) · ทำเมื่อ 2Q ตอบ "มี"',0,27,1,r.q9)
  +'<div class="wide"><div class="fs-info" id="fs-ncdres" style="margin:.2rem 0 0"></div></div>'}
-window.fsNcd=function(){const e=$('fs-ncdres');if(!e)return;const h=ncdHt(+$('fs-sbp').value,+$('fs-dbp').value),m=ncdDm(+$('fs-bs').value),bm=ncdBmi(+$('fs-wt').value,+$('fs-ht').value);e.innerHTML='<span>ผลประเมินความดัน <b>'+(h||'-')+'</b></span><span>ผลประเมินน้ำตาล <b>'+(m||'-')+'</b></span><span>BMI <b>'+(bm||'-')+'</b></span>'};
+window.fsNcd=function(){const e=$('fs-ncdres');if(!e)return;const h=ncdHt(+$('fs-sbp').value,+$('fs-dbp').value),m=ncdDm(+$('fs-bs').value),bm=ncdBmi(+$('fs-wt').value,+$('fs-ht').value),q3=$('fs-q3').value,dp=depRes($('fs-q1').value,$('fs-q2').value,q3);e.innerHTML='<span>ผลประเมินความดัน <b>'+(h||'-')+'</b></span><span>ผลประเมินน้ำตาล <b>'+(m||'-')+'</b></span><span>BMI <b>'+(bm||'-')+'</b></span><span>ซึมเศร้า 2Q <b>'+(dp==='?'?'ตอบไม่ครบ':dp||'-')+'</b></span>'+(dp==='เสี่ยง'?'<span style="color:#B3261E"><b>ต้องทำ 9Q ต่อ</b></span>':'')+(q3==='1'?'<span style="color:#B3261E"><b>ตอบว่าไม่อยากมีชีวิตอยู่ — แจ้งแพทย์/ผู้รับผิดชอบทันที</b></span>':'')};
 function fsPv(){
   const e=$('fs-pv');if(!e)return;const it=BY[tab];let m=it.rate;
   if(it.k==='hep')m=it.rate*(($('fs-b')&&$('fs-b').checked?1:0)+($('fs-c')&&$('fs-c').checked?1:0));
@@ -6357,10 +6366,15 @@ async function save(){
     if(!inR(wt,20,300)||!inR(ht,100,250)||!inR(wc,40,200)){toast('กรุณากรอกน้ำหนัก (20-300) ส่วนสูง (100-250) และรอบเอว (40-200) ให้ครบและถูกต้อง');return;}
     if(!inR(bs,20,600)){toast('กรุณากรอกผลน้ำตาลในเลือด (20-600 mg/dL)');return;}
     if(!g('fs-smk')||!g('fs-alc')||!g('fs-dmf')||!g('fs-htf')){toast('กรุณาเลือกการสูบบุหรี่ การดื่มแอลกอฮอล์ และประวัติครอบครัว DM/HT ให้ครบ (ไม่ทราบ = 9)');return;}
+    const dp=depRes(g('fs-q1'),g('fs-q2'),g('fs-q3')),q9=g('fs-q9');
+    if(dp==='?'){toast('คัดกรองซึมเศร้า: กรุณาตอบให้ครบทั้ง 3 ข้อ หรือเว้นว่างทั้งหมดถ้าไม่ได้คัดกรอง');return;}
+    if(dp==='เสี่ยง'&&q9===''){toast('2Q ตอบ "มี" ต้องทำ 9Q ต่อ กรุณากรอกคะแนน 9Q');return;}
+    if(q9!==''&&(!inR(q9,0,27)||Math.round(+q9)!==+q9)){toast('คะแนน 9Q ต้องเป็นจำนวนเต็ม 0-27');return;}
     if(+wt>150&&!confirm('น้ำหนัก '+wt+' กก. สูงผิดปกติ ตรวจสอบอีกครั้ง\nต้องการบันทึกต่อหรือไม่?'))return;
     if(+bs>400&&!confirm('ผลน้ำตาล '+bs+' mg/dL สูงผิดปกติ ตรวจสอบอีกครั้ง\nต้องการบันทึกต่อหรือไม่?'))return;
     rec.sbp=+sb;rec.dbp=+db;rec.sbp2=s2===''?null:+s2;rec.dbp2=d2===''?null:+d2;rec.bs=+bs;rec.bst=g('fs-bst');
-    rec.wt=+wt;rec.ht=+ht;rec.wc=+wc;rec.smk=g('fs-smk');rec.alc=g('fs-alc');rec.dmf=g('fs-dmf');rec.htf=g('fs-htf');}
+    rec.wt=+wt;rec.ht=+ht;rec.wc=+wc;rec.smk=g('fs-smk');rec.alc=g('fs-alc');rec.dmf=g('fs-dmf');rec.htf=g('fs-htf');
+    if(dp){rec.q1=g('fs-q1');rec.q2=g('fs-q2');rec.q3=g('fs-q3');rec.dep=dp;if(dp==='เสี่ยง')rec.q9=+q9;}}
   if(it.k==='prt')rec.res=$('fs-res').value;
   if(it.k==='pill'){const n=+$('fs-qty').value;if(!(n>=1)||Math.round(n)!==n){toast('จำนวนแผงต้องเป็นจำนวนเต็มตั้งแต่ 1');return;}rec.qty=n;}
   const eid=edit&&edit.k===tab?edit.id:null,f=fyOf(d);
@@ -6390,7 +6404,7 @@ function exportCsv(){
     const it=BY[tab],ql=q.trim().toLowerCase();
     lines.push(['วันที่','HN/เลขบัตร','ชื่อ-สกุล','อายุ','รายละเอียด','จำนวน','เป็นเงิน (บาท)','ผู้ให้บริการ','บันทึกโดย','หมายเหตุ'].map(Q).join(','));
     rows(tab).filter(r=>inPeriod(r,mon)&&(!ql||((r.hn||'')+' '+(r.nm||'')).toLowerCase().indexOf(ql)>=0)).forEach(r=>{
-      const dt=it.k==='ncd'?(r.sbp!=null?'BP '+r.sbp+'/'+r.dbp+' ('+ncdHt(+r.sbp,+r.dbp)+') น้ำตาล '+r.bs+' ('+ncdDm(+r.bs)+')'+(r.wc?' รอบเอว '+r.wc:'')+(r.bst?' วิธี '+r.bst:''):''):it.k==='hep'?[r.b?'HBsAg':'',r.c?'HCV-Ab':''].filter(Boolean).join(' + '):it.k==='prt'?(r.res==='Z32.1'?'ตั้งครรภ์':'ไม่ตั้งครรภ์'):'';
+      const dt=it.k==='ncd'?(r.sbp!=null?'BP '+r.sbp+'/'+r.dbp+' ('+ncdHt(+r.sbp,+r.dbp)+') น้ำตาล '+r.bs+' ('+ncdDm(+r.bs)+')'+(r.wc?' รอบเอว '+r.wc:'')+(r.bst?' วิธี '+r.bst:'')+(r.dep?' ซึมเศร้า2Q '+r.dep+(r.q9!=null?' 9Q '+r.q9:''):''):''):it.k==='hep'?[r.b?'HBsAg':'',r.c?'HCV-Ab':''].filter(Boolean).join(' + '):it.k==='prt'?(r.res==='Z32.1'?'ตั้งครรภ์':'ไม่ตั้งครรภ์'):'';
       lines.push([Q(thDate(r.d)),Q(r.hn),Q(r.nm),r.age!=null?r.age:'',Q(dt),Q(qtyLbl(r)),money(r),Q(r.who),Q(r.by),Q(r.note)].join(','));});
   }
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
@@ -6521,7 +6535,7 @@ function nqAdv(){nqi++;const K=ntKeyed();while(nqi<NQ.length&&ntDone(NQ[nqi],K))
 window.fsNqSkip=function(){nqAdv();renderForm()};
 window.fsNqEnd=function(){NQ=[];nqi=0;renderForm()};
 function nqBanner(){if(!NQ[nqi])return;const x=NQ[nqi],p=$('fs-form').querySelector('.fs-ph');if(!p)return;
-  p.insertAdjacentHTML('afterend','<div class="fs-info" style="background:#EAF3FF"><span>คิวอัตโนมัติ <b>'+(nqi+1)+'/'+NQ.length+'</b></span><span><b>'+E(x.name)+'</b> · อายุ '+x.age+' ปี · หมู่ '+E(x.villno)+'</span><button type="button" class="fs-btn ln sm" onclick="fsNqSkip()">ข้ามคนนี้</button><button type="button" class="fs-btn ln sm" onclick="fsNqEnd()">ออกจากคิว</button></div>')}
+  p.insertAdjacentHTML('afterend','<div class="fs-info" style="background:#EAF3FF"><span>คิวอัตโนมัติ <b>'+(nqi+1)+'/'+NQ.length+'</b></span><span><b>'+E(x.name)+'</b> · อายุ '+x.age+' ปี · หมู่ '+E(x.villno)+'</span><span style="color:#4B6283">คัดกรองซึมเศร้า 3 ข้อตั้งต้นเป็น "ไม่มี" — แก้เป็น "มี" ถ้าผู้รับบริการตอบมี</span><button type="button" class="fs-btn ln sm" onclick="fsNqSkip()">ข้ามคนนี้</button><button type="button" class="fs-btn ln sm" onclick="fsNqEnd()">ออกจากคิว</button></div>')}
 window.fsOpen=function(){shell();tab='all';edit=null;q='';fy=fyOf(today());mon=0;$('fs-modal').classList.add('on');document.body.style.overflow='hidden';renderTabs();renderBody();};
 window.fsClose=function(){const m=$('fs-modal');if(m)m.classList.remove('on');document.body.style.overflow='';};
 window.fsTab=function(k){tab=k;edit=null;q='';renderTabs();renderBody();const b=$('fs-body');if(b)b.scrollTop=0;};
