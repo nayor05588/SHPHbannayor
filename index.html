@@ -6260,7 +6260,7 @@ function renderBody(){
   renderList();
 }
 function renderForm(){
-  const it=BY[tab],r=edit&&edit.k===tab?(D[tab]||{})[edit.id]||{}:(tab==='ncd'&&NQ[nqi]?{hn:NQ[nqi].idcard||NQ[nqi].pid,nm:NQ[nqi].name,age:NQ[nqi].age,q1:'0',q2:'0',q3:'0'}:{});
+  const it=BY[tab],r=edit&&edit.k===tab?(D[tab]||{})[edit.id]||{}:(tab==='ncd'&&NQ[nqi]?{hn:NQ[nqi].idcard||NQ[nqi].pid,nm:NQ[nqi].name,age:NQ[nqi].age,who:fsLast.whoN||NCD_WHO,q1:'0',q2:'0',q3:'0',wt:NQ[nqi].wt,ht:NQ[nqi].ht,wc:NQ[nqi].wc,...nqSame(NQ[nqi])}:{});
   const sp=it.k==='ncd'?ncdForm(r):it.k==='hep'?'<div class="wide"><label>รายการที่ตรวจ</label><div class="fs-chk"><label><input type="checkbox" id="fs-b"'+(r.b!=null?(r.b?' checked':''):' checked')+' onchange="fsPv()"> ตรวจไวรัสตับอักเสบบี (HBsAg)</label><label><input type="checkbox" id="fs-c"'+(r.c!=null?(r.c?' checked':''):' checked')+' onchange="fsPv()"> ตรวจไวรัสตับอักเสบซี (HCV-Ab)</label></div></div>'
    :it.k==='prt'?'<label>ผลการทดสอบ<select id="fs-res"><option value="Z32.0"'+(r.res==='Z32.0'?' selected':'')+'>ไม่ตั้งครรภ์ (Z32.0)</option><option value="Z32.1"'+(r.res==='Z32.1'?' selected':'')+'>ตั้งครรภ์ (Z32.1)</option></select></label>'
    :it.k==='pill'?'<label>จำนวนที่จ่าย (แผง)<input type="number" id="fs-qty" min="1" step="1" value="'+(r.qty||3)+'" oninput="fsPv()"></label>':'';
@@ -6273,14 +6273,14 @@ function renderForm(){
    +'<label>ชื่อ-สกุล<input type="text" id="fs-nm" value="'+E(r.nm||'')+'" autocomplete="off"></label>'
    +'<label>อายุ (ปี)'+(it.age?' <small>('+it.age[0]+'-'+it.age[1]+')</small>':'')+'<input type="number" id="fs-age" min="0" max="120" value="'+E(r.age!=null?r.age:'')+'"></label>'
    +sp
-   +'<label>ผู้ให้บริการ<input type="text" id="fs-who" list="fs-wl" value="'+E(r.who||fsLast.who||me())+'"><datalist id="fs-wl">'+staff+'</datalist></label>'
+   +'<label>ผู้ให้บริการ<input type="text" id="fs-who" list="fs-wl" value="'+E(r.who||fsLast.who||(it.k==='ncd'?NCD_WHO:me()))+'"><datalist id="fs-wl">'+staff+'</datalist></label>'
    +'<label class="wide">หมายเหตุ (ถ้ามี)<input type="text" id="fs-note" value="'+E(r.note||'')+'"></label></div>'
    +'<div class="fs-actions"><span class="fs-pv" id="fs-pv"></span>'+(edit&&edit.k===tab?'<button type="button" class="fs-btn ln" onclick="fsCancel()">ยกเลิกการแก้ไข</button>':'')
    +'<button type="button" class="fs-btn" onclick="fsSave()"><i class="fa-solid fa-floppy-disk"></i> '+(edit&&edit.k===tab?'บันทึกการแก้ไข':'บันทึกข้อมูล')+'</button></div></section>';
   if(it.k==='ncd')nqBanner();
   fsPv();if(it.k==='ncd')fsNcd();
 }
-const fsLast={d:'',who:''};
+const fsLast={d:'',who:''},NCD_WHO='น.ส.พรรณกาญ ไวแสน';
 /* ---- NCD Screen: ประเมินกลุ่มเสี่ยงจากค่าที่กรอก (เกณฑ์ตามตัวชี้วัดข้อ 11-12: HT เสี่ยง 130-139/85-89, DM เสี่ยง FBS 100-125) ---- */
 function ncdHt(s,d){if(!(s>0)||!(d>0))return '';if(s>=140||d>=90)return 'สงสัยป่วย';if(s>=130||d>=85)return 'เสี่ยง';return 'ปกติ'}
 function ncdDm(b){if(!(b>0))return '';if(b>=126)return 'สงสัยป่วย';if(b>=100)return 'เสี่ยง';return 'ปกติ'}
@@ -6389,7 +6389,7 @@ async function save(){
     const id=eid||ref.push().key;
     if(eid){const o=(D[tab]||{})[eid]||{};if(o.by)rec.by=o.by;if(o.jh)rec.jh=o.jh;rec.t=o.t||rec.t;rec.edt=Date.now();rec.eby=me();}
     await ref.child(id).set(rec);
-    fsLast.d=d;fsLast.who=who;if(tab==='ncd'&&!eid)NTK.add(hn.toLowerCase());if(tab==='ncd'&&!eid&&NQ[nqi]&&(NQ[nqi].idcard===hn||NQ[nqi].pid===hn))nqAdv();edit=null;
+    fsLast.d=d;fsLast.who=who;if(tab==='ncd')fsLast.whoN=who;if(tab==='ncd'&&!eid)NTK.add(hn.toLowerCase());if(tab==='ncd'&&!eid&&NQ[nqi]&&(NQ[nqi].idcard===hn||NQ[nqi].pid===hn))nqAdv();edit=null;
     renderForm();renderList();
     toast(eid?'บันทึกการแก้ไขแล้ว':'บันทึกข้อมูลแล้ว');
     const h=$(tab==='ncd'&&NQ.length?'fs-sbp':'fs-hn');if(h)h.focus();
@@ -6574,8 +6574,23 @@ function nqAdv(){nqi++;const K=ntKeyed();while(nqi<NQ.length&&ntDone(NQ[nqi],K))
   if(nqi>=NQ.length){toast('คีย์ครบคิวแล้ว '+NQ.length+' คน');NQ=[];nqi=0}ntSave()}
 window.fsNqSkip=function(){nqAdv();renderForm()};
 window.fsNqEnd=function(){NQ=[];nqi=0;ntSave();renderForm()};
+const nqDate=()=>fsLast.d||today();
+function nqSame(x){const d=nqDate(),o={};if(x.bp_d===d&&x.sbp!=null){o.sbp=x.sbp;o.dbp=x.dbp}if(x.bs_d===d&&x.bs!=null)o.bs=x.bs;return o}
+function nqRef(x){if(x.sbp==null&&x.bs==null)return '<span style="color:#B45309">ไม่พบค่าความดัน/น้ำตาลจากครั้งก่อนใน JHCIS — กรอกจากที่วัดจริง</span>';
+  const d=nqDate(),same=(x.sbp!=null&&x.bp_d===d)||(x.bs!=null&&x.bs_d===d);
+  const t=(x.sbp!=null?'ความดัน '+x.sbp+'/'+x.dbp+' ('+thDate(x.bp_d)+')':'')+(x.sbp!=null&&x.bs!=null?' · ':'')+(x.bs!=null?'น้ำตาล '+x.bs+' ('+thDate(x.bs_d)+')':'');
+  return '<span style="color:#B45309">ค่าล่าสุดใน JHCIS: '+E(t)+(same?' — วันเดียวกับวันที่รับบริการ จึงเติมให้แล้ว':' — เป็นค่าของวันอื่น ไม่เติมให้')+'</span>'
+   +(same?'':'<button type="button" class="fs-btn ln sm" onclick="fsNqUse()">ใช้ค่านี้พร้อมวันที่วัดจริง</button>')}
+window.fsNqUse=function(){const x=NQ[nqi];if(!x)return;const ds=[x.sbp!=null?x.bp_d:'',x.bs!=null?x.bs_d:''].filter(Boolean).sort(),X=ds[ds.length-1];if(!X)return;
+  const set=(id,v)=>{const e=$(id);if(e)e.value=v};let n=[],skip=[];
+  if(x.sbp!=null&&x.bp_d===X){set('fs-sbp',x.sbp);set('fs-dbp',x.dbp);n.push('ความดัน')}else if(x.sbp!=null)skip.push('ความดัน (วัน '+thDate(x.bp_d)+')');
+  if(x.bs!=null&&x.bs_d===X){set('fs-bs',x.bs);n.push('น้ำตาล')}else if(x.bs!=null)skip.push('น้ำตาล (วัน '+thDate(x.bs_d)+')');
+  set('fs-d',X);fsNcd();toast('ใช้ค่า'+n.join('/')+' ของวันที่ '+thDate(X)+' (วันที่รับบริการถูกตั้งเป็นวันนั้น)'+(skip.length?' · ไม่ใช้ '+skip.join(', ')+' เพราะคนละวัน กรอกจากที่วัดจริง':''))};
+function nqSrc(x){if(x.wt==null&&x.ht==null&&x.wc==null)return '<span style="color:#B45309">ไม่พบน้ำหนัก/ส่วนสูง/รอบเอวจากครั้งล่าสุดใน JHCIS — กรอกจากที่วัดวันนี้</span>';
+  const d=[...new Set([x.wt_d,x.ht_d,x.wc_d].filter(Boolean))].map(thDate).join(', ');
+  return '<span style="color:#B45309">น้ำหนัก/ส่วนสูง/รอบเอว ดึงจากการรับบริการครั้งล่าสุดใน JHCIS ('+E(d)+') — ตรวจและแก้ให้ตรงกับที่วัดวันนี้</span>'}
 function nqBanner(){if(!NQ[nqi])return;const x=NQ[nqi],p=$('fs-form').querySelector('.fs-ph');if(!p)return;
-  p.insertAdjacentHTML('afterend','<div class="fs-info" style="background:#EAF3FF"><span>คิวอัตโนมัติ <b>'+(nqi+1)+'/'+NQ.length+'</b></span><span><b>'+E(x.name)+'</b> · อายุ '+x.age+' ปี · หมู่ '+E(x.villno)+'</span><span style="color:#4B6283">คัดกรองซึมเศร้า 3 ข้อตั้งต้นเป็น "ไม่มี" — แก้เป็น "มี" ถ้าผู้รับบริการตอบมี</span><button type="button" class="fs-btn ln sm" onclick="fsNqSkip()">ข้ามคนนี้</button><button type="button" class="fs-btn ln sm" onclick="fsNqEnd()">ออกจากคิว</button></div>')}
+  p.insertAdjacentHTML('afterend','<div class="fs-info" style="background:#EAF3FF"><span>คิวอัตโนมัติ <b>'+(nqi+1)+'/'+NQ.length+'</b></span><span><b>'+E(x.name)+'</b> · อายุ '+x.age+' ปี · หมู่ '+E(x.villno)+'</span>'+nqSrc(x)+nqRef(x)+'<span style="color:#4B6283">คัดกรองซึมเศร้า 3 ข้อตั้งต้นเป็น "ไม่มี" — แก้เป็น "มี" ถ้าผู้รับบริการตอบมี</span><button type="button" class="fs-btn ln sm" onclick="fsNqSkip()">ข้ามคนนี้</button><button type="button" class="fs-btn ln sm" onclick="fsNqEnd()">ออกจากคิว</button></div>')}
 ntLoad();
 window.fsOpen=function(){shell();tab='all';edit=null;q='';fy=fyOf(today());mon=0;$('fs-modal').classList.add('on');document.body.style.overflow='hidden';renderTabs();renderBody();};
 window.fsClose=function(){const m=$('fs-modal');if(m)m.classList.remove('on');document.body.style.overflow='';};
