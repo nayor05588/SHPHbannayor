@@ -6729,7 +6729,12 @@ window.fsDel=async function(id){
   try{await rtdb.ref('feeSchedule/'+tab+'/'+id).remove();toast('ลบรายการแล้ว');}catch(e){toast('ลบไม่สำเร็จ: '+e.message);}
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=$('fs-modal');if(m&&m.classList.contains('on'))fsClose();}});
-try{if(typeof rtdb!=='undefined'&&rtdb)DB.listen('feeSchedule',d=>{D=d||{};NTK.clear();tgApply();const m=$('fs-modal');if(m&&m.classList.contains('on')){if(tab==='ncd')ncdRefresh();else{if(tab!=='all'&&$('fs-form')&&!$('fs-form').innerHTML)renderForm();renderList();}const sel=$('fs-fy');if(sel&&sel.options.length!==fys().length){const y=fy;sel.innerHTML=fys().map(v=>'<option value="'+v+'"'+(v===y?' selected':'')+'>ปีงบ '+v+'</option>').join('');}}},e=>toast('อ่านข้อมูล Fee Schedule ไม่ได้: '+e.message));}catch(e){console.error(e);}
+/* อ่านข้อมูลใหม่ทุกครั้งที่สถานะล็อกอินเปลี่ยน (ฐานข้อมูลอนุญาตเฉพาะผู้ที่ล็อกอิน) */
+try{if(typeof rtdb!=='undefined'&&rtdb){const fsRef=rtdb.ref('feeSchedule');
+const fsOn=sn=>{const d=sn.val()||{};D=d||{};NTK.clear();tgApply();const m=$('fs-modal');if(m&&m.classList.contains('on')){if(tab==='ncd')ncdRefresh();else{if(tab!=='all'&&$('fs-form')&&!$('fs-form').innerHTML)renderForm();renderList();}const sel=$('fs-fy');if(sel&&sel.options.length!==fys().length){const y=fy;sel.innerHTML=fys().map(v=>'<option value="'+v+'"'+(v===y?' selected':'')+'>ปีงบ '+v+'</option>').join('');}}};
+const fsSub=()=>{fsRef.off('value',fsOn);fsRef.on('value',fsOn,e=>toast('อ่านข้อมูล Fee Schedule ไม่ได้: '+e.message))};
+if(window.firebase&&firebase.auth)firebase.auth().onAuthStateChanged(u=>{if(u)fsSub();else{fsRef.off('value',fsOn);fsOn({val:()=>null})}});else fsSub();
+}}catch(e){console.error(e);}
 })();
 </script>
 </body>
