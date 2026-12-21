@@ -6485,6 +6485,7 @@ const NCOL=[
  ['sbp','SBP₁','n',1,'ความดันครั้งที่ 1 ตัวบน (mmHg)'],['dbp','DBP₁','n',1,'ความดันครั้งที่ 1 ตัวล่าง (mmHg)'],
  ['sbp2','SBP₂','n',1,'ความดันครั้งที่ 2 ตัวบน — ต้องกรอกเมื่อครั้งแรก ≥ 140/90'],['dbp2','DBP₂','n',1,'ความดันครั้งที่ 2 ตัวล่าง'],
  ['wt','น้ำหนัก','n',0.1,'กก.'],['ht','สูง','n',0.1,'ส่วนสูง ซม.'],['wc','เอว','n',0.1,'รอบเอว ซม.'],['bs','น้ำตาล','n',1,'ผลน้ำตาลในเลือด mg/dL'],
+ ['pr','ชีพจร','n',1,'ครั้ง/นาที (ค่าที่วัดจริง)'],['rr','หายใจ','n',1,'อัตราการหายใจ ครั้ง/นาที'],['temp','อุณหภูมิ','n',0.1,'องศาเซลเซียส'],
  ['smk','สูบบุหรี่','s',NCD_SMK,'SMOKE'],['alc','ดื่มสุรา','s',NCD_ALC,'ALCOHOL'],['dmf','ญาติ DM','s',NCD_FAM,'ญาติสายตรงเป็นเบาหวาน (DMFAMILY)'],['htf','ญาติ HT','s',NCD_FAM,'ญาติสายตรงเป็นความดันสูง (HTFAMILY)'],
  ['q1','2Q-1','s',NCD_Q,'2 สัปดาห์ที่ผ่านมา รู้สึกหดหู่ เศร้า ท้อแท้ สิ้นหวัง'],['q2','2Q-2','s',NCD_Q,'2 สัปดาห์ที่ผ่านมา รู้สึกเบื่อ ทำอะไรไม่เพลิดเพลินใจ'],
  ['q3','2Q-3','s',NCD_Q,'1 เดือนที่ผ่านมา รู้สึกทุกข์ใจจนไม่อยากมีชีวิตอยู่'],['q9','9Q','n',1,'คะแนน 9Q รวม 0-27 (กรอกเมื่อ 2Q ตอบ "มี")']
@@ -6522,6 +6523,7 @@ function ncdErr(r){const bad=new Set(),m=[],n=k=>ncdN(r,k),add=(f,t)=>{(Array.is
   if(qa>0&&qa<3)add(['q1','q2','q3'],'2Q ไม่ครบ');
   if(qa===3&&Q.indexOf('1')>=0){const q9=n('q9');if(!(q9>=0&&q9<=27&&Math.round(q9)===q9))add('q9','9Q')}
   if(r.age!=null&&r.age<35)add([],'อายุ <35');
+  [['pr',30,220,'ชีพจร'],['rr',8,60,'อัตราหายใจ'],['temp',34,42,'อุณหภูมิ']].forEach(a=>{const x=n(a[0]);if(r.v[a[0]]&&!(x>=a[1]&&x<=a[2]))add(a[0],a[3])});
   return {bad:bad,msg:m.join(' · ')}}
 function ncdStHtml(r){if(r.dup)return '<span class="ng-no">คีย์แล้วในปีงบนี้</span>';if(!ncdTouched(r))return '<span class="ng-mu">รอกรอก</span>';
   const e=ncdErr(r);return e.msg?'<span class="ng-no">ขาด: '+E(e.msg)+'</span>':'<span class="ng-ok">✓ พร้อม</span>'+(r.d?' <span class="ng-mu">('+thDate(r.d)+')</span>':'')}
@@ -6626,6 +6628,7 @@ window.fsNcdClr=function(){if(!confirm('ล้างรายชื่อกล�
 /* ---------- บันทึกทั้งชุด ---------- */
 function ncdRec(r,d){const N=k=>{const x=ncdN(r,k);return isNaN(x)?null:x},v=r.v;
   const rec={d:r.d||d,hn:r.hn,nm:r.name,who:(NS.who||'').trim(),by:me(),t:Date.now(),sbp:N('sbp'),dbp:N('dbp'),bs:N('bs'),bst:NS.bst,wt:N('wt'),ht:N('ht'),wc:N('wc'),smk:v.smk,alc:v.alc,dmf:v.dmf,htf:v.htf};
+  ['pr','rr','temp'].forEach(k=>{if(N(k)!=null)rec[k]=N(k)});
   if(r.age!=null)rec.age=+r.age;if(N('sbp2')!=null){rec.sbp2=N('sbp2');rec.dbp2=N('dbp2')}
   const Q=[v.q1,v.q2,v.q3];if(Q.every(x=>x!==undefined&&x!=='')){rec.q1=v.q1;rec.q2=v.q2;rec.q3=v.q3;rec.dep=Q.indexOf('1')>=0?'เสี่ยง':'ปกติ';if(rec.dep==='เสี่ยง')rec.q9=N('q9')}
   if(r.orig){rec.by=r.orig.by||rec.by;rec.t=r.orig.t||rec.t;if(r.orig.jh)rec.jh=r.orig.jh;rec.edt=Date.now();rec.eby=me()}
@@ -6651,7 +6654,7 @@ function ncdDoneRows(L){return L.slice(0,300).map(r=>'<tr><td>'+thDate(r.d)+'</t
 window.fsNcdQ=function(v){NS.q=v;const ql=(v||'').trim().toLowerCase(),L=ncdRecs().filter(r=>!ql||((r.hn||'')+' '+(r.nm||'')).toLowerCase().indexOf(ql)>=0),t=$('ng-dn');if(t)t.innerHTML=ncdDoneRows(L)};
 window.fsNcdEdit=function(id){const r=(D.ncd||{})[id];if(!r)return;const s=k=>r[k]==null?undefined:String(r[k]);
   G=G.filter(x=>x._id!==id);G.unshift({pid:String(r.hn),hn:r.hn,name:r.nm,age:r.age,vil:'',_id:id,orig:r,d:r.d,ref:{},sel:false,
-    v:{sbp:s('sbp'),dbp:s('dbp'),sbp2:s('sbp2'),dbp2:s('dbp2'),wt:s('wt'),ht:s('ht'),wc:s('wc'),bs:s('bs'),smk:s('smk'),alc:s('alc'),dmf:s('dmf'),htf:s('htf'),q1:s('q1'),q2:s('q2'),q3:s('q3'),q9:s('q9')}});
+    v:{sbp:s('sbp'),dbp:s('dbp'),sbp2:s('sbp2'),dbp2:s('dbp2'),wt:s('wt'),ht:s('ht'),wc:s('wc'),bs:s('bs'),smk:s('smk'),alc:s('alc'),dmf:s('dmf'),htf:s('htf'),q1:s('q1'),q2:s('q2'),q3:s('q3'),q9:s('q9'),pr:s('pr'),rr:s('rr'),temp:s('temp')}});
   NS.page='todo';ncdSave();ncdBar();ncdPage();toast('โหลดรายการของ '+(r.nm||r.hn)+' มาแก้ไขในตารางชุดที่กำลังคีย์')};
 window.fsNcdCsv=function(){const Q=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"',L=ncdRecs().slice().reverse(),
   h=['วันที่','HN/เลขบัตร','ชื่อ-สกุล','อายุ','SBP_1','DBP_1','SBP_2','DBP_2','น้ำหนัก','ส่วนสูง','รอบเอว','BSLEVEL','BSTEST','SMOKE','ALCOHOL','DMFAMILY','HTFAMILY','2Q1','2Q2','2Q3','9Q','ผู้ให้บริการ','บันทึกโดย'];
