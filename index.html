@@ -6662,12 +6662,22 @@ function ncdSyncHtml(){const L=ncdRecs(),lbl={ok:['พร้อมซิงค�
   const cnt={ok:0,warn:0,dup:0,noperson:0,none:0};L.forEach(r=>{const p=PRE[r._id];if(r.jh)return;if(p&&cnt[p.status]!=null)cnt[p.status]++;else cnt.none++});
   return '<div class="ng-card"><p style="margin:0 0 .6rem;font-size:.88rem"><b>ซิงค์ผลคัดกรองเข้าฐานข้อมูล JHCIS</b> — ขั้นแรกตรวจสอบ (อ่านอย่างเดียว) ว่าแต่ละรายการมีบุคคลใน JHCIS และยังไม่มีการคัดกรอง NCD ในปีงบเดียวกัน เพื่อกันข้อมูลซ้ำ</p>'
    +'<div class="ng-row"><button type="button" class="fs-btn" onclick="fsNcdPre()"'+(ncdBusy?' disabled':'')+'><i class="fa-solid fa-magnifying-glass-chart"></i> ตรวจสอบกับ JHCIS (อ่านอย่างเดียว)</button>'
-   +'<button type="button" class="fs-btn" disabled title="ยังไม่เปิดใช้"><i class="fa-solid fa-cloud-arrow-up"></i> ส่งเข้า JHCIS</button>'
+   +'<button type="button" class="fs-btn" onclick="fsNcdSend(1)"'+(ncdBusy?' disabled':'')+'>ทดลองส่ง 1 ราย</button> <button type="button" class="fs-btn" onclick="fsNcdSend(0)"'+(ncdBusy?' disabled':'')+'><i class="fa-solid fa-cloud-arrow-up"></i> ส่งเข้า JHCIS</button>'
    +'<span style="font-size:.84rem">พร้อม <b class="ng-ok">'+cnt.ok+'</b> · ตรวจสอบก่อนเบิก <b class="ng-no">'+cnt.warn+'</b> · มีใน JHCIS แล้ว <b class="ng-no">'+cnt.dup+'</b> · ไม่พบบุคคล <b class="ng-no">'+cnt.noperson+'</b> · ยังไม่ได้ตรวจ <b class="ng-mu">'+cnt.none+'</b></span></div>'
-   +'<p class="ng-mu" style="margin:.6rem 0 0;font-size:.8rem">ปุ่ม "ส่งเข้า JHCIS" ยังปิดอยู่: การเขียน NCD Screen ลงฐานข้อมูลจริงต้องยืนยันชื่อตาราง/คอลัมน์/รหัสจากผล <code>jhcis_bridge.py --learn-ncd</code> ก่อน เพื่อไม่ให้ข้อมูลใน JHCIS เสียหาย ระหว่างนี้ใช้ "ส่งออก Excel (CSV)" ในหน้า 2 ได้</p>'+(ncdMsg&&NS.page==='sync'?'<p style="font-size:.82rem;margin:.5rem 0 0">'+ncdMsg+'</p>':'')+'</div>'
-   +(L.length?'<div class="ng-sc"><table class="ng-t"><thead><tr><th>วันที่</th><th>HN</th><th>ชื่อ-สกุล</th><th>ผลคัดกรอง</th><th>ผลตรวจสอบกับ JHCIS</th></tr></thead><tbody>'
+   +(ncdMsg&&NS.page==='sync'?'<p style="margin:.6rem 0 0">'+ncdMsg+'</p>':'')+'</div>'
+    +(L.length?'<div class="ng-sc"><table class="ng-t"><thead><tr><th>วันที่</th><th>HN</th><th>ชื่อ-สกุล</th><th>ผลคัดกรอง</th><th>ผลตรวจสอบกับ JHCIS</th></tr></thead><tbody>'
    +L.slice(0,300).map(r=>{const p=PRE[r._id],t=r.jh?['ซิงค์แล้ว','ng-ok']:p?(lbl[p.status]||[p.status,'ng-mu']):['ยังไม่ได้ตรวจ','ng-mu'];return '<tr><td>'+thDate(r.d)+'</td><td>'+E(r.hn)+'</td><td style="text-align:left">'+E(r.nm)+'</td><td style="text-align:left">'+ncdBadges(r)+'</td><td class="'+t[1]+'" style="text-align:left">'+t[0]+(p&&p.msg&&p.status!=='ok'?' <span class="ng-mu" style="font-weight:400">— '+E(p.msg)+'</span>':'')+'</td></tr>'}).join('')
    +'</tbody></table></div>':'<div class="ng-card ng-mu" style="text-align:center;padding:1.4rem">ยังไม่มีรายการที่คีย์แล้วในปีงบ '+fy+'</div>')}
+window.fsNcdSend=async function(one){if(ncdBusy)return;let L=ncdRecs().filter(r=>!r.jh&&PRE[r._id]&&PRE[r._id].status==='ok');
+  if(!L.length){toast('กดตรวจสอบกับ JHCIS ก่อน หรือไม่มีรายการที่พร้อม');return}if(one)L=L.slice(0,1);
+  if(!confirm('เขียนข้อมูลจริงลง JHCIS สูงสุด '+L.length+' ราย ?'))return;ncdBusy=true;ncdMsg='กำลังส่ง ...';ncdPage();let ok=0;const bad=[];
+  try{for(const x of L){const r=await fetch(jhBase()+'/ncd/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:[Object.assign({},x,{id:x._id})]})}),j=await r.json();
+      if(!r.ok)throw new Error(j.error||('HTTP '+r.status));const y=j.results[0];
+      if(y.ok){ok++;await rtdb.ref('feeSchedule/ncd/'+x._id+'/jh').set({visitno:y.visitno,t:Date.now()})}else bad.push(x.nm+': '+y.error);
+      if(one&&!y.ok)break}
+    ncdMsg='<span class="ng-ok">ส่งสำเร็จ '+ok+' ราย</span>'+(bad.length?'<br><span class="ng-no">ไม่ส่ง '+bad.length+' ราย<br>'+bad.map(E).join('<br>')+'</span>':'')}
+  catch(e){ncdMsg='<span class="ng-no">ส่งไม่ได้: '+E(e.message)+' (ส่งสำเร็จแล้ว '+ok+')</span>'}
+  ncdBusy=false;ncdPage()};
 window.fsNcdPre=async function(){const L=ncdRecs().filter(r=>!r.jh);if(!L.length){toast('ไม่มีรายการให้ตรวจสอบ');return}ncdBusy=true;ncdMsg='กำลังตรวจสอบกับ JHCIS ...';ncdPage();
   try{for(let i=0;i<L.length;i+=100){const ch=L.slice(i,i+100).map(r=>({id:r._id,hn:r.hn,d:r.d})),
       r=await fetch(jhBase()+'/ncd/precheck',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:ch})}),j=await r.json();
