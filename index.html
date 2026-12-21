@@ -6583,15 +6583,23 @@ window.fsNtTpl=function(){const L=ntScope();if(!L.length){toast('ไม่มี
   L.forEach(x=>out.push([q(x.pid),q(x.name),q(x.villno),'','','',''].join(',')));
   const b=new Blob(['\uFEFF'+out.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
   a.href=URL.createObjectURL(b);a.download='ncd_screen_form_'+today()+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+function ntDecode(buf){const u=new Uint8Array(buf);
+  if(u[0]===0xFF&&u[1]===0xFE)return new TextDecoder('utf-16le').decode(u);
+  if(u[0]===0xFE&&u[1]===0xFF)return new TextDecoder('utf-16be').decode(u);
+  if(u[0]===0x50&&u[1]===0x4B)throw new Error('ไฟล์นี้เป็น Excel (.xlsx) กรุณาเปิดแล้วบันทึกเป็น CSV (Save As → CSV) ก่อนนำเข้า');
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(u)}catch(e){return new TextDecoder('windows-874').decode(u)}}
+/* หาแถวหัวคอลัมน์ใน 5 แถวแรก (กันแถวชื่อเรื่อง) และจับคอลัมน์จากชื่อไทย/อังกฤษ */
+function ntHead(R){const rx={H:/^(hn|pid|idcard)\b|เลขบัตร|เลขประจำตัว/,D:/วันที่|date/,S:/sbp|ตัวบน|systolic/,L:/dbp|ตัวล่าง|diastolic/,B:/^bs\b|bslevel|น้ำตาล|sugar|glucose|fbs|dtx/};
+  for(let i=0;i<Math.min(5,R.length);i++){const h=R[i].map(x=>String(x).toLowerCase().replace(/^\uFEFF/,'').trim()),f=k=>h.findIndex(x=>rx[k].test(x)),o={r:i,H:f('H'),D:f('D'),S:f('S'),L:f('L'),B:f('B')};
+    if(o.H>=0&&o.D>=0&&(o.B>=0||(o.S>=0&&o.L>=0)))return o}return null}
 window.fsNtImp=function(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;if(!NTi){toast('กรุณาดึงกลุ่มเป้าหมายจาก JHCIS ก่อน');return}
   const rd=new FileReader();rd.onload=()=>{try{
-    const R=ntCsv(String(rd.result)),h=(R[0]||[]).map(x=>x.toLowerCase()),ix=re=>h.findIndex(x=>re.test(x)),
-      iH=ix(/^(hn|pid|idcard|เลขบัตร.*|เลขประจำตัว.*)$/),iD=ix(/วันที่|date/),iS=ix(/sbp|ตัวบน/),iL=ix(/dbp|ตัวล่าง/),iB=ix(/^bs$|bslevel|น้ำตาล|sugar|glucose/);
-    if(iH<0||iD<0||(iB<0&&(iS<0||iL<0))){ntImpMsg='<span style="color:#B3261E">หัวคอลัมน์ไม่ถูกต้อง ต้องมี HN, วันที่วัด และ SBP+DBP และ/หรือ BS (ใช้ปุ่ม "แบบฟอร์มจดค่า" เป็นแม่แบบ)</span>';ntShow2();return}
+    const R=ntCsv(ntDecode(rd.result)),hd=ntHead(R);
+    if(!hd){ntImpMsg='<span style="color:#B3261E">หัวคอลัมน์ไม่ถูกต้อง — ต้องมี HN, วันที่วัด และ SBP+DBP และ/หรือ BS · หัวที่อ่านได้จากไฟล์: <b>'+E((R[0]||[]).join(' | ').slice(0,200)||'(ไฟล์ว่าง)')+'</b> · ใช้ปุ่ม "แบบฟอร์มจดค่า" เป็นแม่แบบ และบันทึกเป็น CSV (UTF-8 หรือ CSV ปกติจาก Excel ได้)</span>';ntShow2();return}
     const by=new Map();NT.forEach(x=>{by.set(String(x.pid),x);if(x.idcard)by.set(String(x.idcard),x)});
-    let ok=0,err=[];R.slice(1).forEach((r,i)=>{const n=i+2,k=r[iH]||'',x=by.get(k);if(!x){err.push('แถว '+n+': ไม่พบ HN '+k);return}
-      const dt=ntParseDate(r[iD]);if(!dt){err.push('แถว '+n+': วันที่วัดไม่ถูกต้องหรือเป็นวันในอนาคต');return}
-      const sv=iS>=0?r[iS]:'',dv=iL>=0?r[iL]:'',bv=iB>=0?r[iB]:'';if(sv===''&&dv===''&&bv==='')return;
+    let ok=0,err=[];R.slice(hd.r+1).forEach((r,i)=>{const n=hd.r+i+2,k=(r[hd.H]||'').replace(/^'+/,'').trim(),x=by.get(k);if(!k)return;if(!x){err.push('แถว '+n+': ไม่พบ HN '+k);return}
+      const dt=ntParseDate(r[hd.D]);if(!dt){err.push('แถว '+n+': วันที่วัดไม่ถูกต้องหรือเป็นวันในอนาคต');return}
+      const sv=hd.S>=0?r[hd.S]||'':'',dv=hd.L>=0?r[hd.L]||'':'',bv=hd.B>=0?r[hd.B]||'':'';if(sv===''&&dv===''&&bv==='')return;
       let a=null,b=null,c=null;
       if(sv!==''||dv!==''){a=+sv;b=+dv;if(!(a>=50&&a<=300&&b>=30&&b<=200&&b<a)){err.push('แถว '+n+': ความดัน '+sv+'/'+dv+' ไม่ถูกต้อง');return}}
       if(bv!==''){c=+bv;if(!(c>=20&&c<=600)){err.push('แถว '+n+': น้ำตาล '+bv+' ไม่ถูกต้อง');return}}
@@ -6600,7 +6608,7 @@ window.fsNtImp=function(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)
     ntSave();ntShow2();
     if(NQ.length&&$('fs-sbp')&&!$('fs-sbp').value&&!$('fs-bs').value&&!$('fs-smk').value&&!$('fs-alc').value)renderForm()
   }catch(e){ntImpMsg='<span style="color:#B3261E">อ่านไฟล์ไม่ได้: '+E(e.message)+'</span>';ntShow2()}};
-  rd.readAsText(f,'utf-8')};
+  rd.readAsArrayBuffer(f)};
 window.fsNtPick=function(){const e=$('nt-file');if(e)e.click()};
 function ntShow2(){const e=$('nt-imp');if(e)e.innerHTML=ntImpMsg;ntShow()}
 function nqStart(list){if(!list.length){toast(ntMode==='village'&&!ntV?'กรุณาเลือกหมู่บ้านก่อน':ntMode==='sel'?'กรุณาติ๊กเลือกรายชื่อในตารางก่อน':'ไม่มีรายชื่อที่ต้องคีย์');return}
