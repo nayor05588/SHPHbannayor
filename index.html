@@ -6304,6 +6304,7 @@ function ncdForm(r){const n=(id,lb,mn,mx,st,v)=>'<label>'+lb+'<input type="numbe
  +n('fs-wt','น้ำหนัก (กก.)',20,300,0.1,r.wt)+n('fs-ht','ส่วนสูง (ซม.)',100,250,0.1,r.ht)+n('fs-wc','รอบเอว (ซม.)',40,200,0.1,r.wc)
  +n('fs-bs','ผลน้ำตาลในเลือด BSLEVEL (mg/dL)',20,600,1,r.bs)
  +sl('fs-bst','วิธีตรวจน้ำตาล BSTEST',NCD_BST,r.bst||'3')
+ +'<div class="wide"><button type="button" class="fs-btn ln sm" onclick="fsNcdNo()" title="กดหลังถามผู้รับบริการแล้วว่าไม่สูบ ไม่ดื่ม และไม่มีญาติสายตรงเป็นเบาหวาน/ความดันสูง"><i class="fa-solid fa-check-double"></i> ผู้รับบริการตอบ: ไม่สูบ · ไม่ดื่ม · ไม่มีญาติเป็น DM/HT</button></div>'
  +sl('fs-smk','การสูบบุหรี่ SMOKE',NCD_SMK,r.smk)+sl('fs-alc','การดื่มแอลกอฮอล์ ALCOHOL',NCD_ALC,r.alc)
  +sl('fs-dmf','ญาติสายตรงเป็นเบาหวาน DMFAMILY',NCD_FAM,r.dmf)+sl('fs-htf','ญาติสายตรงเป็นความดันสูง HTFAMILY',NCD_FAM,r.htf)
  +'<div class="wide" style="font-weight:700;color:#1F6FEB;margin-top:.4rem"><i class="fa-solid fa-brain"></i> คัดกรองโรคซึมเศร้า (2Q / 9Q) <small style="font-weight:400;color:#6B7A90">เว้นว่างทั้ง 3 ข้อ = ไม่ได้คัดกรอง</small></div>'
@@ -6312,6 +6313,7 @@ function ncdForm(r){const n=(id,lb,mn,mx,st,v)=>'<label>'+lb+'<input type="numbe
  +qs('fs-q3','ข้อ 3: ใน 1 เดือนที่ผ่านมา รวมวันนี้ รู้สึกทุกข์ใจจนไม่อยากมีชีวิตอยู่หรือไม่',r.q3)
  +n('fs-q9','คะแนน 9Q รวม (0-27) · ทำเมื่อ 2Q ตอบ "มี"',0,27,1,r.q9)
  +'<div class="wide"><div class="fs-info" id="fs-ncdres" style="margin:.2rem 0 0"></div></div>'}
+window.fsNcdNo=function(){[['fs-smk','1'],['fs-alc','1'],['fs-dmf','2'],['fs-htf','2']].forEach(a=>{const e=$(a[0]);if(e)e.value=a[1]})};
 window.fsNcd=function(){const e=$('fs-ncdres');if(!e)return;const h=ncdHt(+$('fs-sbp').value,+$('fs-dbp').value),m=ncdDm(+$('fs-bs').value),bm=ncdBmi(+$('fs-wt').value,+$('fs-ht').value),q3=$('fs-q3').value,dp=depRes($('fs-q1').value,$('fs-q2').value,q3);e.innerHTML='<span>ผลประเมินความดัน <b>'+(h||'-')+'</b></span><span>ผลประเมินน้ำตาล <b>'+(m||'-')+'</b></span><span>BMI <b>'+(bm||'-')+'</b></span><span>ซึมเศร้า 2Q <b>'+(dp==='?'?'ตอบไม่ครบ':dp||'-')+'</b></span>'+(dp==='เสี่ยง'?'<span style="color:#B3261E"><b>ต้องทำ 9Q ต่อ</b></span>':'')+(q3==='1'?'<span style="color:#B3261E"><b>ตอบว่าไม่อยากมีชีวิตอยู่ — แจ้งแพทย์/ผู้รับผิดชอบทันที</b></span>':'')};
 function fsPv(){
   const e=$('fs-pv');if(!e)return;const it=BY[tab];let m=it.rate;
@@ -6506,18 +6508,19 @@ window.fsRkPrint=function(k){
   w.document.close()};
 /* ---- NCD Screen: ดึงกลุ่มเป้าหมายจาก JHCIS (อายุ>=35, ยังไม่คัดกรองในปีงบ) + คิวคีย์อัตโนมัติ ----
    รายชื่อเก็บในหน่วยความจำของเครื่องที่เปิดหน้านี้เท่านั้น (ไม่ส่งขึ้น Firebase) ส่วนผลคัดกรองที่คีย์จะบันทึกที่ feeSchedule/ncd */
-let NT=[],NTi=null,ntMsg='',ntV='',ntMode='all',ntSel=new Set(),NQ=[],nqi=0,ntView='todo';
+let NT=[],NTi=null,ntMsg='',ntV='',ntMode='all',ntSel=new Set(),NQ=[],nqi=0,ntView='todo',ntNoVal=false,ntImpMsg='';
+const ntMiss=x=>x.sbp==null||x.bs==null;
 const NTK=new Set(),NTKEY='fsNcdTargets_v1';
 /* คงรายชื่อกลุ่มเป้าหมาย/ขอบเขตที่เลือก/ตำแหน่งคิว ไว้ในเบราว์เซอร์เครื่องนี้ (รีเฟรชหน้าแล้วไม่หาย) — ไม่ส่งขึ้น Firebase เพราะมีเลขบัตรประชาชน */
-function ntSave(){try{localStorage.setItem(NTKEY,JSON.stringify({NT:NT,NTi:NTi,mode:ntMode,v:ntV,sel:[...ntSel],q:NQ.map(x=>String(x.pid)),qi:nqi,view:ntView}))}catch(e){}}
+function ntSave(){try{localStorage.setItem(NTKEY,JSON.stringify({NT:NT,NTi:NTi,mode:ntMode,v:ntV,sel:[...ntSel],q:NQ.map(x=>String(x.pid)),qi:nqi,view:ntView,nv:ntNoVal}))}catch(e){}}
 function ntLoad(){try{const v=JSON.parse(localStorage.getItem(NTKEY)||'null');if(!v||!Array.isArray(v.NT)||!v.NTi)return;
-  NT=v.NT;NTi=v.NTi;ntMode=v.mode||'all';ntV=v.v||'';ntSel=new Set(v.sel||[]);ntView=v.view||'todo';
+  NT=v.NT;NTi=v.NTi;ntMode=v.mode||'all';ntV=v.v||'';ntSel=new Set(v.sel||[]);ntView=v.view||'todo';ntNoVal=!!v.nv;
   const m=new Map(NT.map(x=>[String(x.pid),x]));NQ=(v.q||[]).map(k=>m.get(k)).filter(Boolean);nqi=NQ.length?Math.min(v.qi||0,NQ.length-1):0}catch(e){}}
 const ntKeyed=()=>{const f=(NTi&&NTi.fy)||fy,K=new Set(rows('ncd').filter(r=>fyOf(r.d)===f).map(r=>String(r.hn||'').toLowerCase()));NTK.forEach(k=>K.add(k));return K};
 const ntDone=(x,K)=>K.has(String(x.idcard||'').toLowerCase())||K.has(String(x.pid).toLowerCase());
 const ntRemain=()=>{const K=ntKeyed();return NT.filter(x=>!ntDone(x,K))};
 /* ขอบเขตคิว: all = ทั้งหมด · village = รายหมู่บ้าน · sel = รายบุคคล (ที่ติ๊กเลือก) */
-function ntScope(){const rem=ntRemain();return ntMode==='village'?(ntV?rem.filter(x=>x.villno===ntV):[]):ntMode==='sel'?rem.filter(x=>ntSel.has(String(x.pid))):rem}
+function ntScope(){const rem=ntRemain().filter(x=>!ntNoVal||ntMiss(x));return ntMode==='village'?(ntV?rem.filter(x=>x.villno===ntV):[]):ntMode==='sel'?rem.filter(x=>ntSel.has(String(x.pid))):rem}
 function ntCnt(){return ntScope().length}
 function ntSync(){const e=$('nt-cs');if(e)e.textContent=ntCnt();['all','village','sel'].forEach(m=>{const r=$('nt-m-'+m);if(r)r.checked=ntMode===m});
   const g=$('nt-go');if(g)g.innerHTML='<i class="fa-solid fa-forward"></i> เริ่มคิวคีย์อัตโนมัติ ('+ntCnt()+' คน)';ntSave()}
@@ -6525,7 +6528,7 @@ function ntTodo(){
   if(ntMsg)return '<p style="font-size:.85rem">'+ntMsg+'</p>';
   if(!NTi)return '<p style="font-size:.85rem;color:#4B6283">ยังไม่ได้ดึงรายชื่อ — เปิดโปรแกรมตัวกลาง jhcis_bridge.py แล้วกด "ดึงกลุ่มเป้าหมายจาก JHCIS" (เงื่อนไข: อายุ ≥ 35 ปี ณ 1 ต.ค., typelive 1/3, ตัดผู้เสียชีวิตและผู้ป่วย HT/DM, ยังไม่มีการคัดกรองในปีงบที่เลือก)</p>';
   const rem=ntRemain(),vs=[...new Set(NT.map(x=>x.villno))].sort((a,b)=>a-b),
-    list=ntMode==='village'&&ntV?rem.filter(x=>x.villno===ntV):rem,shown=list.slice(0,200),
+    list=(ntMode==='village'&&ntV?rem.filter(x=>x.villno===ntV):rem).filter(x=>!ntNoVal||ntMiss(x)),shown=list.slice(0,200),
     cV=ntV?rem.filter(x=>x.villno===ntV).length:0,cS=rem.filter(x=>ntSel.has(String(x.pid))).length;
   const rd=(m,lb)=>'<label style="display:flex;align-items:center;gap:.35rem"><input type="radio" name="nt-m" id="nt-m-'+m+'" '+(ntMode===m?'checked ':'')+'onchange="fsNtMode(\''+m+'\')"> '+lb+'</label>';
   return '<p class="fs-info"><span>ปีงบ <b>'+NTi.fy+'</b> · ดึงเมื่อ '+E(NTi.at)+'</span><span>กลุ่มเป้าหมายทั้งหมด <b>'+F(NTi.target)+'</b> คน</span><span>JHCIS ยังไม่คัดกรอง <b>'+F(NTi.remain)+'</b> คน</span><span>คีย์ Fee Schedule แล้ว <b>'+(NT.length-rem.length)+'</b> คน</span><span>เหลือต้องคีย์ <b>'+rem.length+'</b> คน</span></p>'
@@ -6533,6 +6536,7 @@ function ntTodo(){
    +rd('all','ทั้งหมด ('+rem.length+' คน)')
    +'<span style="display:flex;align-items:center;gap:.35rem">'+rd('village','รายหมู่บ้าน')+'<select id="nt-v" onchange="fsNtV(this.value)"><option value="">เลือกหมู่</option>'+vs.map(v=>'<option value="'+E(v)+'"'+(ntV===v?' selected':'')+'>หมู่ '+E(v)+' ('+rem.filter(x=>x.villno===v).length+' คน)</option>').join('')+'</select></span>'
    +rd('sel','รายบุคคล (ติ๊กเลือกในตาราง)')
+   +'<label style="display:flex;align-items:center;gap:.35rem"><input type="checkbox" '+(ntNoVal?'checked ':'')+'onchange="fsNtNv(this.checked)"> เฉพาะคนที่ยังไม่มีค่าความดัน/น้ำตาลล่าสุด ('+rem.filter(ntMiss).length+' คน)</label>'
    +'<span>ขอบเขตที่เลือก <b id="nt-cs">'+ntCnt()+'</b> คน</span>'
    +'<button type="button" class="fs-btn ln sm" onclick="fsNtAll(true)">เลือกทั้งหมดที่แสดง</button><button type="button" class="fs-btn ln sm" onclick="fsNtAll(false)">ล้างที่เลือก</button></div>'
    +'<div class="fs-tw" style="max-height:20rem;overflow:auto"><table class="fs-tb"><thead><tr><th></th><th>HN</th><th>ชื่อ-สกุล</th><th class="num">อายุ</th><th>หมู่</th><th></th></tr></thead><tbody>'
@@ -6551,10 +6555,11 @@ function ntDoneHtml(){const L=ntDoneList();
 function ntHtml(){if(ntMsg||!NTi)return ntTodo();
   const nt=ntRemain().length,nd=ntDoneList().length,tb=(v,lb,n)=>'<button type="button" class="fs-btn'+(ntView===v?'':' ln')+' sm" onclick="fsNtView(\''+v+'\')">'+lb+' ('+n+')</button>';
   return '<div class="fs-actions" style="justify-content:flex-start;margin:0 0 .6rem">'+tb('todo','<i class="fa-solid fa-list"></i> ยังไม่คีย์',nt)+tb('done','<i class="fa-solid fa-circle-check"></i> คีย์แล้ว',nd)+'</div>'+(ntView==='done'?ntDoneHtml():ntTodo())}
+window.fsNtNv=function(v){ntNoVal=v;ntShow()};
 window.fsNtView=function(v){ntView=v;ntShow()};
 window.fsNtClr=function(){if(!confirm('ล้างรายชื่อกลุ่มเป้าหมายที่เก็บไว้ในเครื่องนี้ (ไม่ลบข้อมูลที่คีย์แล้ว) หรือไม่?'))return;
   NT=[];NTi=null;ntMode='all';ntV='';ntSel=new Set();NQ=[];nqi=0;ntView='todo';NTK.clear();try{localStorage.removeItem(NTKEY)}catch(e){}renderForm();renderList()};
-function ntPanel(){return '<section class="fs-panel"><div class="fs-ph"><i class="fa-solid fa-users"></i> กลุ่มเป้าหมายจาก JHCIS <small>อายุ ≥ 35 ปี ยังไม่คัดกรองในปีงบ · คีย์อัตโนมัติได้ทั้งหมด / รายหมู่บ้าน / รายบุคคล</small></div><div class="fs-actions" style="justify-content:flex-start;margin:0 0 .6rem"><button type="button" class="fs-btn ln" onclick="fsNt()"><i class="fa-solid fa-download"></i> ดึงกลุ่มเป้าหมายจาก JHCIS</button><button type="button" class="fs-btn ln sm" onclick="fsNtClr()" title="ล้างรายชื่อที่เก็บไว้ในเครื่องนี้">ล้างรายชื่อ</button><button type="button" class="fs-btn" id="nt-go" onclick="fsNq()"><i class="fa-solid fa-forward"></i> เริ่มคิวคีย์อัตโนมัติ ('+(NTi?ntCnt():0)+' คน)</button></div><div id="fs-nt">'+ntHtml()+'</div></section>'}
+function ntPanel(){return '<section class="fs-panel"><div class="fs-ph"><i class="fa-solid fa-users"></i> กลุ่มเป้าหมายจาก JHCIS <small>อายุ ≥ 35 ปี ยังไม่คัดกรองในปีงบ · คีย์อัตโนมัติได้ทั้งหมด / รายหมู่บ้าน / รายบุคคล</small></div><div class="fs-actions" style="justify-content:flex-start;margin:0 0 .6rem"><button type="button" class="fs-btn ln" onclick="fsNt()"><i class="fa-solid fa-download"></i> ดึงกลุ่มเป้าหมายจาก JHCIS</button><button type="button" class="fs-btn ln sm" onclick="fsNtClr()" title="ล้างรายชื่อที่เก็บไว้ในเครื่องนี้">ล้างรายชื่อ</button><button type="button" class="fs-btn ln sm" onclick="fsNtTpl()" title="ไฟล์สำหรับจดค่าที่วัดจริง ตามขอบเขตที่เลือก"><i class="fa-solid fa-file-arrow-down"></i> แบบฟอร์มจดค่า (CSV)</button><button type="button" class="fs-btn ln sm" onclick="fsNtPick()" title="นำเข้าค่าความดัน/น้ำตาลที่วัดจริงพร้อมวันที่วัด"><i class="fa-solid fa-file-arrow-up"></i> นำเข้าค่าที่วัดจริง (CSV)</button><input type="file" id="nt-file" accept=".csv,.txt" style="display:none" onchange="fsNtImp(this)"><button type="button" class="fs-btn" id="nt-go" onclick="fsNq()"><i class="fa-solid fa-forward"></i> เริ่มคิวคีย์อัตโนมัติ ('+(NTi?ntCnt():0)+' คน)</button></div><div id="nt-imp" style="font-size:.82rem;margin:0 0 .5rem">'+ntImpMsg+'</div><div id="fs-nt">'+ntHtml()+'</div></section>'}
 function ntShow(){const e=$('fs-nt');if(e)e.innerHTML=ntHtml();ntSync()}
 window.fsNtMode=function(m){ntMode=m;ntSync()};
 window.fsNtV=function(v){ntV=v;if(v)ntMode='village';ntShow()};
@@ -6566,6 +6571,38 @@ window.fsNt=async function(){ntMsg='กำลังดึงข้อมูล�
     NT=j.rows;NTi={fy:j.fy,target:j.target,remain:j.remain,at:new Date().toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};ntMsg='';ntV='';ntMode='all';ntSel=new Set()}
   catch(e){ntMsg='<span style="color:#B3261E">ดึงข้อมูลไม่ได้: '+E(e.message)+' (ตรวจว่าเปิด jhcis_bridge.py รุ่นล่าสุดและตั้ง --origin ถูกต้อง)</span>'}
   ntShow()};
+/* ---- แบบฟอร์มจดค่า / นำเข้าค่าที่เจ้าหน้าที่วัดจริง (CSV: HN, วันที่วัด, SBP, DBP, BS) ---- */
+function ntParseDate(t){t=String(t||'').trim();let m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/),y,mo,d;
+  if(m){y=+m[1];mo=+m[2];d=+m[3]}else{m=t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(!m)return '';d=+m[1];mo=+m[2];y=+m[3]}
+  if(y>2400)y-=543;const dt=new Date(y,mo-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return '';
+  const iso=y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');return iso>today()?'':iso}
+function ntCsv(t){t=t.replace(/^\uFEFF/,'');const f=t.split(/\r?\n/)[0]||'',sep=f.indexOf('\t')>=0&&f.indexOf(',')<0?'\t':(f.split(';').length>f.split(',').length?';':',');
+  return t.split(/\r?\n/).filter(l=>l.trim()).map(l=>{const o=[];let c='',q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===sep&&!q){o.push(c);c=''}else c+=ch}o.push(c);return o.map(x=>x.trim())})}
+window.fsNtTpl=function(){const L=ntScope();if(!L.length){toast('ไม่มีรายชื่อในขอบเขตที่เลือก');return}
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',out=['HN,ชื่อ-สกุล,หมู่,วันที่วัด (ว/ด/ค.ศ. เช่น 15/12/2026),SBP,DBP,BS']
+  L.forEach(x=>out.push([q(x.pid),q(x.name),q(x.villno),'','','',''].join(',')));
+  const b=new Blob(['\uFEFF'+out.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='ncd_screen_form_'+today()+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+window.fsNtImp=function(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;if(!NTi){toast('กรุณาดึงกลุ่มเป้าหมายจาก JHCIS ก่อน');return}
+  const rd=new FileReader();rd.onload=()=>{try{
+    const R=ntCsv(String(rd.result)),h=(R[0]||[]).map(x=>x.toLowerCase()),ix=re=>h.findIndex(x=>re.test(x)),
+      iH=ix(/^(hn|pid|idcard|เลขบัตร.*|เลขประจำตัว.*)$/),iD=ix(/วันที่|date/),iS=ix(/sbp|ตัวบน/),iL=ix(/dbp|ตัวล่าง/),iB=ix(/^bs$|bslevel|น้ำตาล|sugar|glucose/);
+    if(iH<0||iD<0||(iB<0&&(iS<0||iL<0))){ntImpMsg='<span style="color:#B3261E">หัวคอลัมน์ไม่ถูกต้อง ต้องมี HN, วันที่วัด และ SBP+DBP และ/หรือ BS (ใช้ปุ่ม "แบบฟอร์มจดค่า" เป็นแม่แบบ)</span>';ntShow2();return}
+    const by=new Map();NT.forEach(x=>{by.set(String(x.pid),x);if(x.idcard)by.set(String(x.idcard),x)});
+    let ok=0,err=[];R.slice(1).forEach((r,i)=>{const n=i+2,k=r[iH]||'',x=by.get(k);if(!x){err.push('แถว '+n+': ไม่พบ HN '+k);return}
+      const dt=ntParseDate(r[iD]);if(!dt){err.push('แถว '+n+': วันที่วัดไม่ถูกต้องหรือเป็นวันในอนาคต');return}
+      const sv=iS>=0?r[iS]:'',dv=iL>=0?r[iL]:'',bv=iB>=0?r[iB]:'';if(sv===''&&dv===''&&bv==='')return;
+      let a=null,b=null,c=null;
+      if(sv!==''||dv!==''){a=+sv;b=+dv;if(!(a>=50&&a<=300&&b>=30&&b<=200&&b<a)){err.push('แถว '+n+': ความดัน '+sv+'/'+dv+' ไม่ถูกต้อง');return}}
+      if(bv!==''){c=+bv;if(!(c>=20&&c<=600)){err.push('แถว '+n+': น้ำตาล '+bv+' ไม่ถูกต้อง');return}}
+      if(a!=null){x.sbp=a;x.dbp=b;x.bp_d=dt}if(c!=null){x.bs=Math.round(c);x.bs_d=dt}ok++});
+    ntImpMsg='<span style="color:#1A7F37">นำเข้าค่าที่วัดจริงสำเร็จ <b>'+ok+'</b> คน</span>'+(err.length?' · <span style="color:#B3261E">ข้าม '+err.length+' แถว: '+E(err.slice(0,5).join(' | '))+(err.length>5?' …':'')+'</span>':'')+' — ค่าจะถูกเติมในฟอร์มเมื่อวันที่วัดตรงกับวันที่รับบริการ (หรือกดปุ่ม "ใช้ค่านี้พร้อมวันที่วัดจริง")';
+    ntSave();ntShow2();
+    if(NQ.length&&$('fs-sbp')&&!$('fs-sbp').value&&!$('fs-bs').value&&!$('fs-smk').value&&!$('fs-alc').value)renderForm()
+  }catch(e){ntImpMsg='<span style="color:#B3261E">อ่านไฟล์ไม่ได้: '+E(e.message)+'</span>';ntShow2()}};
+  rd.readAsText(f,'utf-8')};
+window.fsNtPick=function(){const e=$('nt-file');if(e)e.click()};
+function ntShow2(){const e=$('nt-imp');if(e)e.innerHTML=ntImpMsg;ntShow()}
 function nqStart(list){if(!list.length){toast(ntMode==='village'&&!ntV?'กรุณาเลือกหมู่บ้านก่อน':ntMode==='sel'?'กรุณาติ๊กเลือกรายชื่อในตารางก่อน':'ไม่มีรายชื่อที่ต้องคีย์');return}
   NQ=list;nqi=0;ntSave();edit=null;renderForm();const f=$('fs-form');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});const h=$('fs-sbp');if(h)h.focus()}
 window.fsNq=function(){if(!NTi){toast('กรุณาดึงกลุ่มเป้าหมายจาก JHCIS ก่อน');return}nqStart(ntScope())};
