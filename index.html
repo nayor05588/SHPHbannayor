@@ -6579,6 +6579,7 @@ function ncdTodoHtml(){const has=!!NTi,rem=has?ncdTodo():[],pool=has?ncdPool():[
    +'<label style="max-width:13rem">วิธีตรวจน้ำตาล (BSTEST)<select onchange="fsNcdSet2(\'bst\',this.value)">'+sel('bst',NCD_BST)+'</select></label></div>'
    +'<div class="ng-row" style="margin-top:.6rem;align-items:center"><span style="font-size:.82rem;color:#4B6283"><b>หลังสอบถามผู้รับบริการแล้ว</b> ใช้กับแถวที่ติ๊ก:</span>'
    +'<button type="button" class="fs-btn ln sm" onclick="fsNgBulk(\'life\')">ไม่สูบ · ไม่ดื่ม · ไม่มีญาติ DM/HT</button><button type="button" class="fs-btn ln sm" onclick="fsNgBulk(\'q0\')">2Q ตอบ ไม่มี ทั้ง 3 ข้อ</button>'
+   +'<button type="button" class="fs-btn ln sm" onclick="fsNgVital()" title="เติมเฉพาะช่องว่าง"><i class="fa-solid fa-wand-magic-sparkles"></i> กรอกอัตโนมัติ: ชีพจร 80 · หายใจ 20 · อุณหภูมิ 36.8</button>'
    +'<button type="button" class="fs-btn ln sm" onclick="fsNgDrop()"><i class="fa-solid fa-trash"></i> เอาแถวที่ติ๊กออกจากชุด</button></div></div>';
   return pull+batch+set+ncdGridHtml()+'<div class="ng-foot" id="ng-foot"></div>'}
 function ncdNameCell(r,i){const f=r.ref||{};let ref='';
@@ -6612,6 +6613,9 @@ window.fsNgClear=function(){if(!G.length)return;if(!confirm('ล้างทั�
 window.fsNcdSet=function(k,v){NS[k]=v;ncdSaveSoon();ncdPage()};
 window.fsNcdSet2=function(k,v){NS[k]=v;ncdSaveSoon()};
 window.fsNcdDate=function(v){NS.d=v||today();G.forEach(ncdApplyRef);ncdGridRefresh();ncdSaveSoon()};
+window.fsNgVital=function(){let S=G.filter(r=>r.sel);if(!S.length)S=G;if(!S.length){toast('ยังไม่มีรายชื่อในชุด');return}
+  if(!confirm('เติม ชีพจร 80 · หายใจ 20 · อุณหภูมิ 36.8 ในช่องที่ว่างของ '+S.length+' คน\nใช้เฉพาะผู้ที่วัดแล้วได้ค่าตามนี้ ยืนยันหรือไม่?'))return;
+  S.forEach(r=>{[['pr','80'],['rr','20'],['temp','36.8']].forEach(a=>{if(r.v[a[0]]===undefined||r.v[a[0]]==='')r.v[a[0]]=a[1]})});ncdGridRefresh();ncdSaveSoon();toast('กรอกอัตโนมัติแล้ว '+S.length+' คน')};
 window.fsNcdLoad=function(){if(!NTi){toast('กรุณาดึงกลุ่มเป้าหมายจาก JHCIS ก่อน');return}
   if(NS.scope==='village'&&!NS.village){toast('กรุณาเลือกหมู่บ้านก่อน');return}
   const L=ncdPool().slice(0,NS.size);if(!L.length){toast('ไม่มีรายชื่อที่ต้องคีย์ในขอบเขตนี้');return}
