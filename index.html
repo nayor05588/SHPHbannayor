@@ -6532,6 +6532,7 @@ function ntTodo(){
     cV=ntV?rem.filter(x=>x.villno===ntV).length:0,cS=rem.filter(x=>ntSel.has(String(x.pid))).length;
   const rd=(m,lb)=>'<label style="display:flex;align-items:center;gap:.35rem"><input type="radio" name="nt-m" id="nt-m-'+m+'" '+(ntMode===m?'checked ':'')+'onchange="fsNtMode(\''+m+'\')"> '+lb+'</label>';
   return '<p class="fs-info"><span>ปีงบ <b>'+NTi.fy+'</b> · ดึงเมื่อ '+E(NTi.at)+'</span><span>กลุ่มเป้าหมายทั้งหมด <b>'+F(NTi.target)+'</b> คน</span><span>JHCIS ยังไม่คัดกรอง <b>'+F(NTi.remain)+'</b> คน</span><span>คีย์ Fee Schedule แล้ว <b>'+(NT.length-rem.length)+'</b> คน</span><span>เหลือต้องคีย์ <b>'+rem.length+'</b> คน</span></p>'
+   +'<p style="font-size:.8rem;color:#4B6283;margin:.2rem 0 .5rem">ดึงจาก JHCIS ได้: น้ำหนัก <b>'+NT.filter(x=>x.wt!=null).length+'</b> · ส่วนสูง <b>'+NT.filter(x=>x.ht!=null).length+'</b> · รอบเอว <b>'+NT.filter(x=>x.wc!=null).length+'</b> · ความดัน <b>'+NT.filter(x=>x.sbp!=null).length+'</b> · น้ำตาล <b>'+NT.filter(x=>x.bs!=null).length+'</b> จาก '+NT.length+' คน'+((NTi.notes||[]).length?'<br><span style="color:#B45309">'+NTi.notes.map(E).join('<br>')+'</span>':'')+'</p>'
    +'<div class="fs-actions" style="justify-content:flex-start;flex-wrap:wrap;gap:.9rem;margin:0 0 .6rem"><b>เลือกขอบเขตคีย์อัตโนมัติ:</b>'
    +rd('all','ทั้งหมด ('+rem.length+' คน)')
    +'<span style="display:flex;align-items:center;gap:.35rem">'+rd('village','รายหมู่บ้าน')+'<select id="nt-v" onchange="fsNtV(this.value)"><option value="">เลือกหมู่</option>'+vs.map(v=>'<option value="'+E(v)+'"'+(ntV===v?' selected':'')+'>หมู่ '+E(v)+' ('+rem.filter(x=>x.villno===v).length+' คน)</option>').join('')+'</select></span>'
@@ -6568,7 +6569,7 @@ window.fsNtAll=function(on){const rem=ntRemain(),list=ntMode==='village'&&ntV?re
   if(on){list.forEach(x=>ntSel.add(String(x.pid)));ntMode='sel'}else ntSel.clear();ntShow()};
 window.fsNt=async function(){ntMsg='กำลังดึงข้อมูลจาก JHCIS ...';ntShow();
   try{const r=await fetch(jhBase()+'/ncd/targets?fy='+fy,{cache:'no-store'}),j=await r.json();if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
-    NT=j.rows;NTi={fy:j.fy,target:j.target,remain:j.remain,at:new Date().toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};ntMsg='';ntV='';ntMode='all';ntSel=new Set()}
+    NT=j.rows;NTi={fy:j.fy,target:j.target,remain:j.remain,notes:j.notes||[],at:new Date().toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};ntMsg='';ntV='';ntMode='all';ntSel=new Set()}
   catch(e){ntMsg='<span style="color:#B3261E">ดึงข้อมูลไม่ได้: '+E(e.message)+' (ตรวจว่าเปิด jhcis_bridge.py รุ่นล่าสุดและตั้ง --origin ถูกต้อง)</span>'}
   ntShow()};
 /* ---- แบบฟอร์มจดค่า / นำเข้าค่าที่เจ้าหน้าที่วัดจริง (CSV: HN, วันที่วัด, SBP, DBP, BS) ---- */
