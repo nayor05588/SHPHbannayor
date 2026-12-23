@@ -6325,7 +6325,7 @@ function renderList(){
    +'<div class="fs-tile g"><i class="fa-solid fa-sack-dollar"></i><div><small>เป็นเงิน'+(mon?' เดือน '+MN[mon-1]:'ที่เลือก')+'</small><b>'+F(mAll)+'</b><em>บาท</em></div></div>'
    +'<div class="fs-tile v"><i class="fa-solid fa-coins"></i><div><small>เป็นเงินสะสมทั้งปีงบ '+fy+'</small><b>'+F(cumFY)+'</b><em>บาท</em></div></div></section>'
    +'<div class="fs-tw"><table class="fs-tb"><thead><tr><th>วันที่</th><th>HN / เลขบัตร</th><th>ชื่อ-สกุล</th><th class="num">อายุ</th><th>รายละเอียด</th><th class="num">จำนวน</th><th class="num">เป็นเงิน (บาท)</th><th>ผู้ให้บริการ</th><th>บันทึกโดย</th><th></th></tr></thead><tbody>'
-   +(rs.length?rs.map(r=>{const can=adm||r.by===mine;return '<tr><td>'+thDate(r.d)+'</td><td>'+E(r.hn)+'</td><td>'+E(r.nm)+(r.note?'<small style="display:block;color:#6B7F9C">'+E(r.note)+'</small>':'')+'</td><td class="num">'+E(r.age!=null?r.age:'')+'</td><td>'+det(r)+'</td><td class="num">'+qtyLbl(r)+'</td><td class="num"><b>'+F(money(r))+'</b></td><td>'+E(r.who)+'</td><td>'+E(r.by)+'</td><td style="white-space:nowrap">'+(can?'<button type="button" class="fs-btn ln sm" onclick="fsEdit(\''+r._id+'\')"><i class="fa-solid fa-pen-to-square"></i> แก้ไข</button> <button type="button" class="fs-btn dg sm" onclick="fsDel(\''+r._id+'\')"><i class="fa-solid fa-trash"></i> ลบ</button>':'')+'</td></tr>'}).join(''):'<tr><td colspan="10" class="fs-empty"><i class="fa-regular fa-folder-open"></i> ยังไม่มีข้อมูลในช่วงที่เลือก</td></tr>')
+   +(rs.length?rs.map(r=>{const can=adm||r.by===mine;return '<tr><td>'+thDate(r.d)+'</td><td>'+E(r.hn)+'</td><td>'+E(r.nm)+(r.note?'<small style="display:block;color:#6B7F9C">'+E(r.note)+'</small>':'')+'</td><td class="num">'+E(r.age!=null?r.age:'')+'</td><td>'+det(r)+'</td><td class="num">'+qtyLbl(r)+'</td><td class="num"><b>'+F(money(r))+'</b></td><td>'+E(r.who)+'</td><td>'+E(r.by)+'</td><td style="white-space:nowrap">'+qmBtn(tab,r)+(can?'<button type="button" class="fs-btn ln sm" onclick="fsEdit(\''+r._id+'\')"><i class="fa-solid fa-pen-to-square"></i> แก้ไข</button> <button type="button" class="fs-btn dg sm" onclick="fsDel(\''+r._id+'\')"><i class="fa-solid fa-trash"></i> ลบ</button>':'')+'</td></tr>'}).join(''):'<tr><td colspan="10" class="fs-empty"><i class="fa-regular fa-folder-open"></i> ยังไม่มีข้อมูลในช่วงที่เลือก</td></tr>')
    +'</tbody></table></div>';
 }
 async function save(){
@@ -6357,7 +6357,7 @@ async function save(){
   try{
     const ref=rtdb.ref('feeSchedule/'+tab);
     const id=eid||ref.push().key;
-    if(eid){const o=(D[tab]||{})[eid]||{};if(o.by)rec.by=o.by;if(o.jh)rec.jh=o.jh;rec.t=o.t||rec.t;rec.edt=Date.now();rec.eby=me();}
+    if(eid){const o=(D[tab]||{})[eid]||{};if(o.by)rec.by=o.by;if(o.jh)rec.jh=o.jh;if(o.qm)rec.qm=o.qm;rec.t=o.t||rec.t;rec.edt=Date.now();rec.eby=me();}
     await ref.child(id).set(rec);
     fsLast.d=d;fsLast.who=who;edit=null;
     renderForm();renderList();
@@ -6632,7 +6632,7 @@ function ncdRec(r,d){const N=k=>{const x=ncdN(r,k);return isNaN(x)?null:x},v=r.v
   ['pr','rr','temp'].forEach(k=>{if(N(k)!=null)rec[k]=N(k)});
   if(r.age!=null)rec.age=+r.age;if(N('sbp2')!=null){rec.sbp2=N('sbp2');rec.dbp2=N('dbp2')}
   const Q=[v.q1,v.q2,v.q3];if(Q.every(x=>x!==undefined&&x!=='')){rec.q1=v.q1;rec.q2=v.q2;rec.q3=v.q3;rec.dep=Q.indexOf('1')>=0?'เสี่ยง':'ปกติ';if(rec.dep==='เสี่ยง')rec.q9=N('q9')}
-  if(r.orig){rec.by=r.orig.by||rec.by;rec.t=r.orig.t||rec.t;if(r.orig.jh)rec.jh=r.orig.jh;rec.edt=Date.now();rec.eby=me()}
+  if(r.orig){rec.by=r.orig.by||rec.by;rec.t=r.orig.t||rec.t;if(r.orig.jh)rec.jh=r.orig.jh;if(r.orig.qm)rec.qm=r.orig.qm;rec.edt=Date.now();rec.eby=me()}
   return rec}
 window.fsNgSave=async function(){if(typeof rtdb==='undefined'||!rtdb){toast('ยังเชื่อมต่อฐานข้อมูลไม่ได้');return}if(ncdBusy)return;
   const d=NS.d||today();if(d>today()){toast('วันที่รับบริการเป็นวันในอนาคต');return}if(!(NS.who||'').trim()){toast('กรุณาระบุผู้ให้บริการ');return}
@@ -6651,7 +6651,7 @@ window.fsNgSave=async function(){if(typeof rtdb==='undefined'||!rtdb){toast('ย
 function ncdDoneHtml(){const ql=(NS.q||'').trim().toLowerCase(),L=ncdRecs().filter(r=>!ql||((r.hn||'')+' '+(r.nm||'')).toLowerCase().indexOf(ql)>=0);
   return '<div class="ng-card"><div class="ng-row"><label style="flex:1 1 16rem">ค้นหา (HN / ชื่อ)<input type="text" value="'+E(NS.q||'')+'" oninput="fsNcdQ(this.value)" placeholder="พิมพ์ HN หรือชื่อ"></label><button type="button" class="fs-btn ln" onclick="fsNcdCsv()"><i class="fa-solid fa-file-csv"></i> ส่งออก Excel (CSV)</button><button type="button" class="fs-btn ln" style="color:#dc2626;border-color:#fca5a5" onclick="fsNcdDelAll()"'+(ncdRecs().length&&!ncdBusy?'':' disabled')+'><i class="fa-solid fa-trash-can"></i> ลบทั้งหมด ('+ncdRecs().length+')</button></div></div>'
    +(L.length?'<div class="ng-sc"><table class="ng-t"><thead><tr><th>วันที่</th><th>HN</th><th>ชื่อ-สกุล</th><th>อายุ</th><th>ผลคัดกรอง</th><th>ผู้ให้บริการ</th><th>JHCIS</th><th></th></tr></thead><tbody id="ng-dn">'+ncdDoneRows(L)+'</tbody></table></div>':'<div class="ng-card ng-mu" style="text-align:center;padding:1.4rem">ยังไม่มีรายการที่คีย์แล้วในปีงบ '+fy+'</div>')}
-function ncdDoneRows(L){return L.slice(0,300).map(r=>'<tr><td>'+thDate(r.d)+'</td><td>'+E(r.hn)+'</td><td style="text-align:left">'+E(r.nm)+'</td><td>'+(r.age==null?'':r.age)+'</td><td style="text-align:left">'+ncdBadges(r)+'</td><td>'+E(r.who)+'</td><td>'+(r.jh?'<span class="ng-ok">ซิงค์แล้ว</span>':'<span class="ng-mu">ยังไม่ซิงค์</span>')+'</td><td style="white-space:nowrap"><button type="button" class="fs-btn ln sm" onclick="fsNcdEdit(\''+E(r._id)+'\')"><i class="fa-solid fa-pen"></i> แก้ไข</button> <button type="button" class="fs-btn ln sm" onclick="fsDel(\''+E(r._id)+'\')"><i class="fa-solid fa-trash"></i></button></td></tr>').join('')+(L.length>300?'<tr><td colspan="8" class="ng-mu">แสดง 300 รายล่าสุดจาก '+L.length+' ราย (ใช้ช่องค้นหา)</td></tr>':'')}
+function ncdDoneRows(L){return L.slice(0,300).map(r=>'<tr><td>'+thDate(r.d)+'</td><td>'+E(r.hn)+'</td><td style="text-align:left">'+E(r.nm)+'</td><td>'+(r.age==null?'':r.age)+'</td><td style="text-align:left">'+ncdBadges(r)+'</td><td>'+E(r.who)+'</td><td>'+(r.jh?'<span class="ng-ok">ซิงค์แล้ว</span>':'<span class="ng-mu">ยังไม่ซิงค์</span>')+'</td><td style="white-space:nowrap">'+qmBtn('ncd',r)+'<button type="button" class="fs-btn ln sm" onclick="fsNcdEdit(\''+E(r._id)+'\')"><i class="fa-solid fa-pen"></i> แก้ไข</button> <button type="button" class="fs-btn ln sm" onclick="fsDel(\''+E(r._id)+'\')"><i class="fa-solid fa-trash"></i></button></td></tr>').join('')+(L.length>300?'<tr><td colspan="8" class="ng-mu">แสดง 300 รายล่าสุดจาก '+L.length+' ราย (ใช้ช่องค้นหา)</td></tr>':'')}
 window.fsNcdQ=function(v){NS.q=v;const ql=(v||'').trim().toLowerCase(),L=ncdRecs().filter(r=>!ql||((r.hn||'')+' '+(r.nm||'')).toLowerCase().indexOf(ql)>=0),t=$('ng-dn');if(t)t.innerHTML=ncdDoneRows(L)};
 window.fsNcdEdit=function(id){const r=(D.ncd||{})[id];if(!r)return;const s=k=>r[k]==null?undefined:String(r[k]);
   G=G.filter(x=>x._id!==id);G.unshift({pid:String(r.hn),hn:r.hn,name:r.nm,age:r.age,vil:'',_id:id,orig:r,d:r.d,ref:{},sel:false,
@@ -6739,6 +6739,35 @@ window.fsNcdImp=function(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f
   }catch(e){ncdMsg='<span class="ng-no">อ่านไฟล์ไม่ได้: '+E(e.message)+'</span>';ncdPage()}};
   rd.readAsArrayBuffer(f)};
 ncdLoad();
+/* ---------- ส่งไป QM (คัดลอกไปวาง ไม่ได้ส่งข้อมูลเอง) ---------- */
+const QMC={fl:'2387020',hepb:'36318',hepc:'351425',fe:'14001',prt:'30014',pill:'FP_1',ncd:'320281'};
+/* ค่าที่ QM เติมให้ ตามเมนู "ตั้งค่ากรอกอัตโนมัติ" (ถ้าแก้ใน QM ต้องแก้ที่นี่ด้วย) */
+const QMT={fl:['วินิจฉัย K06.0','หน้าเว็บนี้ระบุ ICD K02.0 ไม่ตรงกับ QM (K06.0) ตรวจก่อนบันทึก'],
+ hep:['รหัส 55020, 351425 · วินิจฉัย Z11.5','เลือกรายการ 36318 แล้ว QM เติม 351425 (ซี) ให้ ถ้าตรวจอย่างเดียว ให้ลบรหัสที่ไม่ได้ตรวจออก'],
+ fe:['รหัสยา 1000175 จำนวน 52, 1000180 จำนวน 30 · วินิจฉัย Z13.0','ตรวจว่าจำนวนยาตรงกับที่จ่ายจริง'],
+ prt:['วินิจฉัย Z32.0',''],
+ pill:['รหัส 30014 · วินิจฉัย Z30.4, รอง Z32.0 และ Z30.0','QM เติม 30014 (ทดสอบตั้งครรภ์) ให้ ถ้าไม่ได้ตรวจจริงให้ลบออก และแก้จำนวนแผงให้ตรง'],
+ ncd:['รหัส 55020, 12003 · วินิจฉัย Z13.1, รอง Z13.6, Z71.3, Z00.0, Z13.3','ใน QM มีค่าตั้งของ 320281 สองชุด ตรวจว่าชุดที่เติมถูกต้อง และลบรหัสบริการที่ไม่ได้ทำจริง']};
+
+const qmCodes=()=>{try{return Object.assign({},QMC,Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem('fsQmCodes2')||'{}')).filter(a=>a[1])))}catch(e){return Object.assign({},QMC)}};
+const qmBtn=(k,r)=>'<button type="button" class="fs-btn ln sm" onclick="fsQm(\''+k+'\',\''+r._id+'\')">'+(r.qm?'✓ คีย์ QM แล้ว':'ส่งไป QM')+'</button> ';
+window.fsQm=function(k,id){const r=(D[k]||{})[id];if(!r){toast('ไม่พบรายการ');return}
+  let m=$('qm-box');if(!m){m=document.createElement('div');m.id='qm-box';m.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:1rem';$('fs-modal').appendChild(m)}
+  const C=qmCodes(),line=(t,v)=>v==null||v===''?'':'<div style="display:flex;gap:.6rem;align-items:center;padding:.35rem 0;border-bottom:1px solid #e2e8f0"><span style="flex:0 0 9rem;color:#64748b">'+t+'</span><b style="flex:1;word-break:break-all">'+E(v)+'</b><button type="button" class="fs-btn ln sm" data-v="'+E(v)+'" onclick="fsQmCopy(this.dataset.v)">คัดลอก</button></div>';
+  const code=(key,t)=>'<div style="display:flex;gap:.6rem;align-items:center;padding:.35rem 0;border-bottom:1px solid #e2e8f0"><span style="flex:0 0 9rem;color:#64748b">'+t+'</span><input id="qm-'+key+'" value="'+E(C[key])+'" placeholder="กรอกรหัสใน QM" onchange="fsQmCode(\''+key+'\',this.value)" style="flex:1;min-width:0"><button type="button" class="fs-btn ln sm" onclick="fsQmCopy(document.getElementById(\'qm-'+key+'\').value)">คัดลอก</button></div>';
+  const warn=[];if(!/^\d{13}$/.test(r.hn||''))warn.push('ค่าที่บันทึกไว้ไม่ใช่เลขบัตร 13 หลัก ต้องหาเลขบัตรก่อนค้นใน QM');if(r.d!==today())warn.push('วันที่รับบริการไม่ใช่วันนี้ ตรวจช่องวันที่ใน QM ก่อนกดบันทึก');
+  m.innerHTML='<div style="background:#fff;color:#0f172a;border-radius:1rem;padding:1.2rem;width:min(34rem,100%);max-height:100%;overflow:auto"><h3 style="margin:0 0 .5rem">ส่งไป QM: '+E(BY[k].t)+'</h3>'
+    +warn.map(w=>'<div class="fs-warn">'+w+'</div>').join('')
+    +line('HN / เลขบัตร',r.hn)+line('ชื่อ-สกุล',r.nm)+line('วันที่รับบริการ',thDate(r.d))
+    +(k==='hep'?(r.b?code('hepb','รหัสตรวจบี'):'')+(r.c?code('hepc','รหัสตรวจซี'):''):code(k,'รหัสรายการ'))
+    +'<div style="padding:.5rem 0;color:#475569">QM จะเติม: '+QMT[k][0]+'</div>'
+    +(k==='prt'&&r.res==='Z32.1'?'<div class="fs-warn">ผลคือตั้งครรภ์ ต้องเปลี่ยนวินิจฉัยใน QM จาก Z32.0 เป็น Z32.1</div>':'')
+    +(QMT[k][1]?'<div class="fs-warn">'+QMT[k][1]+'</div>':'')
+    +line('จำนวนแผง',r.qty)+line('ผู้ให้บริการ',r.who)+line('น้ำหนัก',r.wt)+line('ส่วนสูง',r.ht)+line('อุณหภูมิ',r.temp)+line('อัตราเต้นหัวใจ',r.pr)+line('อัตราการหายใจ',r.rr)+line('รอบเอว',r.wc)+line('ความดันตัวบน',r.sbp)+line('ความดันตัวล่าง',r.dbp)
+    +'<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem"><a class="fs-btn" href="https://qm-smart.online/qm-smart-uat/main/outpatient-add" target="_blank" rel="noopener noreferrer" style="text-decoration:none">เปิดหน้าบันทึกใน QM</a><button type="button" class="fs-btn ln" onclick="fsQmMark(\''+k+'\',\''+id+'\')">'+(r.qm?'ยกเลิกเครื่องหมายคีย์แล้ว':'ทำเครื่องหมายว่าคีย์ใน QM แล้ว')+'</button><button type="button" class="fs-btn ln" onclick="document.getElementById(\'qm-box\').remove()">ปิด</button></div></div>';};
+window.fsQmCode=function(k,v){try{const c=JSON.parse(localStorage.getItem('fsQmCodes2')||'{}');c[k]=v.trim();localStorage.setItem('fsQmCodes2',JSON.stringify(c))}catch(e){}};
+window.fsQmCopy=async function(v){if(!v){toast('ยังไม่มีค่าให้คัดลอก');return}try{await navigator.clipboard.writeText(v);toast('คัดลอกแล้ว')}catch(e){prompt('กด Ctrl+C เพื่อคัดลอก',v)}};
+window.fsQmMark=async function(k,id){const r=(D[k]||{})[id];if(!r)return;try{await rtdb.ref('feeSchedule/'+k+'/'+id+'/qm').set(r.qm?null:{t:Date.now(),by:me()});$('qm-box').remove();toast('บันทึกสถานะแล้ว')}catch(e){toast('บันทึกไม่สำเร็จ: '+e.message)}};
 window.fsOpen=function(){shell();tab='all';edit=null;q='';fy=fyOf(today());mon=0;$('fs-modal').classList.add('on');document.body.style.overflow='hidden';renderTabs();renderBody();};
 window.fsClose=function(){const m=$('fs-modal');if(m)m.classList.remove('on');document.body.style.overflow='';};
 window.fsTab=function(k){tab=k;edit=null;q='';renderTabs();renderBody();const b=$('fs-body');if(b)b.scrollTop=0;};
