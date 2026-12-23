@@ -6652,7 +6652,7 @@ window.fsNgSave=async function(){if(typeof rtdb==='undefined'||!rtdb){toast('ย
   ncdBusy=false;ncdSave();ncdBar();ncdPage()};
 /* ---------- หน้า 2: คีย์แล้ว ---------- */
 function ncdDoneHtml(){const ql=(NS.q||'').trim().toLowerCase(),L=ncdRecs().filter(r=>!ql||((r.hn||'')+' '+(r.nm||'')).toLowerCase().indexOf(ql)>=0);
-  return '<div class="ng-card"><div class="ng-row"><label style="flex:1 1 16rem">ค้นหา (HN / ชื่อ)<input type="text" value="'+E(NS.q||'')+'" oninput="fsNcdQ(this.value)" placeholder="พิมพ์ HN หรือชื่อ"></label><button type="button" class="fs-btn ln" onclick="fsNcdCsv()"><i class="fa-solid fa-file-csv"></i> ส่งออก Excel (CSV)</button></div></div>'
+  return '<div class="ng-card"><div class="ng-row"><label style="flex:1 1 16rem">ค้นหา (HN / ชื่อ)<input type="text" value="'+E(NS.q||'')+'" oninput="fsNcdQ(this.value)" placeholder="พิมพ์ HN หรือชื่อ"></label><button type="button" class="fs-btn ln" onclick="fsNcdCsv()"><i class="fa-solid fa-file-csv"></i> ส่งออก Excel (CSV)</button><button type="button" class="fs-btn ln" style="color:#dc2626;border-color:#fca5a5" onclick="fsNcdDelAll()"'+(ncdRecs().length&&!ncdBusy?'':' disabled')+'><i class="fa-solid fa-trash-can"></i> ลบทั้งหมด ('+ncdRecs().length+')</button></div></div>'
    +(L.length?'<div class="ng-sc"><table class="ng-t"><thead><tr><th>วันที่</th><th>HN</th><th>ชื่อ-สกุล</th><th>อายุ</th><th>ผลคัดกรอง</th><th>ผู้ให้บริการ</th><th>JHCIS</th><th></th></tr></thead><tbody id="ng-dn">'+ncdDoneRows(L)+'</tbody></table></div>':'<div class="ng-card ng-mu" style="text-align:center;padding:1.4rem">ยังไม่มีรายการที่คีย์แล้วในปีงบ '+fy+'</div>')}
 function ncdDoneRows(L){return L.slice(0,300).map(r=>'<tr><td>'+thDate(r.d)+'</td><td>'+E(r.hn)+'</td><td style="text-align:left">'+E(r.nm)+'</td><td>'+(r.age==null?'':r.age)+'</td><td style="text-align:left">'+ncdBadges(r)+'</td><td>'+E(r.who)+'</td><td>'+(r.jh?'<span class="ng-ok">ซิงค์แล้ว</span>':'<span class="ng-mu">ยังไม่ซิงค์</span>')+'</td><td style="white-space:nowrap"><button type="button" class="fs-btn ln sm" onclick="fsNcdEdit(\''+E(r._id)+'\')"><i class="fa-solid fa-pen"></i> แก้ไข</button> <button type="button" class="fs-btn ln sm" onclick="fsDel(\''+E(r._id)+'\')"><i class="fa-solid fa-trash"></i></button></td></tr>').join('')+(L.length>300?'<tr><td colspan="8" class="ng-mu">แสดง 300 รายล่าสุดจาก '+L.length+' ราย (ใช้ช่องค้นหา)</td></tr>':'')}
 window.fsNcdQ=function(v){NS.q=v;const ql=(v||'').trim().toLowerCase(),L=ncdRecs().filter(r=>!ql||((r.hn||'')+' '+(r.nm||'')).toLowerCase().indexOf(ql)>=0),t=$('ng-dn');if(t)t.innerHTML=ncdDoneRows(L)};
@@ -6664,6 +6664,15 @@ window.fsNcdCsv=function(){const Q=x=>'"'+String(x==null?'':x).replace(/"/g,'""'
   h=['วันที่','HN/เลขบัตร','ชื่อ-สกุล','อายุ','SBP_1','DBP_1','SBP_2','DBP_2','น้ำหนัก','ส่วนสูง','รอบเอว','BSLEVEL','BSTEST','SMOKE','ALCOHOL','DMFAMILY','HTFAMILY','2Q1','2Q2','2Q3','9Q','ผู้ให้บริการ','บันทึกโดย'];
   const lines=[h.map(Q).join(',')].concat(L.map(r=>[Q(thDate(r.d)),Q(r.hn),Q(r.nm),r.age==null?'':r.age,r.sbp,r.dbp,r.sbp2==null?'':r.sbp2,r.dbp2==null?'':r.dbp2,r.wt,r.ht,r.wc,r.bs,Q(r.bst),Q(r.smk),Q(r.alc),Q(r.dmf),Q(r.htf),Q(r.q1),Q(r.q2),Q(r.q3),r.q9==null?'':r.q9,Q(r.who),Q(r.by)].join(',')));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='NCDScreen_ปีงบ'+fy+'.csv';document.body.appendChild(a);a.click();a.remove()};
+window.fsNcdDelAll=async function(){if(typeof rtdb==='undefined'||!rtdb){toast('ยังเชื่อมต่อฐานข้อมูลไม่ได้');return}if(ncdBusy)return;
+  const L=ncdRecs();if(!L.length){toast('ไม่มีรายการให้ลบ');return}
+  const jh=L.filter(r=>r.jh).length;
+  const a=prompt('ลบรายการคัดกรอง NCD ที่คีย์แล้วของปีงบ '+fy+' ทั้งหมด '+L.length+' รายการ (รวมรายการที่ไม่ได้แสดงจากการค้นหา)\nลบจากฐานข้อมูลที่ใช้ร่วมกันทุกเครื่อง และกู้คืนไม่ได้ ควรส่งออก CSV เก็บไว้ก่อน'+(jh?'\nมี '+jh+' รายการซิงค์เข้า JHCIS แล้ว ข้อมูลใน JHCIS จะไม่ถูกลบ':'')+'\n\nพิมพ์คำว่า ลบ เพื่อยืนยัน');
+  if(a===null)return;if(a.trim()!=='ลบ'){toast('ยกเลิก — พิมพ์คำยืนยันไม่ตรง');return}
+  const out={},ids=new Set();L.forEach(r=>{out[r._id]=null;ids.add(r._id)});ncdBusy=true;
+  try{await rtdb.ref('feeSchedule/ncd').update(out);NTK.clear();G=G.filter(r=>!ids.has(r._id));toast('ลบแล้ว '+L.length+' รายการ')}
+  catch(e){toast('ลบไม่สำเร็จ: '+e.message)}
+  ncdBusy=false;ncdSave();ncdBar();ncdPage()};
 /* ---------- หน้า 3: ซิงค์ JHCIS ---------- */
 function ncdSyncHtml(){const L=ncdRecs(),lbl={ok:['พร้อมซิงค์','ng-ok'],warn:['ตรวจสอบก่อนเบิก','ng-no'],dup:['มีใน JHCIS แล้ว','ng-no'],noperson:['ไม่พบบุคคล','ng-no']};
   const cnt={ok:0,warn:0,dup:0,noperson:0,none:0};L.forEach(r=>{const p=PRE[r._id];if(r.jh)return;if(p&&cnt[p.status]!=null)cnt[p.status]++;else cnt.none++});
