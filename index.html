@@ -6491,7 +6491,7 @@ const NCOL=[
  ['q3','2Q-3','s',NCD_Q,'1 เดือนที่ผ่านมา รู้สึกทุกข์ใจจนไม่อยากมีชีวิตอยู่'],['q9','9Q','n',1,'คะแนน 9Q รวม 0-27 (กรอกเมื่อ 2Q ตอบ "มี")']
 ];
 const NCDKEY='fsNcdState_v2',NTK=new Set();
-let NT=[],NTi=null,G=[],NS={page:'todo',scope:'all',village:'',size:20,nov:false,d:'',who:'',bst:'3',q:''},PRE={},ncdMsg='',ncdBusy=false,_ncdT=0;
+let NT=[],NTi=null,G=[],NS={page:'todo',scope:'all',village:'',d:'',who:'',bst:'3',q:''},PRE={},ncdMsg='',ncdBusy=false,_ncdT=0;
 function ncdSave(){try{localStorage.setItem(NCDKEY,JSON.stringify({NT:NT,NTi:NTi,G:G,NS:NS}))}catch(e){}}
 function ncdSaveSoon(){clearTimeout(_ncdT);_ncdT=setTimeout(ncdSave,400)}
 function ncdLoad(){try{const v=JSON.parse(localStorage.getItem(NCDKEY)||'null');if(v){NT=v.NT||[];NTi=v.NTi||null;G=v.G||[];Object.assign(NS,v.NS||{})}}catch(e){}NS.d='';if(!NS.who)NS.who=NCD_WHO}
@@ -6499,9 +6499,8 @@ function ncdLoad(){try{const v=JSON.parse(localStorage.getItem(NCDKEY)||'null');
 const ncdRecs=()=>rows('ncd').filter(r=>fyOf(r.d)===fy);
 function ncdKeyed(){const K=new Set();ncdRecs().forEach(r=>K.add(String(r.hn||'').toLowerCase()));NTK.forEach(k=>K.add(k));return K}
 const ncdIsK=(x,K)=>K.has(String(x.idcard||'').toLowerCase())||K.has(String(x.pid).toLowerCase());
-const ncdMiss=x=>x.sbp==null||x.bs==null;
 const ncdTodo=()=>{const K=ncdKeyed();return NT.filter(x=>!ncdIsK(x,K))};
-function ncdScoped(){let L=ncdTodo();if(NS.scope==='village')L=L.filter(x=>x.villno===NS.village);if(NS.nov)L=L.filter(ncdMiss);return L}
+function ncdScoped(){let L=ncdTodo();if(NS.scope==='village')L=L.filter(x=>x.villno===NS.village);return L}
 function ncdPool(){const inG=new Set(G.map(r=>r.pid));return ncdScoped().filter(x=>!inG.has(String(x.pid)))}
 function ncdRow(x){const v={};['wt','ht','wc'].forEach(k=>{if(x[k]!=null)v[k]=String(x[k])});
   const r={pid:String(x.pid),hn:x.idcard||String(x.pid),name:x.name,age:x.age,vil:x.villno,v:v,ref:{sbp:x.sbp,dbp:x.dbp,bp_d:x.bp_d,bs:x.bs,bs_d:x.bs_d}};ncdApplyRef(r);return r}
@@ -6570,10 +6569,8 @@ function ncdTodoHtml(){const has=!!NTi,rem=has?ncdTodo():[],pool=has?ncdPool():[
   const sel=(k,L)=>L.map(o=>'<option value="'+E(o[0])+'"'+(String(NS[k])===String(o[0])?' selected':'')+'>'+E(o[1])+'</option>').join('');
   const batch='<div class="ng-card"><div class="ng-row"><label>ขอบเขต<select onchange="fsNcdSet(\'scope\',this.value)">'+sel('scope',[['all','ทั้งหมด'],['village','รายหมู่บ้าน']])+'</select></label>'
    +(NS.scope==='village'?'<label>หมู่บ้าน<select onchange="fsNcdSet(\'village\',this.value)"><option value="">เลือกหมู่</option>'+vs.map(v=>'<option value="'+E(v)+'"'+(NS.village===v?' selected':'')+'>หมู่ '+E(v)+' ('+rem.filter(x=>x.villno===v).length+' คน)</option>').join('')+'</select></label>':'')
-   +'<label style="display:flex;align-items:center;gap:.4rem;min-width:15rem"><input type="checkbox" style="width:auto;margin:0" '+(NS.nov?'checked ':'')+'onchange="fsNcdSet(\'nov\',this.checked)"> เฉพาะคนที่ไม่มีค่าความดัน/น้ำตาลล่าสุด</label>'
-   +'<label style="min-width:7rem">คนต่อชุด<select onchange="fsNcdSet(\'size\',+this.value)">'+sel('size',[[20,'20 คน'],[30,'30 คน'],[50,'50 คน'],[100,'100 คน']])+'</select></label>'
-   +'<button type="button" class="fs-btn" onclick="fsNcdLoad()"><i class="fa-solid fa-layer-group"></i> โหลดชุดถัดไป ('+Math.min(NS.size,pool.length)+' จาก '+pool.length+' คน)</button></div></div>';
-  if(!G.length)return pull+batch+'<div class="ng-card ng-mu" style="text-align:center;padding:1.6rem">กด "โหลดชุดถัดไป" เพื่อเริ่มคีย์ครั้งละ '+NS.size+' คน — กรอกค่าที่วัดจริงในตาราง แล้วกด "บันทึกทั้งชุด"</div>';
+   +'<button type="button" class="fs-btn" onclick="fsNcdLoad()"><i class="fa-solid fa-layer-group"></i> โหลดทั้งหมด ('+pool.length+' คน)</button></div></div>';
+  if(!G.length)return pull+batch+'<div class="ng-card ng-mu" style="text-align:center;padding:1.6rem">กด "โหลดทั้งหมด" เพื่อเริ่มคีย์ — กรอกค่าที่วัดจริงในตาราง แล้วกด "บันทึกทั้งชุด"</div>';
   const set='<div class="ng-card"><div class="ng-row"><label style="max-width:11rem">วันที่รับบริการ<input type="date" value="'+E(NS.d||today())+'" max="'+today()+'" onchange="fsNcdDate(this.value)"></label>'
    +'<label style="flex:1 1 14rem">ผู้ให้บริการ<input type="text" value="'+E(NS.who)+'" oninput="fsNcdSet2(\'who\',this.value)"></label>'
    +'<label style="max-width:13rem">วิธีตรวจน้ำตาล (BSTEST)<select onchange="fsNcdSet2(\'bst\',this.value)">'+sel('bst',NCD_BST)+'</select></label></div>'
@@ -6618,7 +6615,7 @@ window.fsNgVital=function(){let S=G.filter(r=>r.sel);if(!S.length)S=G;if(!S.leng
   S.forEach(r=>{[['pr','80'],['rr','20'],['temp','36.8']].forEach(a=>{if(r.v[a[0]]===undefined||r.v[a[0]]==='')r.v[a[0]]=a[1]})});ncdGridRefresh();ncdSaveSoon();toast('กรอกอัตโนมัติแล้ว '+S.length+' คน')};
 window.fsNcdLoad=function(){if(!NTi){toast('กรุณาดึงกลุ่มเป้าหมายจาก JHCIS ก่อน');return}
   if(NS.scope==='village'&&!NS.village){toast('กรุณาเลือกหมู่บ้านก่อน');return}
-  const L=ncdPool().slice(0,NS.size);if(!L.length){toast('ไม่มีรายชื่อที่ต้องคีย์ในขอบเขตนี้');return}
+  const L=ncdPool();if(!L.length){toast('ไม่มีรายชื่อที่ต้องคีย์ในขอบเขตนี้');return}
   G=G.concat(L.map(ncdRow));ncdSave();ncdPage();toast('โหลดเข้าชุด '+L.length+' คน (รวม '+G.length+' คน)')};
 /* ---------- ดึงกลุ่มเป้าหมาย / ล้าง ---------- */
 window.fsNcdPull=async function(){ncdMsg='กำลังดึงข้อมูลจาก JHCIS ...';ncdPage();
@@ -6720,7 +6717,7 @@ function ntHead(R){const rx={H:/^(hn|pid|idcard)\b|เลขบัตร|เล�
 
 window.fsNcdTpl=function(){const L=ncdScoped();if(!L.length){toast('ไม่มีรายชื่อในขอบเขตที่เลือก');return}
   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',out=['HN,ชื่อ-สกุล,หมู่,วันที่วัด (ว/ด/ค.ศ. เช่น 15/12/2026),SBP,DBP,BS'];
-  L.slice(0,3000).forEach(x=>out.push([q(x.pid),q(x.name),q(x.villno),'','','',''].join(',')));
+  L.forEach(x=>out.push([q(x.pid),q(x.name),q(x.villno),'','','',''].join(',')));
   const b=new Blob(['\uFEFF'+out.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
   a.href=URL.createObjectURL(b);a.download='ncd_screen_form_'+today()+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
 window.fsNcdPick=function(){const e=$('ng-file');if(e)e.click()};
