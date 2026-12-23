@@ -6249,7 +6249,7 @@ function fys(){const s=new Set([fyOf(today()),fy]);rows('all').forEach(r=>s.add(
 function shell(){
   if($('fs-modal'))return;
   const d=document.createElement('div');d.id='fs-modal';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
-  d.innerHTML='<div class="fs-box"><div class="fs-head"><div class="fs-ai"><i class="fa-solid fa-file-invoice-dollar"></i></div><div class="fs-ttl"><small>หมวด 2.13 · ระบบจัดการภายใน รพ.สต.</small><h3>คีย์ข้อมูล Fee Schedule</h3></div><button type="button" class="fs-close" onclick="fsClose()" aria-label="ปิดหน้าต่าง"><i class="fa-solid fa-xmark"></i><span>ปิดหน้าต่าง</span></button></div><div id="fs-tabs" class="fs-tabs" role="tablist"></div><div id="fs-body" class="fs-body"></div></div>';
+  d.innerHTML='<div class="fs-box"><div class="fs-head"><div class="fs-ai"><i class="fa-solid fa-file-invoice-dollar"></i></div><div class="fs-ttl"><small>หมวด 2.13 · ระบบจัดการภายใน รพ.สต.</small><h3>คีย์ข้อมูล Fee Schedule</h3></div><a class="fs-close" href="https://qm-smart.online/qm-smart-uat/" target="_blank" rel="noopener noreferrer" aria-label="เปิดโปรแกรม QM (UAT)" title="เปิดโปรแกรม QM (UAT)" style="display:inline-flex;align-items:center;gap:.4rem;text-decoration:none;color:#fff"><i class="fa-solid fa-arrow-up-right-from-square"></i><span>เปิดโปรแกรม QM (UAT)</span></a><button type="button" class="fs-close" onclick="fsClose()" aria-label="ปิดหน้าต่าง"><i class="fa-solid fa-xmark"></i><span>ปิดหน้าต่าง</span></button></div><div id="fs-tabs" class="fs-tabs" role="tablist"></div><div id="fs-body" class="fs-body"></div></div>';
   document.body.appendChild(d);
 }
 function renderTabs(){
