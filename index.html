@@ -6286,13 +6286,13 @@ function renderForm(){
    +'<label>ชื่อ-สกุล<input type="text" id="fs-nm" value="'+E(r.nm||'')+'" autocomplete="off"></label>'
    +'<label>อายุ (ปี)'+(it.age?' <small>('+it.age[0]+'-'+it.age[1]+')</small>':'')+'<input type="number" id="fs-age" min="0" max="120" value="'+E(r.age!=null?r.age:'')+'"></label>'
    +sp
-   +'<label>ผู้ให้บริการ<input type="text" id="fs-who" list="fs-wl" value="'+E(r.who||fsLast.who||(it.k==='ncd'?NCD_WHO:me()))+'"><datalist id="fs-wl">'+staff+'</datalist></label>'
+   +'<label>ผู้ให้บริการ<input type="text" id="fs-who" list="fs-wl" value="'+E(r.who||(it.k==='fl'?FL_WHO:fsLast.who||(it.k==='ncd'?NCD_WHO:me())))+'"><datalist id="fs-wl">'+staff+'</datalist></label>'
    +'<label class="wide">หมายเหตุ (ถ้ามี)<input type="text" id="fs-note" value="'+E(r.note||'')+'"></label></div>'
    +'<div class="fs-actions"><span class="fs-pv" id="fs-pv"></span>'+(edit&&edit.k===tab?'<button type="button" class="fs-btn ln" onclick="fsCancel()">ยกเลิกการแก้ไข</button>':'')
    +'<button type="button" class="fs-btn" onclick="fsSave()"><i class="fa-solid fa-floppy-disk"></i> '+(edit&&edit.k===tab?'บันทึกการแก้ไข':'บันทึกข้อมูล')+'</button></div></section>';
   fsPv();
 }
-const fsLast={d:'',who:''},NCD_WHO='น.ส.พรรณกาญ ไวแสน';
+const fsLast={d:'',who:''},NCD_WHO='น.ส.พรรณกาญ ไวแสน',FL_WHO='นางธันยชนก วรรณหนองคู';
 /* ---- NCD Screen: ประเมินกลุ่มเสี่ยงจากค่าที่กรอก (เกณฑ์ตามตัวชี้วัดข้อ 11-12: HT เสี่ยง 130-139/85-89, DM เสี่ยง FBS 100-125) ---- */
 function ncdHt(s,d){if(!(s>0)||!(d>0))return '';if(s>=140||d>=90)return 'สงสัยป่วย';if(s>=130||d>=85)return 'เสี่ยง';return 'ปกติ'}
 function ncdDm(b){if(!(b>0))return '';if(b>=126)return 'สงสัยป่วย';if(b>=100)return 'เสี่ยง';return 'ปกติ'}
@@ -6310,25 +6310,33 @@ function fsPv(){
   e.textContent='เป็นเงิน '+F(m)+' บาท';
 }
 /* ---------- ฟลูออไรด์แบบเป็นชุด: ยังไม่คีย์ / คีย์แล้ว / ซิงค์ JHCIS ---------- */
-let flPg='todo',flQ='';
+let flPg='todo',flQ='',flNo=0,flVis=null,flSize=10;try{const v=localStorage.getItem('fsFlSize');if(v!==null)flSize=+v}catch(e){}
+window.fsFlSize=v=>{flSize=+v;flNo=0;try{localStorage.setItem('fsFlSize',v)}catch(e){}renderList()};
+window.fsFlGo=n=>{flNo=n;renderList()};
 const flDraft=(()=>{try{return JSON.parse(localStorage.getItem('fsFlDraft')||'{}')}catch(e){return {}}})();
 const flKeep=()=>{try{localStorage.setItem('fsFlDraft',JSON.stringify(flDraft))}catch(e){}};
 function flPool(){const c=new Date();c.setDate(c.getDate()-180);const cut=c.toISOString().slice(0,10),done=new Set(rows('fl').filter(r=>r.d>cut).map(r=>r.hn));return TG.filter(x=>!done.has(x.idcard||x.pid))}
 const flBar=()=>'<div class="fs-actions" style="justify-content:flex-start;margin:0 0 .8rem">'+[['todo','1. ยังไม่คีย์ ('+flPool().length+')'],['done','2. คีย์แล้ว ('+rows('fl').filter(r=>inPeriod(r,mon)).length+')'],['sync','3. ซิงค์ JHCIS ('+jhPending().length+')']].map(a=>'<button type="button" class="fs-btn'+(flPg===a[0]?'':' ln')+'" onclick="fsFlPage(\''+a[0]+'\')">'+a[1]+'</button>').join('')+'</div>';
 const flSt=i=>{const a=RA[i].a,n=a.filter(v=>v!==null).length;return !n?'รอกรอก':n<10?'ตอบ '+n+'/10':a.indexOf(1)>=0?'✓ พร้อมบันทึก':'ไม่เข้าเกณฑ์'};
 function flTodo(){RK=flPool();RA=RK.map(x=>{const k=flDraft[x.idcard||x.pid],s=k&&k.day===today()?k:{};return {a:s.a?s.a.slice():Array(10).fill(null),th:new Set(s.th||[])}});rkCss();
-  const ql=flQ.trim().toLowerCase(),d=$('rk-d')?$('rk-d').value:today(),w=$('rk-w')?$('rk-w').value:(fsLast.who||me());
+  const ql=flQ.trim().toLowerCase(),d=$('rk-d')?$('rk-d').value:today(),w=$('rk-w')?$('rk-w').value:FL_WHO;
   const row=(x,i)=>ql&&((x.pid||'')+' '+x.name+' หมู่'+x.villno).toLowerCase().indexOf(ql)<0?'':'<tr><td><input type="checkbox" class="fl-ck" value="'+i+'" style="width:auto;margin:0"></td><td>'+E(x.name)+'<small style="display:block;color:#6B7F9C">HN '+E(x.pid)+' หมู่ '+E(x.villno)+' อายุ '+x.age+'</small></td>'
     +RA[i].a.map((v,j)=>'<td><select title="'+E(RQ[j])+'" onchange="fsFlAns('+i+','+j+',this.value)" style="min-width:3.6rem;padding:.2rem"><option value="">-</option><option value="1"'+(v===1?' selected':'')+'>ใช่</option><option value="0"'+(v===0?' selected':'')+'>ไม่</option></select></td>').join('')
     +'<td><input type="text" value="'+E([...RA[i].th].join(','))+'" placeholder="เช่น 16,26" onchange="fsFlTooth('+i+',this.value)" style="width:6rem"></td><td id="fl-s'+i+'">'+flSt(i)+'</td><td><button type="button" class="fs-btn ln sm" onclick="fsRkPrint('+i+')"><i class="fa-solid fa-print"></i></button></td></tr>';
+  const idx=RK.map((x,i)=>i).filter(i=>!ql||((RK[i].pid||'')+' '+RK[i].name+' หมู่'+RK[i].villno).toLowerCase().indexOf(ql)>=0),size=flSize||idx.length||1,pages=Math.max(1,Math.ceil(idx.length/size));
+  flNo=Math.min(Math.max(flNo,0),pages-1);const vis=idx.slice(flNo*size,flNo*size+size);flVis=new Set(vis);const one=flSize===1;
+  const nav=d=>'<button type="button" class="fs-btn ln sm" onclick="fsFlGo('+(flNo+d)+')"'+(flNo+d<0||flNo+d>=pages?' disabled':'')+'>'+(d<0?'‹ ก่อนหน้า':'ถัดไป ›')+'</button>';
+  const mode='<div class="fs-actions" style="justify-content:flex-start;align-items:center;margin:.6rem 0"><label>รูปแบบการคีย์ <select onchange="fsFlSize(this.value)">'+[[1,'รายคน'],[10,'ชุด 10 คน'],[20,'ชุด 20 คน'],[30,'ชุด 30 คน'],[50,'ชุด 50 คน'],[0,'ทั้งหมด']].map(a=>'<option value="'+a[0]+'"'+(flSize===a[0]?' selected':'')+'>'+a[1]+'</option>').join('')+'</select></label>'+nav(-1)+'<b>'+(one?'คนที่ ':'ชุดที่ ')+(flNo+1)+' / '+pages+'</b>'+nav(1)+(one?'<button type="button" class="fs-btn ln sm" onclick="fsFlPage(\'done\')">คีย์คนนอกรายชื่อ</button>':'')+'</div>';
+  const card=i=>{const x=RK[i];return '<div style="border:1px solid #cbd5e1;border-radius:12px;padding:1rem"><input type="checkbox" class="fl-ck" value="'+i+'" checked hidden><b>'+E(x.name)+'</b><small style="display:block;color:#6B7F9C">HN '+E(x.pid)+' หมู่ '+E(x.villno)+' อายุ '+x.age+'</small>'+RQ.map((q,j)=>{const v=RA[i].a[j];return '<label style="display:flex;justify-content:space-between;gap:.8rem;align-items:center;padding:.35rem 0;border-bottom:1px solid #e2e8f0"><span>'+(j+1)+'. '+E(q)+'</span><select onchange="fsFlAns('+i+','+j+',this.value)" style="min-width:4.5rem"><option value="">-</option><option value="1"'+(v===1?' selected':'')+'>ใช่</option><option value="0"'+(v===0?' selected':'')+'>ไม่</option></select></label>'}).join('')+'<label style="display:block;margin:.6rem 0">ซี่ฟันที่พบ <input type="text" value="'+E([...RA[i].th].join(','))+'" placeholder="เช่น 16,26" onchange="fsFlTooth('+i+',this.value)"></label><div class="fs-actions" style="justify-content:space-between"><span id="fl-s'+i+'">'+flSt(i)+'</span><button type="button" class="fs-btn ln sm" onclick="fsRkPrint('+i+')"><i class="fa-solid fa-print"></i> พิมพ์แบบประเมิน</button></div></div>'};
   return '<section class="fs-panel"><div class="fs-actions" style="justify-content:flex-start;margin:0 0 .6rem"><button type="button" class="fs-btn ln" onclick="fsTg()"><i class="fa-solid fa-download"></i> ดึงกลุ่มเป้าหมายจาก JHCIS</button><button type="button" class="fs-btn ln sm" onclick="fsTgClr()">ล้างรายชื่อ</button></div>'+(tgMsg?'<p>'+tgMsg+'</p>':'')
    +(!RK.length?'<p class="fs-info">ไม่มีรายชื่อที่รอคีย์ กดดึงกลุ่มเป้าหมายจากเครื่องที่เปิดโปรแกรมตัวกลาง</p>':
    '<div class="fs-grid"><label>วันที่รับบริการ<input type="date" id="rk-d" value="'+E(d)+'"></label><label>ผู้ให้บริการ<input type="text" id="rk-w" value="'+E(w)+'"></label><label>ค้นหา (ชื่อ / HN / หมู่)<input type="text" value="'+E(flQ)+'" onchange="fsFlFind(this.value)"></label></div>'
-   +'<div class="fs-actions" style="justify-content:flex-start;margin:.6rem 0"><button type="button" class="fs-btn ln sm" onclick="document.querySelectorAll(\'.fl-ck\').forEach(c=>c.checked=true)">เลือกทั้งหมด</button><button type="button" class="fs-btn ln sm" onclick="fsFlRest()">ตอบ &quot;ไม่&quot; ข้อที่เหลือ (แถวที่ติ๊ก)</button><button type="button" class="fs-btn" onclick="fsRkSave()">บันทึกทั้งชุด</button></div>'
-   +'<p class="fs-info">ชี้ที่หัวข้อ 1-10 เพื่ออ่านคำถาม บันทึกเฉพาะรายที่ตอบครบและมี &quot;ใช่&quot; อย่างน้อย 1 ข้อ</p><div class="fs-tw" style="max-height:28rem;overflow:auto"><table class="fs-tb"><thead><tr><th></th><th>ชื่อ-สกุล</th>'+RQ.map((q,j)=>'<th title="'+E(q)+'">'+(j+1)+'</th>').join('')+'<th>ซี่ฟันที่พบ</th><th>สถานะ</th><th></th></tr></thead><tbody>'+RK.map(row).join('')+'</tbody></table></div>')+'</section>'}
+   +mode
+    +'<div class="fs-actions" style="justify-content:flex-start;margin:.6rem 0">'+(one?'':'<button type="button" class="fs-btn ln sm" onclick="document.querySelectorAll(\'.fl-ck\').forEach(c=>c.checked=true)">เลือกทั้งชุด</button>')+'<button type="button" class="fs-btn ln sm" onclick="fsFlRest()">ตอบ &quot;ไม่&quot; ข้อที่เหลือ (แถวที่ติ๊ก)</button><button type="button" class="fs-btn" onclick="fsRkSave()">'+(one?'บันทึกรายนี้':'บันทึกชุดนี้')+'</button></div>'
+   +'<p class="fs-info">ชี้ที่หัวข้อ 1-10 เพื่ออ่านคำถาม บันทึกเฉพาะรายที่ตอบครบและมี &quot;ใช่&quot; อย่างน้อย 1 ข้อ</p>'+(one?(vis.length?card(vis[0]):'<p class="fs-info">ไม่พบรายชื่อ</p>'):'<div class="fs-tw" style="max-height:28rem;overflow:auto"><table class="fs-tb"><thead><tr><th></th><th>ชื่อ-สกุล</th>'+RQ.map((q,j)=>'<th title="'+E(q)+'">'+(j+1)+'</th>').join('')+'<th>ซี่ฟันที่พบ</th><th>สถานะ</th><th></th></tr></thead><tbody>'+vis.map(i=>row(RK[i],i)).join('')+'</tbody></table></div>'))+'</section>'}
 function flStore(i){const x=RK[i];flDraft[x.idcard||x.pid]={day:today(),a:RA[i].a,th:[...RA[i].th]};const e=$('fl-s'+i);if(e)e.textContent=flSt(i)}
 window.fsFlPage=p=>{flPg=p;renderList()};
-window.fsFlFind=v=>{flQ=v;renderList()};
+window.fsFlFind=v=>{flQ=v;flNo=0;renderList()};
 window.fsFlAns=(i,j,v)=>{RA[i].a[j]=v===''?null:+v;flStore(i);flKeep()};
 window.fsFlTooth=(i,v)=>{RA[i].th=new Set((v.match(/\d+/g)||[]).map(Number).filter(n=>TU.indexOf(n)>=0||TL.indexOf(n)>=0));flStore(i);flKeep();renderList()};
 window.fsFlRest=()=>{const c=[...document.querySelectorAll('.fl-ck:checked')];if(!c.length){toast('กรุณาติ๊กเลือกแถวก่อน');return}c.forEach(e=>{const i=+e.value;RA[i].a=RA[i].a.map(v=>v===null?0:v);flStore(i)});flKeep();renderList()};
@@ -6475,13 +6483,13 @@ window.fsRkClose=function(){const m=$('rk-modal');if(m)m.style.display='none'};
 window.fsRk=function(){
   RK=[...tgSel].sort((a,b)=>a-b).map(i=>TG[i]);if(!RK.length){toast('กรุณาเลือกกลุ่มเป้าหมายก่อน');return}
   RA=RK.map(()=>({a:Array(10).fill(null),th:new Set()}));rkCss();
-  let m=$('rk-modal');if(!m){m=document.createElement('div');m.id='rk-modal';document.body.appendChild(m)}m.style.display='flex';
-  m.innerHTML='<div class="rk-box"><div class="rk-hd"><b>แบบประเมินความเสี่ยงต่อการเกิดโรคฟันผุ · '+RK.length+' คน</b><small>ตรวจช่องปากแล้วกด "ใช่" เฉพาะข้อที่พบ → กด "ตอบ ไม่ใช่ ข้อที่เหลือ" · ตอบ "ใช่" ตั้งแต่ 1 ข้อ = เข้าเกณฑ์ · ระบบบันทึกเฉพาะรายที่ตอบครบ 10 ข้อ</small></div><div class="rk-bd">'+RK.map((x,i)=>rkCard(i)).join('')+'</div><div class="rk-ft"><div class="row"><label>วันที่รับบริการ<input type="date" id="rk-d" value="'+today()+'"></label><label>ผู้ให้บริการ (บันทึกในรายการ)<input type="text" id="rk-w" value="'+E(fsLast.who||me())+'"></label></div><div class="row"><button type="button" class="fs-btn ln" onclick="fsRkPrint(-1)"><i class="fa-solid fa-print"></i> ปริ้นทั้งหมด</button><button type="button" class="fs-btn ln" onclick="fsRkClose()">ปิด</button><button type="button" class="fs-btn" onclick="fsRkSave()"><i class="fa-solid fa-floppy-disk"></i> บันทึกผู้เข้าเกณฑ์</button></div></div></div>'};
+  flVis=null;let m=$('rk-modal');if(!m){m=document.createElement('div');m.id='rk-modal';document.body.appendChild(m)}m.style.display='flex';
+  m.innerHTML='<div class="rk-box"><div class="rk-hd"><b>แบบประเมินความเสี่ยงต่อการเกิดโรคฟันผุ · '+RK.length+' คน</b><small>ตรวจช่องปากแล้วกด "ใช่" เฉพาะข้อที่พบ → กด "ตอบ ไม่ใช่ ข้อที่เหลือ" · ตอบ "ใช่" ตั้งแต่ 1 ข้อ = เข้าเกณฑ์ · ระบบบันทึกเฉพาะรายที่ตอบครบ 10 ข้อ</small></div><div class="rk-bd">'+RK.map((x,i)=>rkCard(i)).join('')+'</div><div class="rk-ft"><div class="row"><label>วันที่รับบริการ<input type="date" id="rk-d" value="'+today()+'"></label><label>ผู้ให้บริการ (บันทึกในรายการ)<input type="text" id="rk-w" value="'+E(FL_WHO)+'"></label></div><div class="row"><button type="button" class="fs-btn ln" onclick="fsRkPrint(-1)"><i class="fa-solid fa-print"></i> ปริ้นทั้งหมด</button><button type="button" class="fs-btn ln" onclick="fsRkClose()">ปิด</button><button type="button" class="fs-btn" onclick="fsRkSave()"><i class="fa-solid fa-floppy-disk"></i> บันทึกผู้เข้าเกณฑ์</button></div></div></div>'};
 window.fsRkSave=async function(){
   if(typeof rtdb==='undefined'||!rtdb){toast('ยังเชื่อมต่อฐานข้อมูลไม่ได้');return}
   const d=$('rk-d').value,who=$('rk-w').value.trim();if(!d||!who){toast('กรุณาระบุวันที่และผู้ให้บริการ');return}
   let n=0,dup=0,inc=0,no=0;
-  try{for(let i=0;i<RK.length;i++){const s=RA[i],x=RK[i],hn=x.idcard||x.pid;
+  try{for(let i=0;i<RK.length;i++){if(flVis&&!flVis.has(i))continue;const s=RA[i],x=RK[i],hn=x.idcard||x.pid;
     if(s.a.some(v=>v===null)){inc++;continue}
     if(s.a.indexOf(1)<0){no++;continue}
     if(rows('fl').some(r=>r.hn===hn&&r.d===d)){dup++;continue}
