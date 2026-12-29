@@ -6833,7 +6833,7 @@ let V=0,C=CATS[0],I=0,slip=[];
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const F=n=>n?n.toLocaleString('th-TH',{maximumFractionDigits:2}):'-';
 const DT=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d);return m?+m[3]+'/'+ +m[2]+'/'+m[1].slice(2):E(d)};
-const id=x=>x.c+'|'+x.no, tx=x=>x.t.concat(X[id(x)]||[]), list=()=>D.filter(x=>x.c===C);
+const id=x=>x.c+'|'+x.no, tx=x=>x.t.concat((X[id(x)]||[]).slice().sort((a,b)=>String(a[0]).localeCompare(b[0]))), list=()=>D.filter(x=>x.c===C);
 const price=x=>tx(x).reduce((p,t)=>t[3]||p,0);
 // ยกยอดสิ้นปี 2569 เป็นยอดยกมา 1 ต.ค. 2569 (ปีงบ 2570); รายการที่บันทึกผ่านหน้าเว็บถือเป็นของปี 2570
 for(const x of D){const b=Math.round(x.t.reduce((s,t)=>s+t[4]-t[5],0)*100)/100,p=x.t.reduce((p,t)=>t[3]||p,0);if(b<0)x.neg=b;x.t=[['2569-10-01','ยอดยกมา','',p,Math.max(b,0),0]]}
@@ -6843,23 +6843,47 @@ const today=()=>{const d=new Date();return (d.getFullYear()+543)+'-'+String(d.ge
 const msg=s=>{const e=document.getElementById('ps-msg');if(e)e.textContent=s};
 const table=(h,rows)=>'<div class="sc"><table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows+'</table></div>';
 const td=(v,r)=>'<td'+(r?' class="r"':'')+'>'+v+'</td>';
+const low=(x,L)=>{let b=0;return x.t.concat(L.slice().sort((a,c)=>String(a[0]).localeCompare(c[0]))).some(t=>(b+=t[4]-t[5])<0)};
 function card(){
  const x=list()[I]||list()[0];let b=0;
- const rows=tx(x).map(t=>{b+=t[4]-t[5];const p=t[3]||price(x);return '<tr>'+td(DT(t[0]))+td(E(t[1]))+td(E(t[2]))+td(F(t[3]),1)+td(F(t[4]),1)+td(F(t[4]*p),1)+td(F(t[5]),1)+td(F(t[5]*p),1)+td(F(b),1)+td(F(b*p),1)+'</tr>'}).join('');
- return '<h4>บัญชีวัสดุ ปีงบประมาณ 2570</h4><p>ประเภท '+E(C)+' | ชื่อ '+E(x.n)+' | ขนาด '+E(x.s)+' | หน่วยนับ '+E(x.u)+'</p>'+table(['วันเดือนปี','รับจาก/จ่ายให้','เลขที่เอกสาร','ราคา/หน่วย','รับ','ราคา','จ่าย','ราคา','คงเหลือ','ราคา'],rows)
- +'<div class="bar no-print" style="margin-top:10px"><select id="ps-k"><option value="4">รับ</option><option value="5">จ่าย</option></select><input id="ps-w" placeholder="รับจาก/จ่ายให้"><input id="ps-d" placeholder="เลขที่เอกสาร"><input id="ps-q" type="number" min="0" placeholder="จำนวน"><input id="ps-p" type="number" min="0" placeholder="ราคา/หน่วย" value="'+price(x)+'"><button data-a="add">บันทึกรายการ</button></div>';
+ const rows=tx(x).map(t=>{b+=t[4]-t[5];const p=t[3]||price(x);return '<tr>'+td(DT(t[0]))+td(E(t[1]))+td(E(t[2]))+td(F(t[3]),1)+td(F(t[4]),1)+td(F(t[4]*p),1)+td(F(t[5]),1)+td(F(t[5]*p),1)+td(F(b),1)+td(F(b*p),1)+'<td class="no-print">'+((X[id(x)]||[]).includes(t)?'<button data-a="undo" data-k="'+X[id(x)].indexOf(t)+'">ลบ</button>':'')+'</td></tr>'}).join('');
+ return '<h4>บัญชีวัสดุ ปีงบประมาณ 2570</h4><p>ประเภท '+E(C)+' | ชื่อ '+E(x.n)+' | ขนาด '+E(x.s)+' | หน่วยนับ '+E(x.u)+'</p>'+table(['วันเดือนปี','รับจาก/จ่ายให้','เลขที่เอกสาร','ราคา/หน่วย','รับ','ราคา','จ่าย','ราคา','คงเหลือ','ราคา','<span class="no-print">แก้</span>'],rows)
+ +'<div class="bar no-print" style="margin-top:10px"><input id="ps-date" type="date" value="'+(+today().slice(0,4)-543)+today().slice(4)+'"><select id="ps-k"><option value="4">รับ</option><option value="5">จ่าย</option></select><input id="ps-w" placeholder="รับจาก/จ่ายให้"><input id="ps-d" placeholder="เลขที่เอกสาร"><input id="ps-q" type="number" min="0" placeholder="จำนวน"><input id="ps-p" type="number" min="0" placeholder="ราคา/หน่วย" value="'+price(x)+'"><button data-a="add">บันทึกรายการ</button></div>';
 }
 function check(){
  return '<h4>บัญชีตรวจสอบวัสดุ '+E(C)+'<br>รพ.สต.บ้านนายอ ปีงบประมาณ 2570</h4>'+table(['ลำดับ','รายการ','หน่วยนับ','ยอดยกมา','รับมา','จ่ายไป','คงเหลือ','หมายเหตุ'],list().map((x,n)=>{const s=sum(x);return '<tr>'+td(n+1)+td(E(x.n))+td(E(x.u))+td(F(s.o),1)+td(F(s.i),1)+td(F(s.q),1)+td(F(s.b),1)+td(x.neg?'ปี 2569 ยอดติดลบ '+x.neg+' ยกมาเป็น 0 รอตรวจสอบ':'')+'</tr>'}).join(''));
 }
+const WHO={chk:'นางสาวศิริมุกดา โพธิสิม',ok:'นายตะวัน กุดวงค์แก้ว',pay:'นางสาวชไมพร มุงคุณ'};try{Object.assign(WHO,JSON.parse(localStorage.getItem('ps-who')))}catch(e){}
+let MODE='day',SEL='';
+const CSS='.f31{width:100%;min-width:640px;table-layout:fixed;border-collapse:collapse;font:13px "TH Sarabun New",sans-serif;color:#000;background:#fff;margin-bottom:16px}.f31 td{border:1px solid #000!important;padding:3px 5px!important;height:24px;vertical-align:top;background:#fff!important;overflow-wrap:anywhere}.f31 .c{text-align:center}.f31 .r{text-align:right}.f31 .dg{position:relative}.f31 .dg svg{position:absolute;inset:0;width:100%;height:100%}.t31{display:flex;justify-content:space-between;font-weight:700;font-size:16px;padding:0 4px;color:#000}';
+const TH=d=>{const [y,m,dd]=String(d).split('-').map(Number);return dd+'-'+['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][m-1]+'-'+String(y).slice(2)};
+function slips(){
+ const G={};
+ for(const x of D){let b=0;const last=price(x);for(const t of tx(x)){const before=b;b+=t[4]-t[5];if(!(t[5]>0))continue;
+  const k=MODE==='day'?t[0]+' | '+x.c:x.n+' | '+x.c+' #'+x.no;(G[k]=G[k]||[]).push({d:t[0],x,before,q:t[5],p:t[3]||last,no:t[2]})}}
+ return G;
+}
+function page(L,n,N,total){
+ const x=L[0].x,c=(v,k)=>'<td'+(k?' class="'+k+'"':'')+'>'+v+'</td>',dg=v=>'<td class="dg"><svg viewBox="0 0 10 10" preserveAspectRatio="none"><line x1="0" y1="10" x2="10" y2="0" stroke="#000" vector-effect="non-scaling-stroke"/></svg>'+v+'</td>';
+ const org='โรงพยาบาลส่งเสริมสุขภาพตำบลบ้านนายอ',dates=[...new Set(L.map(r=>TH(r.d)))].join(', '),nos=[...new Set(L.map(r=>r.no).filter(Boolean))].join(', ');
+ let rows='';for(let i=0;i<12;i++){const r=L[i];rows+='<tr>'+c(r?n*12+i+1:'','c')+c('')+c(r?E(r.x.n):'')+c(r?F(r.before):'','c')+c(r?E(r.x.u):'','c')+c(r?F(r.q):'','c')+dg(r?F(r.q):'')+c(r?F(r.p):'','r')+c(r?F(r.q*r.p):'','r')+'</tr>'}
+ const sp=(n,t,k)=>'<td colspan="'+n+'"'+(k?' class="'+k+'"':'')+'>'+t+'</td>';
+ return '<div class="t31"><span></span><span>ใบเบิกหรือใบส่งคืน</span><span>แบบ พ.๓๑๐๑</span></div><table class="f31"><colgroup>'+[6,14,27,5,7,7,18,7,9].map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup>'
+ +'<tr>'+sp(3,'แผ่นที่ '+(n+1)+' &emsp; ของจำนวน '+N+' แผ่น')+sp(6,'เลขที่ใบเบิกหรือใบส่งคืน '+E(nos)+' ส่วนราชการ องค์การบริหารส่วนจังหวัดสกลนคร')+'</tr>'
+ +'<tr>'+sp(3,'<b>จาก</b> '+org)+sp(2,'/ <b>เบิก</b>')+sp(4,'หน่วยงาน รพ.สต.บ้านนายอ')+'</tr><tr>'+sp(3,'<b>ถึง</b> '+org)+sp(2,'&emsp;<b>ส่งคืน</b>')+sp(4,'')+'</tr>'
+ +'<tr>'+sp(3,'<b>ประเภทพัสดุ / หรือครุภัณฑ์ที่เกี่ยวข้อง</b><br>'+E(x.c))+sp(3,'<b>วันที่ต้องการ</b><br>'+dates)+sp(3,'<b>ประเภทเงิน</b>')+'</tr>'
+ +'<tr>'+['ลำดับ','หมายเลขพัสดุ','รายการ','คง<br>คลัง','หน่วย<br>นับ','จำนวน'].map(h=>c(h,'c')).join('')+dg('จ่ายหรือ<br>รับคืน<span style="float:right">ค้างจ่าย</span>')+c('ราคา<br>หน่วยละ','c')+c('ราคารวม','c')+'</tr>'+rows
+ +'<tr>'+sp(3,'หลักฐานที่ใช้เบิก / ส่งคืน')+sp(5,'รวมแผ่นนี้','c')+c(F(L.reduce((s,r)=>s+r.q*r.p,0)),'r')+'</tr><tr>'+sp(3,'&emsp;&emsp;ใบเบิก แบบ พ.๓๑๐๑')+sp(5,'รวมทั้งสิ้น','c')+c(n===N-1?F(total):'','r')+'</tr>'
+ +'<tr><td colspan="3" rowspan="3">ให้บุคคลต่อไปนี้ เป็นผู้รับพัสดุแทนได้<br><br><br><div class="c">....................................ผู้ขอเบิกวัสดุ<br>(....................................)</div><br><br>ผู้มีสิทธิ์เบิก / ส่งคืน</td>'+sp(6,'ผู้ตรวจสอบ<br><br><div class="c">('+E(WHO.chk)+')</div>')+'</tr>'
+ +'<tr>'+sp(6,'ผู้อนุมัติจ่าย / รับคืน<br><br><div class="c">('+E(WHO.ok)+')</div>')+'</tr><tr>'+sp(6,'<br>ผู้จ่าย &emsp;&emsp; ('+E(WHO.pay)+')')+'</tr>'
+ +'<tr>'+sp(3,'ได้รับของตามจำนวนและรายการที่จ่ายเรียบร้อยแล้ว<br>ผู้รับพัสดุ')+sp(6,'รหัสจ่าย &emsp; ค. ครั้งคราว &emsp; รหัสส่งคืน &emsp; ช.ใช้การได้<br>&emsp;&emsp;&emsp;&emsp;&emsp;ป.ประจำ &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; ชม.ใช้การไม่ได้')+'</tr></table>';
+}
 function req(){
- let sumv=0;
- const rows=slip.map((r,n)=>{const v=r.q*r.p;sumv+=v;return '<tr>'+td(n+1)+td(E(r.x.n))+td(F(sum(r.x).b),1)+td(E(r.x.u))+td(F(r.q),1)+td(F(r.p),1)+td(F(v),1)+'<td class="no-print"><button data-a="del" data-n="'+n+'">ลบ</button></td></tr>'}).join('');
- const f=(i,l,v)=>'<label>'+l+' <input id="'+i+'" value="'+E(H[i]??v)+'"></label>';
- return '<h4>ใบเบิกหรือใบส่งคืน (แบบ พ.3101) ปีงบประมาณ 2570</h4><div class="bar">'+f('ps-no','เลขที่','')+f('ps-from','จาก','รพ.สต.บ้านนายอ')+f('ps-to','ถึง','รพ.สต.บ้านนายอ')+f('ps-need','วันที่ต้องการ','')+f('ps-money','ประเภทเงิน','')+'</div>'
- +'<div class="bar no-print"><select id="ps-it">'+list().map((x,n)=>'<option value="'+n+'">'+E(x.n)+' (คงเหลือ '+sum(x).b+')</option>').join('')+'</select><input id="ps-q" type="number" min="1" placeholder="จำนวน"><button data-a="line">เพิ่มในใบเบิก</button></div>'
- +table(['ลำดับ','รายการ','คงคลัง','หน่วยนับ','จำนวน','ราคา/หน่วย','ราคารวม'],rows+'<tr><td colspan="6" class="r">รวมทั้งสิ้น</td>'+td(F(sumv),1)+'</tr>')
- +'<p style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px;text-align:center">'+['ผู้เบิก','ผู้ตรวจสอบ','ผู้อนุมัติจ่าย','ผู้จ่าย','ผู้รับพัสดุ'].map(s=>'<span>ลงชื่อ ........................ '+s+'<br>(........................)</span>').join('')+'</p><div class="no-print"><button data-a="issue">บันทึกใบเบิกและตัดจ่าย</button></div>';
+ const G=slips(),K=Object.keys(G).sort().reverse();if(!K.includes(SEL))SEL=K[0]||'';
+ let body='<p style="text-align:center">ยังไม่มีรายการจ่าย ให้บันทึก "จ่าย" ในหน้าบัญชีวัสดุ แล้วใบเบิกจะขึ้นที่นี่</p>';
+ if(SEL){const L=G[SEL].sort((a,b)=>String(a.d).localeCompare(b.d)),N=Math.ceil(L.length/12),total=L.reduce((s,r)=>s+r.q*r.p,0);body='';for(let n=0;n<N;n++)body+=page(L.slice(n*12,n*12+12),n,N,total)}
+ return '<style>'+CSS+'</style><div class="bar no-print"><select id="ps-mode"><option value="day">รายวัน (แยกประเภทวัสดุ)</option><option value="item"'+(MODE==='item'?' selected':'')+'>รายวัสดุ</option></select><select id="ps-sel">'+K.map(k=>'<option value="'+E(k)+'"'+(k===SEL?' selected':'')+'>'+E(MODE==='day'?TH(k.split(' | ')[0])+' | '+k.split(' | ')[1]:k.split(' #')[0])+'</option>').join('')+'</select></div>'
+ +'<details class="no-print"><summary>ชื่อผู้ลงนาม</summary><div class="bar">'+[['chk','ผู้ตรวจสอบ'],['ok','ผู้อนุมัติจ่าย'],['pay','ผู้จ่าย']].map(([k,l])=>'<label>'+l+' <input id="who-'+k+'" value="'+E(WHO[k])+'"></label>').join('')+'</div></details><div class="sc" id="ps-form">'+body+'</div>';
 }
 function stock(){
  const M=['ต.ค.','พ.ย.','ธ.ค.','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.'],r=M.map(()=>[0,0]);let open=0;
@@ -6882,21 +6906,22 @@ function draw(){
  const el=document.getElementById('ps');if(!el)return;
  el.querySelectorAll('input[id^="ps-"]').forEach(i=>{if(/ps-(no|from|to|need|money)/.test(i.id))H[i.id]=i.value});
  const st=D.map(x=>[sum(x).b,price(x)]);
- el.innerHTML=window.psHead(V,[['รายการวัสดุ',D.length],['มีของคงคลัง',st.filter(v=>v[0]>0).length],['มูลค่าคงคลัง (บาท)',F(st.reduce((t,v)=>t+v[0]*v[1],0))]])+'<div class="bar no-print">'+(V===4?monthSel():'<select id="ps-c">'+CATS.map(c=>'<option'+(c===C?' selected':'')+'>'+E(c)+'</option>').join('')+'</select>')
+ el.innerHTML=window.psHead(V,[['รายการวัสดุ',D.length],['มีของคงคลัง',st.filter(v=>v[0]>0).length],['มูลค่าคงคลัง (บาท)',F(st.reduce((t,v)=>t+v[0]*v[1],0))]])+'<div class="bar no-print">'+(V===2?'':V===4?monthSel():'<select id="ps-c">'+CATS.map(c=>'<option'+(c===C?' selected':'')+'>'+E(c)+'</option>').join('')+'</select>')
  +(V===0?'<select id="ps-i">'+list().map((x,n)=>'<option value="'+n+'"'+(n===I?' selected':'')+'>'+(n+1)+'. '+E(x.n)+'</option>').join('')+'</select>':'')+'<button data-a="print">พิมพ์</button></div><div id="ps-doc">'+[card,check,req,stock,total][V]()+'</div><p id="ps-msg" role="status" class="no-print"></p>';
 }
 function act(e){
  const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,val=i=>document.getElementById(i).value,q=()=>+val('ps-q');
  if(a==='view'){V=+b.dataset.n;draw()}
  if(a==='del'){slip.splice(+b.dataset.n,1);draw()}
- if(a==='print'){const w=window.open('');if(!w)return msg('เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณาอนุญาตป๊อปอัป');const n=document.getElementById('ps-doc').cloneNode(true);n.querySelectorAll('.no-print').forEach(x=>x.remove());const src=document.querySelectorAll('#ps-doc input');n.querySelectorAll('input').forEach((x,k)=>x.replaceWith(src[k].value));w.document.write('<meta charset="utf-8"><style>@page{size:A4 landscape;margin:12mm}body{font:14px "TH Sarabun New",sans-serif}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:3px}.r{text-align:right}h4{text-align:center}label{margin-right:14px}</style>'+n.innerHTML);w.document.close();w.print()}
- if(a==='add'){const x=list()[I],k=+val('ps-k'),n=q();if(!(n>0))return msg('กรอกจำนวนมากกว่า 0');if(k===5&&n>sum(x).b)return msg('จ่ายเกินยอดคงเหลือ');const t=[today(),val('ps-w'),val('ps-d'),+val('ps-p'),0,0];t[k]=n;add(x,t);draw()}
- if(a==='line'){const x=list()[+val('ps-it')],n=q(),used=slip.filter(r=>r.x===x).reduce((s,r)=>s+r.q,0);if(!(n>0))return msg('กรอกจำนวนมากกว่า 0');if(n+used>sum(x).b)return msg('เบิกเกินยอดคงเหลือ');slip.push({x,q:n,p:price(x)});draw()}
- if(a==='issue'){if(!slip.length)return msg('ยังไม่มีรายการในใบเบิก');const no=val('ps-no'),to=val('ps-from');for(const r of slip)add(r.x,[today(),'เบิกโดย '+to,no,r.p,0,r.q]);slip=[];draw();msg('ตัดจ่ายในบัญชีวัสดุแล้ว')}
+ if(a==='print'){const f=V===2;if(f&&!SEL)return msg('ยังไม่มีใบเบิกให้พิมพ์');const w=window.open('');if(!w)return msg('เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณาอนุญาตป๊อปอัป');const n=document.getElementById(f?'ps-form':'ps-doc').cloneNode(true);n.querySelectorAll('.no-print').forEach(x=>x.remove());n.querySelectorAll('th').forEach(x=>{if(!x.textContent.trim())x.remove()});w.document.write('<meta charset="utf-8"><style>@page{size:A4 '+(f?'portrait':'landscape')+';margin:10mm}body{font:14px "TH Sarabun New",sans-serif;margin:0}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:3px}.r{text-align:right}h4{text-align:center}'+(f?CSS+'.f31{min-width:0;break-after:page}.f31:last-child{break-after:auto}':'')+'</style>'+n.innerHTML);w.document.close();w.print()}
+ if(a==='add'){const x=list()[I],k=+val('ps-k'),n=q(),dv=val('ps-date');if(!dv)return msg('เลือกวันที่');const d=(+dv.slice(0,4)+543)+dv.slice(4);
+  if(d<'2569-10-01'||d>'2570-09-30')return msg('วันที่ต้องอยู่ในปีงบประมาณ 2570');if(!(n>0))return msg('กรอกจำนวนมากกว่า 0');
+  const t=[d,val('ps-w'),val('ps-d'),+val('ps-p'),0,0];t[k]=n;if(low(x,(X[id(x)]||[]).concat([t])))return msg('จ่ายเกินยอดคงเหลือ ณ วันที่เลือก');add(x,t);draw();msg('บันทึกแล้ว')}
+ if(a==='undo'){const x=list()[I],L=X[id(x)],rest=L.filter((_,i)=>i!==+b.dataset.k);if(low(x,rest))return msg('ลบไม่ได้ จะทำให้ยอดคงเหลือติดลบ');X[id(x)]=rest;try{localStorage.setItem(KEY,JSON.stringify(X))}catch(e){}draw()}
 }
 window.psOpen=function(v){
  let el=document.getElementById('ps');
- if(!el){document.getElementById('mod-detail').insertAdjacentHTML('beforeend','<div id="ps"></div>');el=document.getElementById('ps');el.onclick=act;el.onchange=e=>{if(e.target.id==='ps-m'){M2=e.target.value;draw()}if(e.target.id==='ps-c'){C=e.target.value;I=0;slip=[];draw()}if(e.target.id==='ps-i'){I=+e.target.value;draw()}}}
+ if(!el){document.getElementById('mod-detail').insertAdjacentHTML('beforeend','<div id="ps"></div>');el=document.getElementById('ps');el.onclick=act;el.onchange=e=>{const t=e.target;if(t.id==='ps-mode'){MODE=t.value;SEL='';draw()}if(t.id==='ps-sel'){SEL=t.value;draw()}if(t.id.startsWith('who-')){WHO[t.id.slice(4)]=t.value;try{localStorage.setItem('ps-who',JSON.stringify(WHO))}catch(_){}draw()}if(e.target.id==='ps-m'){M2=e.target.value;draw()}if(e.target.id==='ps-c'){C=e.target.value;I=0;slip=[];draw()}if(e.target.id==='ps-i'){I=+e.target.value;draw()}}}
  V=v;draw();el.scrollIntoView({behavior:'smooth'});
 };
 })();
