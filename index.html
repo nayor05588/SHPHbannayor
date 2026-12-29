@@ -6854,13 +6854,13 @@ function check(){
  return '<h4>บัญชีตรวจสอบวัสดุ '+E(C)+'<br>รพ.สต.บ้านนายอ ปีงบประมาณ 2570</h4>'+table(['ลำดับ','รายการ','หน่วยนับ','ยอดยกมา','รับมา','จ่ายไป','คงเหลือ','หมายเหตุ'],list().map((x,n)=>{const s=sum(x);return '<tr>'+td(n+1)+td(E(x.n))+td(E(x.u))+td(F(s.o),1)+td(F(s.i),1)+td(F(s.q),1)+td(F(s.b),1)+td(x.neg?'ปี 2569 ยอดติดลบ '+x.neg+' ยกมาเป็น 0 รอตรวจสอบ':'')+'</tr>'}).join(''));
 }
 const WHO={chk:'นางสาวศิริมุกดา โพธิสิม',ok:'นายตะวัน กุดวงค์แก้ว',pay:'นางสาวชไมพร มุงคุณ'};try{Object.assign(WHO,JSON.parse(localStorage.getItem('ps-who')))}catch(e){}
-let MODE='day',SEL='';
+let SEL='';
 const CSS='.f31{width:100%;min-width:640px;table-layout:fixed;border-collapse:collapse;font:13px "TH Sarabun New",sans-serif;color:#000;background:#fff;margin-bottom:16px}.f31 td{border:1px solid #000!important;padding:3px 5px!important;height:24px;vertical-align:top;background:#fff!important;overflow-wrap:anywhere}.f31 .c{text-align:center}.f31 .r{text-align:right}.f31 .dg{position:relative}.f31 .dg svg{position:absolute;inset:0;width:100%;height:100%}.t31{display:flex;justify-content:space-between;font-weight:700;font-size:16px;padding:0 4px;color:#000}';
 const TH=d=>{const [y,m,dd]=String(d).split('-').map(Number);return dd+'-'+['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][m-1]+'-'+String(y).slice(2)};
 function slips(){
  const G={};
  for(const x of D){let b=0;const last=price(x);for(const t of tx(x)){const before=b;b+=t[4]-t[5];if(!(t[5]>0))continue;
-  const k=MODE==='day'?t[0]+' | '+x.c:x.n+' | '+x.c+' #'+x.no;(G[k]=G[k]||[]).push({d:t[0],x,before,q:t[5],p:t[3]||last,no:t[2]})}}
+  const L=G[t[0]+' | '+x.c]=G[t[0]+' | '+x.c]||[],pr=t[3]||last,r=L.find(r=>r.x===x&&r.p===pr);if(r){r.q+=t[5];if(t[2]&&!r.no.includes(t[2]))r.no=[r.no,t[2]].filter(Boolean).join(', ')}else L.push({d:t[0],x,before,q:t[5],p:pr,no:t[2]})}}
  return G;
 }
 function page(L,n,N,total){
@@ -6882,7 +6882,8 @@ function req(){
  const G=slips(),K=Object.keys(G).sort().reverse();if(!K.includes(SEL))SEL=K[0]||'';
  let body='<p style="text-align:center">ยังไม่มีรายการจ่าย ให้บันทึก "จ่าย" ในหน้าบัญชีวัสดุ แล้วใบเบิกจะขึ้นที่นี่</p>';
  if(SEL){const L=G[SEL].sort((a,b)=>String(a.d).localeCompare(b.d)),N=Math.ceil(L.length/12),total=L.reduce((s,r)=>s+r.q*r.p,0);body='';for(let n=0;n<N;n++)body+=page(L.slice(n*12,n*12+12),n,N,total)}
- return '<style>'+CSS+'</style><div class="bar no-print"><select id="ps-mode"><option value="day">รายวัน (แยกประเภทวัสดุ)</option><option value="item"'+(MODE==='item'?' selected':'')+'>รายวัสดุ</option></select><select id="ps-sel">'+K.map(k=>'<option value="'+E(k)+'"'+(k===SEL?' selected':'')+'>'+E(MODE==='day'?TH(k.split(' | ')[0])+' | '+k.split(' | ')[1]:k.split(' #')[0])+'</option>').join('')+'</select></div>'
+ const day=SEL.split(' | ')[0],opt=(v,l,on)=>'<option value="'+E(v)+'"'+(on?' selected':'')+'>'+E(l)+'</option>';
+ return '<style>'+CSS+'</style>'+(SEL?'<div class="bar no-print"><label>วันที่ต้องการ <select id="ps-day">'+[...new Set(K.map(k=>k.split(' | ')[0]))].map(d=>opt(d,TH(d),d===day)).join('')+'</select></label><label>ประเภทวัสดุ <select id="ps-sel">'+K.filter(k=>k.startsWith(day+' | ')).map(k=>opt(k,k.split(' | ')[1],k===SEL)).join('')+'</select></label></div>':'')
  +'<details class="no-print"><summary>ชื่อผู้ลงนาม</summary><div class="bar">'+[['chk','ผู้ตรวจสอบ'],['ok','ผู้อนุมัติจ่าย'],['pay','ผู้จ่าย']].map(([k,l])=>'<label>'+l+' <input id="who-'+k+'" value="'+E(WHO[k])+'"></label>').join('')+'</div></details><div class="sc" id="ps-form">'+body+'</div>';
 }
 function stock(){
@@ -6921,7 +6922,7 @@ function act(e){
 }
 window.psOpen=function(v){
  let el=document.getElementById('ps');
- if(!el){document.getElementById('mod-detail').insertAdjacentHTML('beforeend','<div id="ps"></div>');el=document.getElementById('ps');el.onclick=act;el.onchange=e=>{const t=e.target;if(t.id==='ps-mode'){MODE=t.value;SEL='';draw()}if(t.id==='ps-sel'){SEL=t.value;draw()}if(t.id.startsWith('who-')){WHO[t.id.slice(4)]=t.value;try{localStorage.setItem('ps-who',JSON.stringify(WHO))}catch(_){}draw()}if(e.target.id==='ps-m'){M2=e.target.value;draw()}if(e.target.id==='ps-c'){C=e.target.value;I=0;slip=[];draw()}if(e.target.id==='ps-i'){I=+e.target.value;draw()}}}
+ if(!el){document.getElementById('mod-detail').insertAdjacentHTML('beforeend','<div id="ps"></div>');el=document.getElementById('ps');el.onclick=act;el.onchange=e=>{const t=e.target;if(t.id==='ps-day'){SEL=Object.keys(slips()).find(k=>k.startsWith(t.value+' | '));draw()}if(t.id==='ps-sel'){SEL=t.value;draw()}if(t.id.startsWith('who-')){WHO[t.id.slice(4)]=t.value;try{localStorage.setItem('ps-who',JSON.stringify(WHO))}catch(_){}draw()}if(e.target.id==='ps-m'){M2=e.target.value;draw()}if(e.target.id==='ps-c'){C=e.target.value;I=0;slip=[];draw()}if(e.target.id==='ps-i'){I=+e.target.value;draw()}}}
  V=v;draw();el.scrollIntoView({behavior:'smooth'});
 };
 })();
