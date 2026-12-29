@@ -6881,7 +6881,8 @@ const monthSel=()=>'<select id="ps-m"><option value="">ทั้งปีงบ�
 function draw(){
  const el=document.getElementById('ps');if(!el)return;
  el.querySelectorAll('input[id^="ps-"]').forEach(i=>{if(/ps-(no|from|to|need|money)/.test(i.id))H[i.id]=i.value});
- el.innerHTML='<div class="bar no-print">'+T.map((t,n)=>'<button data-a="view" data-n="'+n+'" class="'+(n===V?'on':'')+'">'+t+'</button>').join('')+'</div><div class="bar no-print">'+(V===4?monthSel():'<select id="ps-c">'+CATS.map(c=>'<option'+(c===C?' selected':'')+'>'+E(c)+'</option>').join('')+'</select>')
+ const st=D.map(x=>[sum(x).b,price(x)]);
+ el.innerHTML=window.psHead(V,[['รายการวัสดุ',D.length],['มีของคงคลัง',st.filter(v=>v[0]>0).length],['มูลค่าคงคลัง (บาท)',F(st.reduce((t,v)=>t+v[0]*v[1],0))]])+'<div class="bar no-print">'+(V===4?monthSel():'<select id="ps-c">'+CATS.map(c=>'<option'+(c===C?' selected':'')+'>'+E(c)+'</option>').join('')+'</select>')
  +(V===0?'<select id="ps-i">'+list().map((x,n)=>'<option value="'+n+'"'+(n===I?' selected':'')+'>'+(n+1)+'. '+E(x.n)+'</option>').join('')+'</select>':'')+'<button data-a="print">พิมพ์</button></div><div id="ps-doc">'+[card,check,req,stock,total][V]()+'</div><p id="ps-msg" role="status" class="no-print"></p>';
 }
 function act(e){
@@ -6922,7 +6923,7 @@ function disp(){
 }
 function draw(){
  const el=document.getElementById('ps');
- el.innerHTML='<div class="bar no-print">'+['ทะเบียนครุภัณฑ์','ตัดจำหน่าย'].map((t,n)=>'<button data-a="view" data-n="'+n+'" class="'+(n===V?'on':'')+'">'+t+'</button>').join('')+'</div><div class="bar no-print"><select id="as-c"><option value="">ทุกประเภท</option>'+G.map(g=>'<option'+(g===C?' selected':'')+'>'+E(g)+'</option>').join('')+'</select><input id="as-s" placeholder="ค้นหารหัสหรือชื่อ แล้วกด Enter" value="'+E(Q)+'"><button data-a="print">พิมพ์</button></div><div id="ps-doc">'+(V?disp():reg())+'</div><p id="as-msg" role="status" class="no-print"></p>';
+ el.innerHTML=window.psHead(5+V,[['ครุภัณฑ์และทรัพย์สิน',A.length],['ครบอายุใช้งาน',A.filter(over).length],['ในบัญชีจำหน่าย',Object.keys(X).length]])+'<div class="bar no-print"><select id="as-c"><option value="">ทุกประเภท</option>'+G.map(g=>'<option'+(g===C?' selected':'')+'>'+E(g)+'</option>').join('')+'</select><input id="as-s" placeholder="ค้นหารหัสหรือชื่อ แล้วกด Enter" value="'+E(Q)+'"><button data-a="print">พิมพ์</button></div><div id="ps-doc">'+(V?disp():reg())+'</div><p id="as-msg" role="status" class="no-print"></p>';
 }
 function act(e){
  const b=e.target.closest('button[data-a]');if(!b)return;const d=b.dataset,v=i=>document.getElementById(i).value;
@@ -6938,6 +6939,34 @@ window.asOpen=function(v){
  V=v;draw();el.scrollIntoView({behavior:'smooth'});
 };
 })();
+</script>
+<style>
+#ps{border:0;border-radius:24px;padding:20px;background:linear-gradient(160deg,#f8fafc,#eef2ff 60%,#ecfeff);box-shadow:0 20px 50px -20px rgba(49,46,129,.35)}
+#ps .hero{border-radius:18px;padding:20px;margin-bottom:14px;color:#fff;background:linear-gradient(120deg,#312e81,#4f46e5 45%,#0891b2)}
+#ps .hero b{display:block;font-size:20px}#ps .hero small{opacity:.85}
+#ps .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+#ps .stats div{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:10px 14px;font-size:12px}#ps .stats b{font-size:22px}
+#ps .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+#ps button{border:1px solid #c7d2fe;border-radius:12px;background:#fff;color:#3730a3;white-space:nowrap;transition:.2s}
+#ps button:hover{transform:translateY(-1px);box-shadow:0 6px 14px -6px rgba(79,70,229,.5)}
+#ps button.on{border-color:transparent;background:linear-gradient(120deg,#4f46e5,#0891b2);color:#fff}
+#ps button i{margin-right:6px}
+#ps select,#ps input{border:1px solid #c7d2fe;border-radius:12px;padding:8px 12px}
+#ps select:focus,#ps input:focus,#ps button:focus-visible{outline:3px solid #a5b4fc;outline-offset:1px}
+#ps-doc{background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(15,23,42,.06)}
+#ps h4{font-size:16px;color:#312e81;margin-bottom:12px}
+#ps .sc{max-height:65vh;overflow:auto;border:1px solid #e2e8f0;border-radius:12px}
+#ps th,#ps td{border:0;border-bottom:1px solid #e2e8f0;padding:8px 10px}
+#ps th{position:sticky;top:0;background:#eef2ff;color:#312e81}
+#ps tr:nth-child(even) td{background:#f8fafc}#ps tr:hover td{background:#ecfeff}
+#ps .r{font-variant-numeric:tabular-nums}
+</style>
+<script>
+window.psHead=function(cur,stats){
+const M=[['บัญชีวัสดุ','book'],['ตรวจสอบวัสดุ','clipboard-check'],['ใบเบิก/ส่งคืน','file-signature'],['คงคลังวัสดุ','warehouse'],['คงคลังรวม','chart-column'],['ทะเบียนครุภัณฑ์','computer'],['ตัดจำหน่าย','box-archive']];
+return '<div class="no-print"><div class="hero"><b><i class="fa-solid fa-boxes-stacked"></i> ระบบจัดการงานพัสดุ</b><small>รพ.สต.บ้านนายอ · ปีงบประมาณ 2570</small><div class="stats">'+stats.map(x=>'<div>'+x[0]+'<br><b>'+x[1]+'</b></div>').join('')+'</div></div><div class="tabs">'+M.map((m,n)=>'<button data-nav="'+n+'" class="'+(n===cur?'on':'')+'"><i class="fa-solid fa-'+m[1]+'"></i>'+m[0]+'</button>').join('')+'</div></div>';
+};
+document.addEventListener('click',e=>{const b=e.target.closest('#ps button[data-nav]');if(!b)return;const n=+b.dataset.nav,o=document.getElementById('ps');o.remove();n<5?psOpen(n):asOpen(n-5)});
 </script>
 </body>
 </html>
