@@ -6948,7 +6948,7 @@ function stock(){
  return '<h4>คงคลัง'+E(C)+' ปีงบประมาณ 2570 (บาท)</h4>'+table(['เดือน','ยอดยกมา','รับ','จ่าย','คงเหลือ'],r.map((v,k)=>{const o=b;b+=v[0]-v[1];return '<tr>'+td(M[k])+td(F(o),1)+td(F(v[0]),1)+td(F(v[1]),1)+td(F(b),1)+'</tr>'}).join(''));
 }
 let H={},M2='';
-function total(){
+function totalOf(M2){
  const names=['วัสดุสำนักงาน','วัสดุงานบ้านงานครัว','วัสดุคอมพิวเตอร์','วัสดุการเกษตร','วัสดุก่อสร้าง','วัสดุยานพาหนะ','วัสดุการแพทย์','วัสดุน้ำมันเชื้อเพลิง'];
  names.push(...CATS.filter(c=>!names.includes(c)));
  const ML=['ตุลาคม 2569','พฤศจิกายน 2569','ธันวาคม 2569','มกราคม 2570','กุมภาพันธ์ 2570','มีนาคม 2570','เมษายน 2570','พฤษภาคม 2570','มิถุนายน 2570','กรกฎาคม 2570','สิงหาคม 2570','กันยายน 2570'];
@@ -6957,7 +6957,14 @@ function total(){
  return '<h4>รายงานคงคลังรวม วัสดุ รพ.สต.บ้านนายอ<br>'+(M2===''?'ปีงบประมาณ 2570':'ประจำเดือน'+ML[+M2])+' (บาท)</h4>'+table(['ประเภทวัสดุ','ยอดยกมา','รับ','จ่าย','คงเหลือ'],rows+'<tr><th>รวมทั้งสิ้น</th>'+sumAll.map(n=>'<th class="r">'+F(n)+'</th>').join('')+'</tr>')
  +'<p style="display:flex;justify-content:space-around;margin-top:30px;text-align:center"><span>ลงชื่อ ................ เจ้าหน้าที่พัสดุ</span><span>ลงชื่อ ................ ผู้อำนวยการ รพ.สต.</span></p>';
 }
-const monthSel=()=>'<select id="ps-m"><option value="">ทั้งปีงบประมาณ</option>'+['ต.ค.','พ.ย.','ธ.ค.','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.'].map((m,k)=>'<option value="'+k+'"'+(M2===String(k)?' selected':'')+'>'+m+'</option>').join('')+'</select>';
+function total(){
+  if(M2!=='')return totalOf(M2);
+  const k=d=>(+String(d).split('-')[1]+2)%12,now=today();
+  let last=now>'2570-09-30'?11:now<'2569-10-01'?0:k(now);
+  for(const x of D)for(const t of tx(x))if(!op(t))last=Math.max(last,k(t[0]));
+  return Array.from({length:last+1},(_,m)=>'<div style="margin-bottom:28px'+(m<last?';break-after:page':'')+'">'+totalOf(String(m))+'</div>').join('');
+}
+const monthSel=()=>'<select id="ps-m"><option value="">ทุกเดือน (แยกรายเดือน)</option>'+['ต.ค.','พ.ย.','ธ.ค.','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.'].map((m,k)=>'<option value="'+k+'"'+(M2===String(k)?' selected':'')+'>'+m+'</option>').join('')+'</select>';
 function draw(){
  const el=document.getElementById('ps');if(!el)return;
  el.querySelectorAll('input[id^="ps-"]').forEach(i=>{if(/ps-(no|from|to|need|money)/.test(i.id))H[i.id]=i.value});
