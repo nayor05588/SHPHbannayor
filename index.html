@@ -6315,8 +6315,8 @@ window.fsFlSize=v=>{flSize=+v;flNo=0;try{localStorage.setItem('fsFlSize',v)}catc
 window.fsFlGo=n=>{flNo=n;renderList()};
 const flDraft=(()=>{try{return JSON.parse(localStorage.getItem('fsFlDraft')||'{}')}catch(e){return {}}})();
 const flKeep=()=>{try{localStorage.setItem('fsFlDraft',JSON.stringify(flDraft))}catch(e){}};
-/* ผลตรวจฟัน: ปุ่มชุดตั้งต้นทำทีละคน ช่องฟันผุเว้นว่างให้กรอกตามที่ตรวจจริง */
-const DC_L=['ฟันแท้ที่มี','ผุไม่ได้อุด','ผุอุดแล้ว','ถอน/หลุด','ต้องรักษา-อุด','ต้องเคลือบหลุมร่องฟัน','ต้องถอน/รักษาคลองราก','คู่สบฟันแท้'],DC_DEF=['28','','0','0','0','0','0','0'];
+/* ผลตรวจฟัน: ปุ่มชุดตั้งต้นทำทีละคน แก้ค่าให้ตรงตามที่ตรวจจริง */
+const DC_L=['ฟันแท้ที่มี','ผุไม่ได้อุด','ผุอุดแล้ว','ถอน/หลุด','ต้องรักษา-อุด','ต้องเคลือบหลุมร่องฟัน','ต้องถอน/รักษาคลองราก','คู่สบฟันแท้'],DC_DEF=['28','0','0','0','0','0','0','0'];
 const dcCell=i=>'<div style="display:flex;flex-wrap:wrap;gap:.25rem;align-items:flex-end;min-width:15rem;max-width:22rem"><button type="button" class="fs-btn ln sm" onclick="fsDcDef('+i+')">ชุดตั้งต้น</button>'+DC_L.map((t,k)=>'<label style="font-size:.7rem;width:4.6rem">'+t+'<input type="number" min="0" max="32" id="dc-'+i+'-'+k+'" value="'+E(RA[i].dc[k])+'" onchange="fsDcSet('+i+','+k+',this.value)" style="width:100%;padding:.15rem"></label>').join('')+'</div>';
 window.fsDcSet=(i,k,v)=>{RA[i].dc[k]=v;flStore(i);flKeep()};
 window.fsDcDef=i=>{DC_DEF.forEach((v,k)=>{if(v!==''){RA[i].dc[k]=v}const e=$('dc-'+i+'-'+k);if(e)e.value=RA[i].dc[k]});flStore(i);flKeep();const e=$('dc-'+i+'-1');if(e)e.focus()};
@@ -6505,7 +6505,7 @@ window.fsRkSave=async function(){
     if(s.a.some(v=>v===null)){inc++;continue}
     if(s.a.indexOf(1)<0){no++;continue}
     if(rows('fl').some(r=>r.hn===hn&&r.d===d)){dup++;continue}
-    if(s.dc.some(v=>v!=='')&&!dcOk(s.dc)){toast(x.name+': กรอกผลตรวจฟันให้ครบ (ช่องฟันผุด้วย)');inc++;continue}
+    if(s.dc.some(v=>v!=='')&&!dcOk(s.dc)){toast(x.name+': กรอกผลตรวจฟันให้ครบ');inc++;continue}
     const ref=rtdb.ref('feeSchedule/fl'),id=ref.push().key,rec={d:d,hn:hn,nm:x.name,age:x.age,who:who,by:me(),t:Date.now(),rk:rkBits(i)};
     if(s.th.size)rec.th=[...s.th].join(',');
     if(dcOk(s.dc))rec.dc=s.dc.map(Number);
