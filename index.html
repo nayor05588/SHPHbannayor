@@ -6965,11 +6965,30 @@ function total(){
   return Array.from({length:last+1},(_,m)=>'<div style="margin-bottom:28px'+(m<last?';break-after:page':'')+'">'+totalOf(String(m))+'</div>').join('');
 }
 const monthSel=()=>'<select id="ps-m"><option value="">ทุกเดือน (แยกรายเดือน)</option>'+['ต.ค.','พ.ย.','ธ.ค.','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.'].map((m,k)=>'<option value="'+k+'"'+(M2===String(k)?' selected':'')+'>'+m+'</option>').join('')+'</select>';
+// ช่องค้นหารายการวัสดุ: พิมพ์ชื่อ ขนาด หรือลำดับ แล้วคลิกหรือกด Enter
+const label=(x,n)=>(n+1)+'. '+x.n+(x.s&&x.s!==x.n?' ('+x.s+')':'');
+let HL=0,HITS=[];
+function paint(){const box=document.getElementById('ps-list');if(!box)return;
+  box.innerHTML=HITS.map((h,k)=>'<div role="option" aria-selected="'+(k===HL)+'" data-n="'+h[1]+'" style="padding:8px 12px;cursor:pointer'+(k===HL?';background:#e0e7ff':'')+'">'+E(h[0])+'</div>').join('')||'<div style="padding:8px 12px">ไม่พบรายการ</div>';
+  if(box.children[HL])box.children[HL].scrollIntoView({block:'nearest'})}
+function find(q,at){const w=q.toLowerCase().split(/\s+/).filter(Boolean);HITS=list().map((x,n)=>[label(x,n),n]).filter(h=>w.every(v=>h[0].toLowerCase().includes(v)));HL=Math.max(0,HITS.findIndex(h=>h[1]===at));
+  const box=document.getElementById('ps-list');box.hidden=false;document.getElementById('ps-find').setAttribute('aria-expanded','true');paint()}
+function shut(){const box=document.getElementById('ps-list'),i=document.getElementById('ps-find');if(!box||!i)return;box.hidden=true;i.setAttribute('aria-expanded','false');i.value=label(list()[I]||list()[0],I)}
+const pick=n=>{I=n;draw()};
+document.addEventListener('focusin',e=>{if(e.target.id==='ps-find'){e.target.select();find('',I)}});
+document.addEventListener('focusout',e=>{if(e.target.id==='ps-find')shut()});
+document.addEventListener('input',e=>{if(e.target.id==='ps-find')find(e.target.value)});
+document.addEventListener('mousedown',e=>{if(!e.target.closest('#ps-list'))return;e.preventDefault();const o=e.target.closest('[data-n]');if(o)pick(+o.dataset.n)});
+document.addEventListener('click',e=>{if(e.target.id==='ps-find'&&document.getElementById('ps-list').hidden){e.target.select();find('',I)}});
+document.addEventListener('keydown',e=>{if(e.target.id!=='ps-find'||e.isComposing)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();HL=Math.max(0,Math.min(HITS.length-1,HL+(e.key==='ArrowDown'?1:-1)));paint()}
+  if(e.key==='Enter'){e.preventDefault();if(!document.getElementById('ps-list').hidden&&HITS[HL])pick(HITS[HL][1])}
+  if(e.key==='Escape')shut()});
 function draw(){
  const el=document.getElementById('ps');if(!el)return;
  el.querySelectorAll('input[id^="ps-"]').forEach(i=>{if(/ps-(no|from|to|need|money)/.test(i.id))H[i.id]=i.value});
  el.innerHTML='<div id="ps-head">'+head()+'</div>'+'<div class="bar no-print">'+(V===2?'':V===4?monthSel():'<select id="ps-c">'+CATS.map(c=>'<option'+(c===C?' selected':'')+'>'+E(c)+'</option>').join('')+'</select>')
- +(V===0?'<select id="ps-i">'+list().map((x,n)=>'<option value="'+n+'"'+(n===I?' selected':'')+'>'+(n+1)+'. '+E(x.n)+'</option>').join('')+'</select>':'')+'<button data-a="print">พิมพ์</button></div><div id="ps-doc">'+[card,check,req,stock,total][V]()+'</div><p id="ps-msg" role="status" class="no-print"></p>';
+ +(V===0?'<span style="position:relative;flex:1;min-width:240px;max-width:460px"><input id="ps-find" role="combobox" aria-expanded="false" aria-controls="ps-list" aria-label="ค้นหารายการวัสดุ" autocomplete="off" placeholder="พิมพ์ชื่อวัสดุเพื่อค้นหา" value="'+E(label(list()[I]||list()[0],I))+'" style="width:100%"><div id="ps-list" role="listbox" hidden style="position:absolute;left:0;right:0;top:100%;z-index:30;max-height:320px;overflow:auto;background:#fff;color:#111;border:1px solid #c7d2fe;border-radius:12px;box-shadow:0 12px 30px -10px rgba(30,27,75,.35)"></div></span>':'')+'<button data-a="print">พิมพ์</button></div><div id="ps-doc">'+[card,check,req,stock,total][V]()+'</div><p id="ps-msg" role="status" class="no-print"></p>';
 }
 function act(e){
  const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,val=i=>document.getElementById(i).value,q=()=>+val('ps-q');
